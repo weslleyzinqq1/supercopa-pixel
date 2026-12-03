@@ -99,7 +99,7 @@ def rank_for(points):
     points=max(0,int(points))
     tier=min(5,points//300)
     within=points%300 if tier<5 else min(299,max(0,points-1500))
-    division=2-min(2,within//100)
+    division=min(2,within//100)
     next_tier=(tier+1)*300 if tier<5 else None
     return {"tier":RANKS[tier],"division":DIVISIONS[division],"points":points,"next_tier_points":next_tier}
 
@@ -160,6 +160,11 @@ def update_profile(data:ProfileUpdate,authorization:Optional[str]=Header(None)):
     clean={k:v for k,v in data.profile.items() if k in allowed}
     if len(str(clean))>20000:raise HTTPException(413,"Perfil muito grande")
     with db() as c:
+        row=c.execute("SELECT role,profile FROM players WHERE username=%s",(u,)).fetchone()
+        if row and row["role"]=="owner":
+            clean["coins"]=999999999
+            clean["rubies"]=999999999
+            if "OWNER" not in clean.get("badges",[]): clean["badges"]=list(clean.get("badges",[]))+["OWNER"]
         r=c.execute("UPDATE players SET profile=%s::jsonb WHERE username=%s RETURNING profile",(json.dumps(clean,ensure_ascii=False),u)).fetchone()
     return {"saved":True,"profile":r["profile"]}
 @app.post("/heartbeat")
@@ -183,6 +188,18 @@ def leaderboard(authorization:Optional[str]=Header(None)):
     with db() as c:
         rows=c.execute("SELECT username,player_id,rank_points,likes,profile FROM players ORDER BY rank_points DESC,likes DESC LIMIT 100").fetchall()
     return [{"username":r["username"],"player_id":r["player_id"],"likes":r["likes"],"rank":rank_for(r["rank_points"]),"badges":r["profile"].get("badges",[])} for r in rows]
+@app.get("/players/search")
+def players_search(q:str,authorization:Optional[str]=Header(None)):
+    u=current_user(authorization)
+    q=q.strip()[:32]
+    if len(q)<2: return []
+    with db() as c:
+        rows=c.execute("""SELECT username,player_id,profile,rank_points,last_seen,likes
+          FROM players WHERE username ILIKE %s AND username<>%s
+          ORDER BY (last_seen>%s) DESC, username LIMIT 30""",
+          ("%"+q+"%",u,time.time()-90)).fetchall()
+    return [{"username":r["username"],"player_id":r["player_id"],"profile":r["profile"],
+      "rank":rank_for(r["rank_points"]),"online":r["last_seen"]>time.time()-90,"likes":r["likes"]} for r in rows]
 @app.post("/friends/add")
 def add_friend(data:Username,authorization:Optional[str]=Header(None)):
     u=current_user(authorization)

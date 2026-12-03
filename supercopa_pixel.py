@@ -1,4 +1,4 @@
-import tkinter as tk, math, random, json, time, hashlib, os, uuid, urllib.request, urllib.error, threading
+import tkinter as tk, math, random, json, time, hashlib, os, uuid, urllib.request, urllib.error, urllib.parse, threading
 from tkinter import simpledialog, messagebox
 from pathlib import Path
 BASE=Path(__file__).parent; AS=BASE/"assets"; SAVE=Path.home()/"supercopa_pixel_career.json"
@@ -196,28 +196,78 @@ class Game:
    salt,digest=stored.split(":",1)
    return self.hash_password(password,salt).split(":",1)[1]==digest
   except:return False
- def online_refresh(self):
-  if not self.cloud_url:
-   self.c.itemconfigure(self.online_status,text="Configure a URL HTTPS do servidor na tela de login para usar os recursos online.")
-   self.c.itemconfigure(self.online_rank,text="SERVIDOR NÃO CONFIGURADO");return
+ def cloud_async(self,method,path,data=None,callback=None):
+  token=self.cloud_token
+  def worker():
+   try: result=self.cloud_request(method,path,data,token); error=None
+   except Exception as e: result=None; error=e
+   def finish():
+    if callback:
+     try: callback(result,error)
+     except Exception as e: print("Cloud callback:",e)
+   try:self.root.after(0,finish)
+   except Exception:pass
+  threading.Thread(target=worker,daemon=True).start()
+ def rank_label(self,rank):
+  return f"{rank.get('tier','Bronze')} {rank.get('division','I')}"
+ def players_search_dialog(self):
   if not self.cloud_token:
-   self.c.itemconfigure(self.online_status,text="Você entrou em uma conta local. Saia e entre/crie uma conta depois de configurar o servidor para usar a nuvem.")
-   self.c.itemconfigure(self.online_rank,text="CONTA LOCAL");return
-  try:
-   self.cloud_request("POST","/heartbeat",token=self.cloud_token)
-   self.cloud_request("PUT","/profile",{"profile":self.profiles.get(self.user,{})},self.cloud_token)
-   online=self.cloud_request("GET","/online",token=self.cloud_token)
-   me=self.cloud_request("GET","/me",token=self.cloud_token)
-   squad=self.cloud_request("GET","/squad",token=self.cloud_token)
-   invites=self.cloud_request("GET","/squad/invites",token=self.cloud_token)
-   requests=self.cloud_request("GET","/friends/requests",token=self.cloud_token)
-   rank=me.get("rank",{})
-   squad_name=squad.get("squad",{}).get("name","sem squad") if squad.get("squad") else "sem squad"
-   self.c.itemconfigure(self.online_status,text=f"🟢 {len(online)} jogadores online   •   Squad: {squad_name}   •   Convites: {len(invites)}   •   Pedidos de amizade: {len(requests)}")
-   self.c.itemconfigure(self.online_rank,text=f"{rank.get('tier','Bronze').upper()} {rank.get('division','III')}  •  {rank.get('points',0)} PONTOS")
-  except Exception as e:
-   self.c.itemconfigure(self.online_status,text="Falha ao consultar servidor: "+str(e)[:100])
-   self.c.itemconfigure(self.online_rank,text="SEM CONEXÃO")
+   self.c.itemconfigure(self.online_status,text="Entre na conta da nuvem primeiro.");return
+  q=simpledialog.askstring("Pesquisar jogadores","Digite o nome (ou parte do nome):",parent=self.root)
+  if not q or len(q.strip())<2:return
+  self.c.itemconfigure(self.online_status,text="Pesquisando jogadores...")
+  def done(rows,error):
+   if error:
+    self.c.itemconfigure(self.online_status,text="Erro na pesquisa: "+str(error)[:90]);return
+   if not rows:
+    self.c.itemconfigure(self.online_status,text="Nenhum jogador encontrado.");return
+   win=tk.Toplevel(self.root);win.title("Jogadores encontrados");win.configure(bg="#171d35");win.geometry("560x390")
+   tk.Label(win,text="ESCOLHA UM JOGADOR",bg="#171d35",fg="#7ce7ff",font=("Arial",12,"bold")).pack(pady=8)
+   box=tk.Listbox(win,bg="#202849",fg="white",font=("Arial",11),height=11,selectbackground="#786df0");box.pack(fill="both",expand=True,padx=12,pady=8)
+   for x in rows: box.insert("end",f"{x['username']} • {self.rank_label(x.get('rank',{}))} • {'ONLINE' if x.get('online') else 'OFFLINE'}")
+   def open_profile():
+    sel=box.curselection()
+    if not sel:return
+    win.destroy();self.show_player_profile(rows[sel[0]]["username"])
+   tk.Button(win,text="VER PERFIL",command=open_profile,bg="#7ce7ff",fg="#11182d").pack(pady=8)
+  self.cloud_async("GET","/players/search?q="+urllib.parse.quote(q.strip()),callback=done)
+ def show_player_profile(self,name):
+  def done(p,error):
+   if error:self.c.itemconfigure(self.online_status,text="Perfil: "+str(error)[:90]);return
+   r=p.get("rank",{});v=p.get("profile") or {}
+   details=(f"ID: {p.get('player_id','--')}\nPatente: {self.rank_label(r)} • {r.get('points',0)} pts\n"
+    f"Gols: {v.get('goals',0)} • Assistências: {v.get('assists',0)}\nDefesas: {v.get('saves',0)} • Partidas: {v.get('matches',0)}\n"
+    f"Vitórias: {v.get('wins',0)} • Curtidas: {p.get('likes',0)}\nInsígnias: {', '.join(v.get('badges',[])) or 'Nenhuma'}")
+   if messagebox.askyesno("Perfil de "+name,details+"\n\nEnviar pedido de amizade?",parent=self.root):
+    self.cloud_async("POST","/friends/add",{"username":name},lambda r,e:self.c.itemconfigure(self.online_status,text=("Pedido enviado!" if not e else "Erro: "+str(e)[:80])))
+   else:self.c.itemconfigure(self.online_status,text="Perfil de "+name+" consultado.")
+  self.cloud_async("GET","/profile/"+urllib.parse.quote(name,safe=""),callback=done)
+ def online_refresh(self):
+  if not self.cloud_url or not self.cloud_token:
+   self.c.itemconfigure(self.online_status,text="Entre em uma conta da nuvem para ver jogadores online.")
+   self.c.itemconfigure(self.online_rank,text="CONTA LOCAL / OFFLINE");return
+  self.c.itemconfigure(self.online_status,text="Atualizando dados em segundo plano...")
+  token=self.cloud_token
+  def worker():
+   try:
+    self.cloud_request("POST","/heartbeat",token=token)
+    online=self.cloud_request("GET","/online",token=token)
+    me=self.cloud_request("GET","/me",token=token)
+    squad=self.cloud_request("GET","/squad",token=token)
+    invites=self.cloud_request("GET","/squad/invites",token=token)
+    requests=self.cloud_request("GET","/friends/requests",token=token)
+    friends=self.cloud_request("GET","/friends",token=token);err=None
+   except Exception as e:err=e
+   def finish():
+    if getattr(self,"screen","")!="online":return
+    if err:
+     self.c.itemconfigure(self.online_status,text="Falha ao consultar servidor: "+str(err)[:100]);self.c.itemconfigure(self.online_rank,text="SEM CONEXÃO");return
+    sn=squad.get("squad",{}).get("name","sem squad") if squad.get("squad") else "sem squad"
+    self.c.itemconfigure(self.online_status,text=f"🟢 {len(online)} jogadores online • {len(friends)} amigos • Squad: {sn} • Convites: {len(invites)} • Pedidos: {len(requests)}")
+    r=me.get("rank",{});self.c.itemconfigure(self.online_rank,text=self.rank_label(r).upper()+f" • {r.get('points',0)} PONTOS")
+   try:self.root.after(0,finish)
+   except Exception:pass
+  threading.Thread(target=worker,daemon=True).start()
  def start_presence(self):
   if getattr(self,"presence_started",False):return
   self.presence_started=True
@@ -241,19 +291,13 @@ class Game:
   self.root.after(30000,self.online_heartbeat)
  def ranked_queue(self):
   if not self.cloud_token:
-   self.c.itemconfigure(self.online_status,text="Entre com uma conta da nuvem para entrar na fila.")
-   return
-  try:
-   r=self.cloud_request("POST","/ranked/queue",token=self.cloud_token)
-   self.c.itemconfigure(self.online_status,text=r.get("message","Você entrou na fila de ranqueada."))
-  except Exception as e:self.c.itemconfigure(self.online_status,text="Erro na fila: "+str(e)[:100])
+   self.c.itemconfigure(self.online_status,text="Entre com uma conta da nuvem para entrar na fila.");return
+  self.c.itemconfigure(self.online_status,text="Entrando na fila em segundo plano...")
+  self.cloud_async("POST","/ranked/queue",callback=lambda r,e:self.c.itemconfigure(self.online_status,text=(r.get("message","Você entrou na fila.") if not e else "Erro: "+str(e)[:90])))
  def ranked_leave(self):
   if not self.cloud_token:
    self.c.itemconfigure(self.online_status,text="Entre com uma conta da nuvem primeiro.");return
-  try:
-   self.cloud_request("POST","/ranked/leave",token=self.cloud_token)
-   self.c.itemconfigure(self.online_status,text="Você saiu da fila ranqueada.")
-  except Exception as e:self.c.itemconfigure(self.online_status,text="Erro: "+str(e)[:100])
+  self.cloud_async("POST","/ranked/leave",callback=lambda r,e:self.c.itemconfigure(self.online_status,text=("Você saiu da fila." if not e else "Erro: "+str(e)[:90])))
  def squad_create_dialog(self):
   if not self.cloud_token:
    self.c.itemconfigure(self.online_status,text="Configure o servidor e entre com uma conta da nuvem.");return
@@ -273,14 +317,7 @@ class Game:
    self.c.itemconfigure(self.online_status,text="Convite de squad enviado para "+name+".")
   except Exception as e:self.c.itemconfigure(self.online_status,text="Não foi possível convidar: "+str(e)[:90])
  def friend_add_dialog(self):
-  if not self.cloud_token:
-   self.c.itemconfigure(self.online_status,text="Entre com uma conta da nuvem primeiro.");return
-  name=simpledialog.askstring("Adicionar amigo","Nome exato do jogador:",parent=self.root)
-  if not name:return
-  try:
-   self.cloud_request("POST","/friends/add",{"username":name},self.cloud_token)
-   self.c.itemconfigure(self.online_status,text="Pedido de amizade enviado para "+name+".")
-  except Exception as e:self.c.itemconfigure(self.online_status,text="Não foi possível adicionar: "+str(e)[:90])
+  self.players_search_dialog()
  def squad_accept_dialog(self):
   if not self.cloud_token:
    self.c.itemconfigure(self.online_status,text="Entre com uma conta da nuvem primeiro.");return
@@ -310,19 +347,7 @@ class Game:
    self.online_refresh()
   except Exception as e:self.c.itemconfigure(self.online_status,text="Não foi possível aceitar: "+str(e)[:90])
  def player_profile_dialog(self):
-  if not self.cloud_token:
-   self.c.itemconfigure(self.online_status,text="Entre com uma conta da nuvem primeiro.");return
-  name=simpledialog.askstring("Perfil de jogador","Digite o nome exato do jogador:",parent=self.root)
-  if not name:return
-  try:
-   p=self.cloud_request("GET","/profile/"+name.strip(),token=self.cloud_token)
-   rank=p.get("rank",{});profile=p.get("profile") or {};badges=profile.get("badges",[])
-   details=f"ID: {p.get('player_id','--')}\nPatente: {rank.get('tier','Bronze')} {rank.get('division','III')}\nPontos: {rank.get('points',0)}\nCurtidas: {p.get('likes',0)}\nInsígnias: {', '.join(badges) if badges else 'Nenhuma'}"
-   if messagebox.askyesno("Perfil de "+p["username"],details+"\n\nQuer curtir este perfil?",parent=self.root):
-    liked=self.cloud_request("POST","/profile/"+name.strip()+"/like",token=self.cloud_token)
-    self.c.itemconfigure(self.online_status,text=f"Perfil curtido! Total: {liked['likes']} curtidas.")
-   else:self.c.itemconfigure(self.online_status,text="Perfil de "+p["username"]+" consultado.")
-  except Exception as e:self.c.itemconfigure(self.online_status,text="Não foi possível abrir o perfil: "+str(e)[:90])
+  self.players_search_dialog()
  def login_account(self,create=False):
   name=self.auth_name.get().strip()[:16];password=self.auth_pass.get()
   if len(name)<3 or len(password)<4:
@@ -410,7 +435,7 @@ class Game:
    c.create_text(58,276,text=f"GOLS {p['goals']}   ASSISTÊNCIAS {p['assists']}   DEFESAS {p['saves']}   PARTIDAS {p['matches']}   INSÍGNIAS {len(p['badges'])}",anchor="w",font=("Arial",10,"bold"),fill="#c3cee8")
    c.create_text(500,340,text="⚽ SUPER COPA PIXEL",font=("Arial",24,"bold"),fill="#7ce7ff")
    c.create_text(500,372,text="Personalize seu jogador, desbloqueie dribles e suba no passe!",font=("Arial",10),fill="#b8c6e8")
-   buttons=[("▶ JOGAR PARTIDA",self.choose_match),("👕 PERSONALIZAR",lambda:self.menu("customize")),("🎟 PASSE DA TEMPORADA",lambda:self.menu("pass")),("🎰 ROLETA DA SORTE",lambda:self.menu("roulette")),("🛒 LOJA DE DRIBLES",lambda:self.menu("shop")),("🎉 COMEMORAÇÕES",lambda:self.menu("celebrations")),("👤 MEU PERFIL",lambda:self.menu("profile")),("🌐 ONLINE / RANKED",lambda:self.menu("online"))]
+   buttons=[("▶ JOGAR PARTIDA",self.choose_match),("👕 PERSONALIZAR",lambda:self.menu("customize")),("🎟 PASSE DA TEMPORADA",lambda:self.menu("pass")),("🎰 ROLETA DA SORTE",lambda:self.menu("roulette")),("🛒 LOJA DE DRIBLES",lambda:self.menu("shop")),("🎉 COMEMORAÇÕES",lambda:self.menu("celebrations")),("👤 MEU PERFIL",lambda:self.menu("profile")),("🔎 JOGADORES / AMIGOS",lambda:self.menu("online")),("🏆 MINHA RANQUEADA",lambda:self.menu("ranked"))]
    for i,(label,fn) in enumerate(buttons):
     x=150+(i%4)*235;y=430+(i//4)*65
     c.create_window(x,y,window=self.btn(label,fn),width=215,height=43)
@@ -426,13 +451,23 @@ class Game:
    c.create_window(755,405,window=self.btn("SAIR DA FILA",self.ranked_leave),width=180,height=42)
    c.create_window(180,475,window=self.btn("＋ CRIAR SQUAD",self.squad_create_dialog),width=175,height=40)
    c.create_window(390,475,window=self.btn("CONVIDAR PRO SQUAD",self.squad_invite_dialog),width=190,height=40)
-   c.create_window(610,475,window=self.btn("＋ ADICIONAR AMIGO",self.friend_add_dialog),width=190,height=40)
+   c.create_window(610,475,window=self.btn("🔎 PESQUISAR JOGADOR",self.players_search_dialog),width=190,height=40)
    c.create_window(820,475,window=self.btn("ACEITAR CONVITE",self.squad_accept_dialog),width=180,height=40)
-   c.create_window(330,525,window=self.btn("VER PERFIL / CURTIR",self.player_profile_dialog),width=230,height=34)
+   c.create_window(330,525,window=self.btn("🔎 PESQUISAR / VER PERFIL",self.players_search_dialog),width=230,height=34)
    c.create_window(670,525,window=self.btn("ACEITAR AMIZADE",self.friend_accept_dialog),width=230,height=34)
    c.create_text(500,558,text="A partida ranqueada será ativada após publicar o servidor de jogo sincronizado.",font=("Arial",8),fill="#b8c6e8",width=800)
    c.create_window(500,585,window=self.btn("VOLTAR AO LOBBY",lambda:self.menu("lobby")),width=190,height=28)
    self.online_refresh()
+  elif screen=="ranked":
+   self.panel(90,105,910,585,"#1b2340","#786df0")
+   c.create_text(500,155,text="SUA RANQUEADA",font=("Arial",22,"bold"),fill="#edf3ff")
+   self.rank_label_text=c.create_text(500,235,text="BRONZE I • 0 PONTOS",font=("Arial",26,"bold"),fill="#d9b06b")
+   self.draw_badge(500,330,"BRZ",False)
+   c.create_text(500,390,text="Comece no Bronze I e suba vencendo partidas",font=("Arial",11,"bold"),fill="#b8c6e8")
+   c.create_window(500,465,window=self.btn("🏆 BUSCAR RANQUEADA",self.ranked_queue),width=260,height=44)
+   c.create_window(500,520,window=self.btn("← VOLTAR AO LOBBY",lambda:self.menu("lobby")),width=220,height=36)
+   if self.cloud_token:
+    self.cloud_async("GET","/me",callback=lambda data,err:self.c.itemconfigure(self.rank_label_text,text=(self.rank_label(data.get("rank",{})).upper()+f" • {data.get('rank',{}).get('points',0)} PONTOS") if not err else "SEM CONEXÃO"))
   elif screen=="customize":
    p=self.default_profile()
    c.create_rectangle(24,94,976,620,fill="#171d35",outline="#786df0",width=2)
