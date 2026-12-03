@@ -25,6 +25,7 @@ def init_db():
           player_id TEXT UNIQUE NOT NULL, profile JSONB NOT NULL DEFAULT '{}'::jsonb,
           rank_points INTEGER NOT NULL DEFAULT 0, likes INTEGER NOT NULL DEFAULT 0,
           last_seen DOUBLE PRECISION NOT NULL DEFAULT 0, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+        ALTER TABLE players ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'player';
         CREATE TABLE IF NOT EXISTS friendships(
           owner TEXT NOT NULL REFERENCES players(username) ON DELETE CASCADE,
           friend TEXT NOT NULL REFERENCES players(username) ON DELETE CASCADE,
@@ -56,8 +57,29 @@ def init_db():
         """)
 init_db()
 
+def seed_owner():
+    username=os.getenv("OWNER_USERNAME","").strip().lower()
+    password=os.getenv("OWNER_PASSWORD","")
+    if not username or not password:
+        return
+    if not username.isalnum() or len(username)<3 or len(username)>16 or len(password)<6:
+        raise RuntimeError("OWNER_USERNAME/OWNER_PASSWORD inv?lidos")
+    salt=secrets.token_hex(16)
+    hashed=pw_hash(password,salt)
+    pid="SC-"+secrets.token_hex(4).upper()
+    with db() as c:
+        c.execute("""
+          INSERT INTO players(username,password_salt,password_hash,player_id,role)
+          VALUES(%s,%s,%s,%s,'owner')
+          ON CONFLICT(username) DO UPDATE SET
+            password_salt=EXCLUDED.password_salt,
+            password_hash=EXCLUDED.password_hash,
+            role='owner'
+        """,(username,salt,hashed,pid))
 def pw_hash(password,salt):
     return hashlib.pbkdf2_hmac("sha256",password.encode(),bytes.fromhex(salt),180000).hex()
+
+seed_owner()
 def make_token(username):
     payload=f"{username}|{int(time.time())+60*60*24*30}"
     sig=hmac.new(TOKEN_SECRET.encode(),payload.encode(),hashlib.sha256).hexdigest()
@@ -118,7 +140,7 @@ def me(authorization:Optional[str]=Header(None)):
     u=current_user(authorization)
     with db() as c:
         c.execute("UPDATE players SET last_seen=%s WHERE username=%s",(time.time(),u))
-        p=c.execute("SELECT username,player_id,profile,rank_points,likes FROM players WHERE username=%s",(u,)).fetchone()
+        p=c.execute("SELECT username,player_id,profile,rank_points,likes,role FROM players WHERE username=%s",(u,)).fetchone()
     return {**p,"rank":rank_for(p["rank_points"])}
 @app.get("/online")
 def online(authorization:Optional[str]=Header(None)):
@@ -128,7 +150,7 @@ def online(authorization:Optional[str]=Header(None)):
 @app.get("/profile/{username}")
 def profile(username:str,authorization:Optional[str]=Header(None)):
     current_user(authorization)
-    with db() as c:r=c.execute("SELECT username,player_id,profile,rank_points,likes FROM players WHERE username=%s",(username,)).fetchone()
+    with db() as c:r=c.execute("SELECT username,player_id,profile,rank_points,likes,role FROM players WHERE username=%s",(username,)).fetchone()
     if not r:raise HTTPException(404,"Perfil não encontrado")
     return {**r,"rank":rank_for(r["rank_points"])}
 @app.put("/profile")

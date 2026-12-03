@@ -19,7 +19,7 @@ class Game:
  def __init__(self,root):
   self.root=root;root.title("SUPER COPA PIXEL FOOTBALL");root.geometry("1000x650");root.resizable(True,True);root.configure(bg="#101426")
   self.c=tk.Canvas(root,width=W,height=H,highlightthickness=0,bg="#101426");self.c.pack(expand=True)
-  self.keys=set();self.mouse=(850,325);self.running=False;self.paused=False;self.last=time.perf_counter();self.fps=0.0;self.fps_frames=0;self.fps_stamp=self.last;self.display_mode="window";self.user="";self.profiles={};self.cloud_token=None;self.cloud_sync_lock=threading.Lock();self.cloud_config_path=BASE/"cloud_config.json"
+  self.keys=set();self.mouse=(850,325);self.running=False;self.paused=False;self.last=time.perf_counter();self.fps=0.0;self.fps_frames=0;self.fps_stamp=self.last;self.ping_ms=None;self.display_mode="window";self.user="";self.profiles={};self.cloud_token=None;self.cloud_sync_lock=threading.Lock();self.cloud_config_path=BASE/"cloud_config.json"
   try:self.cloud_url=json.loads(self.cloud_config_path.read_text(encoding="utf8")).get("api_url","").strip().rstrip("/")
   except:self.cloud_url=""
   self.load()
@@ -105,7 +105,11 @@ class Game:
   if token:headers["Authorization"]="Bearer "+token
   req=urllib.request.Request(self.cloud_url+path,data=body,headers=headers,method=method)
   try:
-   with urllib.request.urlopen(req,timeout=8) as response:return json.loads(response.read().decode("utf8"))
+   started=time.perf_counter()
+   with urllib.request.urlopen(req,timeout=8) as response:
+    result=json.loads(response.read().decode("utf8"))
+   self.ping_ms=(time.perf_counter()-started)*1000
+   return result
   except urllib.error.HTTPError as e:
    try:message=json.loads(e.read().decode("utf8")).get("detail",str(e))
    except:message=str(e)
@@ -335,6 +339,9 @@ class Game:
     local_profile=self.profiles.get(name,{})
     cloud_profile=cloud_me.get("profile") or {}
     self.profiles[name]=local_profile if create and local_profile else cloud_profile
+    if cloud_me.get("role")=="owner":
+     badges=self.profiles[name].setdefault("badges",[])
+     if "OWNER" not in badges:badges.append("OWNER")
     self.user=name;self.default_profile();self.menu("lobby");return
    except Exception as e:
     self.auth_msg.config(text="Nuvem: "+str(e)[:90],fg="#ff9b83");return
@@ -1265,7 +1272,7 @@ class Game:
   c.create_text(54,25,text=self.blue.get().upper(),anchor="w",font=("Arial",12,"bold"),fill="#70c4ff")
   c.create_text(500,25,text=f"{self.score[0]}  -  {self.score[1]}",font=("Arial",23,"bold"),fill="white")
   c.create_text(946,25,text=self.red.get().upper(),anchor="e",font=("Arial",12,"bold"),fill="#ff8585")
-  c.create_text(500,10,text=f"FPS {self.fps:.0f}  |  UNLOCKED",font=("Arial",8,"bold"),fill="#9fffd0")
+  c.create_text(500,10,text=f"FPS {self.fps:.0f}  |  PING {self.ping_ms:.0f} ms" if self.ping_ms is not None else f"FPS {self.fps:.0f}  |  PING --",font=("Arial",8,"bold"),fill="#9fffd0")
   if self.team_imgs.get(self.red.get()):c.create_image(976,32,image=self.team_imgs[self.red.get()])
   c.create_text(500,52,text=f"{int(self.clock//60):02d}:{int(self.clock%60):02d}",font=("Arial",11,"bold"),fill="#e1f2bf")
   stamina=self.ps[self.active].st
