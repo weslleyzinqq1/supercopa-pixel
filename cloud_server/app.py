@@ -1,0 +1,248 @@
+import os, json, time, hmac, hashlib, secrets
+from datetime import datetime, timezone
+from typing import Optional
+from fastapi import FastAPI, HTTPException, Header
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+import psycopg
+from psycopg.rows import dict_row
+
+DATABASE_URL=os.environ["DATABASE_URL"].replace("postgres://","postgresql://",1)
+TOKEN_SECRET=os.environ["TOKEN_SECRET"]
+RANKS=["Bronze","Prata","Ouro","Platina","Diamante","Elite"]
+DIVISIONS=["I","II","III"]
+app=FastAPI(title="Supercopa Pixel Cloud API",version="1.0.0")
+app.add_middleware(CORSMiddleware,allow_origins=["*"],allow_methods=["*"],allow_headers=["*"])
+
+def db():
+    return psycopg.connect(DATABASE_URL, row_factory=dict_row, sslmode="require")
+
+def init_db():
+    with db() as c:
+        c.execute("""
+        CREATE TABLE IF NOT EXISTS players(
+          username TEXT PRIMARY KEY, password_salt TEXT NOT NULL, password_hash TEXT NOT NULL,
+          player_id TEXT UNIQUE NOT NULL, profile JSONB NOT NULL DEFAULT '{}'::jsonb,
+          rank_points INTEGER NOT NULL DEFAULT 0, likes INTEGER NOT NULL DEFAULT 0,
+          last_seen DOUBLE PRECISION NOT NULL DEFAULT 0, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+        CREATE TABLE IF NOT EXISTS friendships(
+          owner TEXT NOT NULL REFERENCES players(username) ON DELETE CASCADE,
+          friend TEXT NOT NULL REFERENCES players(username) ON DELETE CASCADE,
+          status TEXT NOT NULL DEFAULT 'pending', created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          PRIMARY KEY(owner,friend));
+        CREATE TABLE IF NOT EXISTS squads(
+          id TEXT PRIMARY KEY, leader TEXT NOT NULL REFERENCES players(username) ON DELETE CASCADE,
+          name TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+        CREATE TABLE IF NOT EXISTS squad_members(
+          squad_id TEXT NOT NULL REFERENCES squads(id) ON DELETE CASCADE,
+          username TEXT NOT NULL REFERENCES players(username) ON DELETE CASCADE,
+          PRIMARY KEY(squad_id,username), UNIQUE(username));
+        CREATE TABLE IF NOT EXISTS squad_invites(
+          id TEXT PRIMARY KEY, squad_id TEXT NOT NULL REFERENCES squads(id) ON DELETE CASCADE,
+          sender TEXT NOT NULL, receiver TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending',
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+        CREATE TABLE IF NOT EXISTS ranked_queue(
+          username TEXT PRIMARY KEY REFERENCES players(username) ON DELETE CASCADE,
+          rank_points INTEGER NOT NULL, queued_at DOUBLE PRECISION NOT NULL);
+        CREATE TABLE IF NOT EXISTS match_results(
+          id TEXT PRIMARY KEY, winner TEXT NOT NULL, loser TEXT NOT NULL,
+          winner_delta INTEGER NOT NULL, loser_delta INTEGER NOT NULL,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+        CREATE TABLE IF NOT EXISTS profile_likes(
+          giver TEXT NOT NULL REFERENCES players(username) ON DELETE CASCADE,
+          receiver TEXT NOT NULL REFERENCES players(username) ON DELETE CASCADE,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          PRIMARY KEY(giver,receiver));
+        """)
+init_db()
+
+def pw_hash(password,salt):
+    return hashlib.pbkdf2_hmac("sha256",password.encode(),bytes.fromhex(salt),180000).hex()
+def make_token(username):
+    payload=f"{username}|{int(time.time())+60*60*24*30}"
+    sig=hmac.new(TOKEN_SECRET.encode(),payload.encode(),hashlib.sha256).hexdigest()
+    return secrets.token_urlsafe(8)+"."+payload.encode().hex()+"."+sig
+def current_user(authorization: Optional[str]):
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(401,"Faça login novamente")
+    try:
+        _,encoded,sig=authorization.split(" ",1)[1].split(".")
+        payload=bytes.fromhex(encoded).decode()
+        expected=hmac.new(TOKEN_SECRET.encode(),payload.encode(),hashlib.sha256).hexdigest()
+        username,expiry=payload.split("|",1)
+        if not hmac.compare_digest(sig,expected) or int(expiry)<time.time(): raise ValueError()
+        return username
+    except Exception: raise HTTPException(401,"Sessão inválida")
+def rank_for(points):
+    points=max(0,int(points))
+    tier=min(5,points//300)
+    within=points%300 if tier<5 else min(299,max(0,points-1500))
+    division=2-min(2,within//100)
+    next_tier=(tier+1)*300 if tier<5 else None
+    return {"tier":RANKS[tier],"division":DIVISIONS[division],"points":points,"next_tier_points":next_tier}
+
+class Credentials(BaseModel):
+    username:str=Field(min_length=3,max_length=16,pattern=r"^[A-Za-z0-9_]+$")
+    password:str=Field(min_length=6,max_length=128)
+class Username(BaseModel):
+    username:str=Field(min_length=3,max_length=16)
+class SquadCreate(BaseModel):
+    name:str=Field(min_length=3,max_length=24)
+class Invite(BaseModel):
+    username:str=Field(min_length=3,max_length=16)
+class MatchResult(BaseModel):
+    winner:str
+    loser:str
+    match_id:str
+class ProfileUpdate(BaseModel):
+    profile:dict
+class InviteAccept(BaseModel):
+    invite_id:str
+
+@app.get("/health")
+def health(): return {"ok":True,"service":"Supercopa Pixel Cloud","ranks":RANKS}
+@app.post("/register")
+def register(data:Credentials):
+    salt=secrets.token_hex(16); hashed=pw_hash(data.password,salt); pid="SC-"+secrets.token_hex(4).upper()
+    with db() as c:
+        try:c.execute("INSERT INTO players(username,password_salt,password_hash,player_id) VALUES(%s,%s,%s,%s)",(data.username,salt,hashed,pid))
+        except psycopg.errors.UniqueViolation: raise HTTPException(409,"Nome já utilizado")
+    return {"token":make_token(data.username),"username":data.username,"player_id":pid}
+@app.post("/login")
+def login(data:Credentials):
+    with db() as c: row=c.execute("SELECT password_salt,password_hash,player_id FROM players WHERE username=%s",(data.username,)).fetchone()
+    if not row or not hmac.compare_digest(pw_hash(data.password,row["password_salt"]),row["password_hash"]):raise HTTPException(401,"Usuário ou senha incorretos")
+    return {"token":make_token(data.username),"username":data.username,"player_id":row["player_id"]}
+@app.get("/me")
+def me(authorization:Optional[str]=Header(None)):
+    u=current_user(authorization)
+    with db() as c:
+        c.execute("UPDATE players SET last_seen=%s WHERE username=%s",(time.time(),u))
+        p=c.execute("SELECT username,player_id,profile,rank_points,likes FROM players WHERE username=%s",(u,)).fetchone()
+    return {**p,"rank":rank_for(p["rank_points"])}
+@app.get("/online")
+def online(authorization:Optional[str]=Header(None)):
+    current_user(authorization)
+    with db() as c: rows=c.execute("SELECT username,player_id,rank_points FROM players WHERE last_seen>%s ORDER BY last_seen DESC LIMIT 100",(time.time()-90,)).fetchall()
+    return [{"username":r["username"],"player_id":r["player_id"],"rank":rank_for(r["rank_points"])} for r in rows]
+@app.get("/profile/{username}")
+def profile(username:str,authorization:Optional[str]=Header(None)):
+    current_user(authorization)
+    with db() as c:r=c.execute("SELECT username,player_id,profile,rank_points,likes FROM players WHERE username=%s",(username,)).fetchone()
+    if not r:raise HTTPException(404,"Perfil não encontrado")
+    return {**r,"rank":rank_for(r["rank_points"])}
+@app.put("/profile")
+def update_profile(data:ProfileUpdate,authorization:Optional[str]=Header(None)):
+    u=current_user(authorization)
+    allowed={"id","goals","assists","saves","matches","wins","coins","rubies","xp","level","inventory","owned_dribbles","hair","shirt","accessory","dribble","badges","owned_celebrations","celebration","dribbles_done"}
+    clean={k:v for k,v in data.profile.items() if k in allowed}
+    if len(str(clean))>20000:raise HTTPException(413,"Perfil muito grande")
+    with db() as c:
+        r=c.execute("UPDATE players SET profile=%s::jsonb WHERE username=%s RETURNING profile",(json.dumps(clean,ensure_ascii=False),u)).fetchone()
+    return {"saved":True,"profile":r["profile"]}
+@app.post("/heartbeat")
+def heartbeat(authorization:Optional[str]=Header(None)):
+    u=current_user(authorization)
+    with db() as c:c.execute("UPDATE players SET last_seen=%s WHERE username=%s",(time.time(),u))
+    return {"online":True}
+@app.post("/profile/{username}/like")
+def like(username:str,authorization:Optional[str]=Header(None)):
+    u=current_user(authorization)
+    if u==username:raise HTTPException(400,"Você não pode curtir seu próprio perfil")
+    with db() as c:
+        if not c.execute("SELECT 1 FROM players WHERE username=%s",(username,)).fetchone():raise HTTPException(404,"Perfil não encontrado")
+        inserted=c.execute("INSERT INTO profile_likes(giver,receiver) VALUES(%s,%s) ON CONFLICT DO NOTHING RETURNING giver",(u,username)).fetchone()
+        if inserted:c.execute("UPDATE players SET likes=likes+1 WHERE username=%s",(username,))
+        r=c.execute("SELECT likes FROM players WHERE username=%s",(username,)).fetchone()
+    return {"likes":r["likes"],"already_liked":not bool(inserted)}
+@app.get("/leaderboard")
+def leaderboard(authorization:Optional[str]=Header(None)):
+    current_user(authorization)
+    with db() as c:
+        rows=c.execute("SELECT username,player_id,rank_points,likes,profile FROM players ORDER BY rank_points DESC,likes DESC LIMIT 100").fetchall()
+    return [{"username":r["username"],"player_id":r["player_id"],"likes":r["likes"],"rank":rank_for(r["rank_points"]),"badges":r["profile"].get("badges",[])} for r in rows]
+@app.post("/friends/add")
+def add_friend(data:Username,authorization:Optional[str]=Header(None)):
+    u=current_user(authorization)
+    if u==data.username:raise HTTPException(400,"Não é possível adicionar você mesmo")
+    with db() as c:
+        if not c.execute("SELECT 1 FROM players WHERE username=%s",(data.username,)).fetchone():raise HTTPException(404,"Jogador não encontrado")
+        c.execute("INSERT INTO friendships(owner,friend) VALUES(%s,%s) ON CONFLICT DO NOTHING",(u,data.username))
+    return {"sent":True}
+@app.get("/friends")
+def friends(authorization:Optional[str]=Header(None)):
+    u=current_user(authorization)
+    with db() as c:r=c.execute("SELECT f.friend AS username,p.player_id,p.last_seen,p.rank_points,f.status FROM friendships f JOIN players p ON p.username=f.friend WHERE f.owner=%s AND f.status='accepted'",(u,)).fetchall()
+    return [{"username":x["username"],"player_id":x["player_id"],"online":x["last_seen"]>time.time()-90,"status":x["status"],"rank":rank_for(x["rank_points"])} for x in r]
+@app.get("/friends/requests")
+def friend_requests(authorization:Optional[str]=Header(None)):
+    u=current_user(authorization)
+    with db() as c:r=c.execute("SELECT f.owner AS username,p.player_id,p.rank_points FROM friendships f JOIN players p ON p.username=f.owner WHERE f.friend=%s AND f.status='pending'",(u,)).fetchall()
+    return [{"username":x["username"],"player_id":x["player_id"],"rank":rank_for(x["rank_points"])} for x in r]
+@app.post("/friends/accept")
+def accept_friend(data:Username,authorization:Optional[str]=Header(None)):
+    u=current_user(authorization)
+    with db() as c:
+        r=c.execute("UPDATE friendships SET status='accepted' WHERE owner=%s AND friend=%s AND status='pending' RETURNING owner",(data.username,u)).fetchone()
+        if not r:raise HTTPException(404,"Pedido de amizade não encontrado")
+        c.execute("INSERT INTO friendships(owner,friend,status) VALUES(%s,%s,'accepted') ON CONFLICT(owner,friend) DO UPDATE SET status='accepted'",(u,data.username))
+    return {"accepted":True}
+@app.post("/squad/create")
+def squad_create(data:SquadCreate,authorization:Optional[str]=Header(None)):
+    u=current_user(authorization);sid=secrets.token_hex(6).upper()
+    with db() as c:
+        if c.execute("SELECT 1 FROM squad_members WHERE username=%s",(u,)).fetchone():raise HTTPException(409,"Você já está em um squad")
+        c.execute("INSERT INTO squads(id,leader,name) VALUES(%s,%s,%s)",(sid,u,data.name))
+        c.execute("INSERT INTO squad_members(squad_id,username) VALUES(%s,%s)",(sid,u))
+    return {"squad_id":sid,"name":data.name,"leader":u}
+@app.get("/squad")
+def squad(authorization:Optional[str]=Header(None)):
+    u=current_user(authorization)
+    with db() as c:
+        s=c.execute("SELECT s.id,s.name,s.leader FROM squad_members m JOIN squads s ON s.id=m.squad_id WHERE m.username=%s",(u,)).fetchone()
+        if not s:return {"squad":None}
+        members=c.execute("SELECT p.username,p.last_seen,p.rank_points FROM squad_members m JOIN players p ON p.username=m.username WHERE m.squad_id=%s",(s["id"],)).fetchall()
+    return {"squad":s,"members":[{"username":m["username"],"online":m["last_seen"]>time.time()-90,"rank":rank_for(m["rank_points"])} for m in members]}
+@app.post("/squad/invite")
+def squad_invite(data:Invite,authorization:Optional[str]=Header(None)):
+    u=current_user(authorization);iid=secrets.token_hex(8)
+    with db() as c:
+        s=c.execute("SELECT squad_id FROM squad_members WHERE username=%s",(u,)).fetchone()
+        if not s:raise HTTPException(400,"Crie ou entre em um squad primeiro")
+        if not c.execute("SELECT 1 FROM players WHERE username=%s",(data.username,)).fetchone():raise HTTPException(404,"Jogador não encontrado")
+        c.execute("INSERT INTO squad_invites(id,squad_id,sender,receiver) VALUES(%s,%s,%s,%s)",(iid,s["squad_id"],u,data.username))
+    return {"invite_id":iid,"sent":True}
+@app.get("/squad/invites")
+def squad_invites(authorization:Optional[str]=Header(None)):
+    u=current_user(authorization)
+    with db() as c:r=c.execute("SELECT i.id,i.squad_id,i.sender,s.name FROM squad_invites i JOIN squads s ON s.id=i.squad_id WHERE i.receiver=%s AND i.status='pending'",(u,)).fetchall()
+    return r
+@app.post("/squad/accept")
+def squad_accept(data:InviteAccept,authorization:Optional[str]=Header(None)):
+    u=current_user(authorization)
+    with db() as c:
+        if c.execute("SELECT 1 FROM squad_members WHERE username=%s",(u,)).fetchone():raise HTTPException(409,"Você já está em um squad")
+        inv=c.execute("SELECT squad_id FROM squad_invites WHERE id=%s AND receiver=%s AND status='pending'",(data.invite_id,u)).fetchone()
+        if not inv:raise HTTPException(404,"Convite não encontrado")
+        count=c.execute("SELECT COUNT(*) AS n FROM squad_members WHERE squad_id=%s",(inv["squad_id"],)).fetchone()["n"]
+        if count>=5:raise HTTPException(409,"Squad cheio")
+        c.execute("INSERT INTO squad_members(squad_id,username) VALUES(%s,%s)",(inv["squad_id"],u))
+        c.execute("UPDATE squad_invites SET status='accepted' WHERE id=%s",(data.invite_id,))
+    return {"joined":True}
+@app.post("/ranked/queue")
+def ranked_join(authorization:Optional[str]=Header(None)):
+    u=current_user(authorization)
+    with db() as c:
+        me=c.execute("SELECT rank_points FROM players WHERE username=%s",(u,)).fetchone()
+        c.execute("INSERT INTO ranked_queue(username,rank_points,queued_at) VALUES(%s,%s,%s) ON CONFLICT(username) DO UPDATE SET rank_points=EXCLUDED.rank_points,queued_at=EXCLUDED.queued_at",(u,me["rank_points"],time.time()))
+        opponent=c.execute("SELECT username,rank_points FROM ranked_queue WHERE username<>%s AND ABS(rank_points-%s)<=250 ORDER BY ABS(rank_points-%s),queued_at LIMIT 1",(u,me["rank_points"],me["rank_points"])).fetchone()
+    return {"queued":True,"rank":rank_for(me["rank_points"]),"match_found":False,"potential_opponent":None if not opponent else opponent["username"],"message":"Você entrou na fila. A partida só será confirmada quando o servidor de jogo estiver conectado."}
+@app.post("/ranked/leave")
+def ranked_leave(authorization:Optional[str]=Header(None)):
+    u=current_user(authorization)
+    with db() as c:c.execute("DELETE FROM ranked_queue WHERE username=%s",(u,))
+    return {"queued":False}
+@app.post("/ranked/result")
+def ranked_result(data:MatchResult,authorization:Optional[str]=Header(None)):
+    current_user(authorization)
+    raise HTTPException(501,"Resultado ranqueado bloqueado até existir validação autoritativa da partida no servidor. Isso evita manipulação de pontos pelo cliente.")

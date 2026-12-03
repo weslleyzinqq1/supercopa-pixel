@@ -1,0 +1,46 @@
+SUPER COPA PIXEL FOOTBALL - DESKTOP
+
+Abra JOGAR.bat para iniciar o jogo.
+Crie uma conta com nome e senha ou entre na sua conta.
+Contas, senha protegida por hash, moedas, rubis, itens, XP e carreira ficam salvos localmente neste PC.
+Cada conta recebe um ID único. Não existe sincronização online nesta versão.
+
+LOBBY
+- Jogar partida: escolha os dois times e entre em campo.
+- Personalizar: cabelo, camisa, acessório e drible equipado.
+- Passe da Temporada 1: gratuito, com 30 níveis e recompensas cosméticas.
+- Roleta da Sorte: gaste moedas ou rubis para tentar ganhar acessórios de raridades diferentes.
+- Loja de Dribles: desbloqueie novos dribles com moedas ou rubis.
+- Perfil: ID, estatísticas e insígnias.
+
+PROGRESSÃO
+- Gols dão XP e moedas.
+- Partidas concluídas dão XP e moedas; vitória dá bônus.
+- A cada 100 XP sobe um nível do passe.
+- Resgate cada recompensa liberada no Passe.
+- Insígnias são desbloqueadas por metas de gols (G), assistências (A), defesas (S), partidas (T) e dribles (D).
+- Rubis começam zerados. O botão + mostra que a compra ainda não está disponível.
+- A Temporada 1 é gratuita nesta versão.
+
+CONTROLES
+WASD/setas: mover
+Segurar e soltar clique esquerdo: carregar e chutar
+Clique direito: passe
+E: desarme/roubar a bola (alcance curto; recarga de 2 segundos)
+Q: executar o drible equipado
+C: pedir a bola ao companheiro
+Shift: correr
+Tab: trocar jogador
+Esc: pausar
+
+ANIMACOES E VISUAL
+- Jogadores com quatro quadros de corrida pixel-art por equipe.
+- Bola com quadros animados quando está em movimento.
+- Campo e menu em pixel-art.
+- Dribles equipados exibem efeitos e animações visuais diferentes.
+- Catálogo com dezenas de acessórios cosméticos e 15 dribles desbloqueáveis.
+- Vestiário com prévia em tempo real: cabelo, camisa, acessório e drible atualizam imediatamente.
+- Catálogo de acessórios com ícones pixel-art próprios e coloridos.
+- O acessório equipado aparece como sprite no jogador durante a partida.
+
+Observação: as contas são locais ao computador. Guarde sua senha; não há recuperação online.
