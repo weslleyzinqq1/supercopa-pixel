@@ -571,8 +571,9 @@ class Game:
    c.create_text(500,155,text="SUA RANQUEADA",font=("Arial",22,"bold"),fill="#edf3ff")
    self.rank_label_text=c.create_text(500,235,text="BRONZE I • 0 PONTOS",font=("Arial",26,"bold"),fill="#d9b06b")
    self.draw_badge(500,330,"BRZ",False)
-   c.create_text(500,390,text="Comece no Bronze I e suba vencendo partidas",font=("Arial",11,"bold"),fill="#b8c6e8")
-   c.create_window(500,465,window=self.btn("🏆 BUSCAR RANQUEADA",self.ranked_queue),width=260,height=44)
+   c.create_text(500,390,text="RANQUEADA 1V1 • 2 JOGADORES • SEM BOTS",font=("Arial",11,"bold"),fill="#b8c6e8")
+   self.online_status=c.create_text(500,430,text="Entre na fila para encontrar um adversario real.",font=("Arial",9,"bold"),fill="#7ce7ff",width=700)
+   c.create_window(500,475,window=self.btn("🏆 BUSCAR RANQUEADA",self.ranked_queue),width=260,height=44)
    c.create_window(500,520,window=self.btn("← VOLTAR AO LOBBY",lambda:self.menu("lobby")),width=220,height=36)
    if self.cloud_token:
     self.cloud_async("GET","/me",callback=lambda data,err:self.c.itemconfigure(self.rank_label_text,text=(self.rank_label(data.get("rank",{})).upper()+f" • {data.get('rank',{}).get('points',0)} PONTOS") if not err else "SEM CONEXÃO"))
