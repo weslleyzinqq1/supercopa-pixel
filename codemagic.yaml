@@ -38,3 +38,5 @@ workflows:
       - mobile/bin/*.apk
       - mobile/.buildozer/android/platform/build-*/dists/**/*.apk
       - mobile/.buildozer/android/platform/build-*/dists/**/*.log
+
+# Trigger initial Codemagic build after app connection
