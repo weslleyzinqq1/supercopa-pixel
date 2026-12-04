@@ -8,16 +8,16 @@ except ImportError:
 from pathlib import Path
 BASE=Path(__file__).parent; AS=BASE/"assets"; SAVE=Path.home()/"supercopa_pixel_career.json"
 W,H=1000,650
-TEAMS=["Flamengo","Palmeiras","SÃƒÂ£o Paulo","Corinthians","Santos","Vasco","Botafogo","Fluminense","GrÃƒÂªmio","Internacional","AtlÃƒÂ©tico-MG","Cruzeiro","Bahia","Fortaleza","Sport","CearÃƒÂ¡","VitÃƒÂ³ria","Athletico-PR","Bragantino","GoiÃƒÂ¡s"]
+TEAMS=["Flamengo","Palmeiras","São Paulo","Corinthians","Santos","Vasco","Botafogo","Fluminense","Grêmio","Internacional","Atlético-MG","Cruzeiro","Bahia","Fortaleza","Sport","Ceará","Vitória","Athletico-PR","Bragantino","Goiás"]
 TEAM_COLORS={
- "Flamengo":("#c8102e","#111111"),"Palmeiras":("#087a45","#ffffff"),"SÃƒÂ£o Paulo":("#ffffff","#d71920"),
+ "Flamengo":("#c8102e","#111111"),"Palmeiras":("#087a45","#ffffff"),"São Paulo":("#ffffff","#d71920"),
  "Corinthians":("#ffffff","#111111"),"Santos":("#ffffff","#111111"),"Vasco":("#ffffff","#111111"),
- "Botafogo":("#111111","#ffffff"),"Fluminense":("#7a1530","#16834a"),"GrÃƒÂªmio":("#1595d3","#111111"),
- "Internacional":("#d71920","#ffffff"),"AtlÃƒÂ©tico-MG":("#111111","#ffffff"),"Cruzeiro":("#0755a5","#ffffff"),
+ "Botafogo":("#111111","#ffffff"),"Fluminense":("#7a1530","#16834a"),"Grêmio":("#1595d3","#111111"),
+ "Internacional":("#d71920","#ffffff"),"Atlético-MG":("#111111","#ffffff"),"Cruzeiro":("#0755a5","#ffffff"),
  "Bahia":("#0755a5","#d71920"),"Fortaleza":("#0755a5","#d71920"),"Sport":("#d71920","#111111"),
- "CearÃƒÂ¡":("#111111","#ffffff"),"VitÃƒÂ³ria":("#d71920","#111111"),"Athletico-PR":("#111111","#d71920"),
- "Bragantino":("#ffffff","#d71920"),"GoiÃƒÂ¡s":("#087a45","#ffffff")}
-TEAM_ABBR={"Flamengo":"FLA","Palmeiras":"PAL","SÃƒÂ£o Paulo":"SPFC","Corinthians":"SCCP","Santos":"SAN","Vasco":"VAS","Botafogo":"BOT","Fluminense":"FLU","GrÃƒÂªmio":"GRE","Internacional":"INT","AtlÃƒÂ©tico-MG":"CAM","Cruzeiro":"CRU","Bahia":"BAH","Fortaleza":"FOR","Sport":"SPT","CearÃƒÂ¡":"CEA","VitÃƒÂ³ria":"VIT","Athletico-PR":"CAP","Bragantino":"RBB","GoiÃƒÂ¡s":"GOI"}
+ "Ceará":("#111111","#ffffff"),"Vitória":("#d71920","#111111"),"Athletico-PR":("#111111","#d71920"),
+ "Bragantino":("#ffffff","#d71920"),"Goiás":("#087a45","#ffffff")}
+TEAM_ABBR={"Flamengo":"FLA","Palmeiras":"PAL","São Paulo":"SPFC","Corinthians":"SCCP","Santos":"SAN","Vasco":"VAS","Botafogo":"BOT","Fluminense":"FLU","Grêmio":"GRE","Internacional":"INT","Atlético-MG":"CAM","Cruzeiro":"CRU","Bahia":"BAH","Fortaleza":"FOR","Sport":"SPT","Ceará":"CEA","Vitória":"VIT","Athletico-PR":"CAP","Bragantino":"RBB","Goiás":"GOI"}
 class Player:
  def __init__(self,t,x,y,r): self.t=t;self.x=x;self.y=y;self.vx=0.;self.vy=0.;self.r=r;self.gk=r==0;self.cd=0.;self.st=1.;self.steal=0.;self.steal_cd=0.;self.ai_tackle_t=0.;self.ai_tackle_cd=0.;self.ai_dribble_t=0.;self.ai_dribble_cd=0.;self.dribble_guard=0.;self.ai_style="Pedalada";self.slide_dir=(1.,0.)
 class Game:
@@ -33,6 +33,7 @@ class Game:
    try:self.cloud_config_path.write_text(json.dumps({"api_url":self.cloud_url},indent=2),encoding="utf8")
    except Exception as e:print("Cloud config:",e)
   self.settings_path=Path.home()/"supercopa_pixel_settings.json"
+  self.login_store_path=Path.home()/".supercopa_pixel_login.json"
   self.settings={"theme":"Neon","ui_scale":100,"show_fps":True,"music_enabled":True,"music_volume":45,"sfx_volume":75,"graphics_quality":"Alta","target_fps":"60","particles":True,"camera_shake":True,"camera_zoom":100,"auto_reconnect":True,"aim_assist":False,"colorblind_mode":"Desativado","reduce_motion":False,"large_text":False,"keybinds":{"up":"w","down":"s","left":"a","right":"d","shoot":"f","pass":"v","tackle":"e","dribble":"q","celebrate":"x","request":"c","switch":"tab","sprint":"shift_l"}}
   try:self.settings.update(json.loads(self.settings_path.read_text(encoding="utf8")))
   except Exception:pass
@@ -79,7 +80,7 @@ class Game:
   self.hair_match_imgs={k:v.subsample(2,2) for k,v in self.hair_imgs.items()}
   self.team_imgs={}
   for team in TEAMS:
-   fn=team.replace("ÃƒÂ£","a").replace("ÃƒÂ¡","a").replace("ÃƒÂ©","e").replace("ÃƒÂ³","o").replace("ÃƒÂ­","i").replace("ÃƒÂ§","c").replace("-","_").replace(" ","_").lower()+".png"
+   fn=team.replace("ã","a").replace("á","a").replace("é","e").replace("ó","o").replace("í","i").replace("ç","c").replace("-","_").replace(" ","_").lower()+".png"
    try:self.team_imgs[team]=tk.PhotoImage(file=AS/"teams"/fn)
    except Exception as e:print("Team crest:",team,e)
   self.c.bind("<Motion>",lambda e:setattr(self,"mouse",(e.x,e.y)))
@@ -120,7 +121,7 @@ class Game:
     finally:self.cloud_sync_lock.release()
    threading.Thread(target=worker,daemon=True).start()
  def cloud_request(self,method,path,data=None,token=None):
-  if not self.cloud_url:raise RuntimeError("Servidor na nuvem ainda nÃƒÂ£o configurado")
+  if not self.cloud_url:raise RuntimeError("Servidor na nuvem ainda não configurado")
   body=None if data is None else json.dumps(data,ensure_ascii=False).encode("utf8")
   headers={"Content-Type":"application/json"}
   if token:headers["Authorization"]="Bearer "+token
@@ -143,43 +144,43 @@ class Game:
   if value is None:return
   value=value.strip().rstrip("/")
   if value and not value.startswith("https://"):
-   self.auth_msg.config(text="Use uma URL segura comeÃƒÂ§ando com https://",fg="#ff9b83");return
+   self.auth_msg.config(text="Use uma URL segura começando com https://",fg="#ff9b83");return
   self.cloud_url=value
   try:self.cloud_config_path.write_text(json.dumps({"api_url":value},indent=2),encoding="utf8")
-  except Exception as e:self.auth_msg.config(text="NÃƒÂ£o consegui salvar a URL: "+str(e),fg="#ff9b83");return
+  except Exception as e:self.auth_msg.config(text="Não consegui salvar a URL: "+str(e),fg="#ff9b83");return
   self.auth_msg.config(text="Servidor salvo. Agora crie ou entre com sua conta da nuvem.",fg="#9ef2b0")
  def stats(self):return self.profiles.setdefault(self.user,{"goals":0,"assists":0,"saves":0,"matches":0})
- ACCESSORIES=["BonÃƒÂ© Neon","Coroa Dourada","Coroa Rubi","Coroa Safira","Coroa Esmeralda","Chifres de Fogo","Chifres de Gelo","Orelhas de Gato","Orelhas de Coelho","MÃƒÂ¡scara Ninja","MÃƒÂ¡scara Oni","Ãƒâ€œculos Pixel","Ãƒâ€œculos Estrela","Ãƒâ€œculos Dourados","Fone Gamer","Headset Neon","Tiara Rosa","Tiara Celeste","Bandana Vermelha","Bandana Azul","Capuz Sombrio","Capuz Fantasma","Halo Celestial","Asas de Anjo","Asas DemonÃƒÂ­acas","Mochila Foguete","Mochila DragÃƒÂ£o","Mochila TubarÃƒÂ£o","Espada nas Costas","Katana Neon","Aura de Raios","Aura de Fogo","Aura de Gelo","Aura CÃƒÂ³smica","Rastro de Estrelas","Rastro de Chamas","Luvas Douradas","Luvas de Boxe","Bracelete Rubi","Bracelete Safira","Cachecol de Inverno","Cachecol Flamejante","Capa Real","Capa Sombria","Capa GalÃƒÂ¡ctica","Ombreira Dourada","Ombreira Espinhosa","Asas Cyber","Coroa Pixel","ChapÃƒÂ©u de Mago","ChapÃƒÂ©u Pirata","ChapÃƒÂ©u de Cowboy","MÃƒÂ¡scara de Raposa","MÃƒÂ¡scara de Lobo","MÃƒÂ¡scara de DragÃƒÂ£o","Pet Mini Slime","Pet Mini Fantasma","Pet Mini DragÃƒÂ£o","Pet Capivara","Pet Foguinho","PartÃƒÂ­culas Rosa","PartÃƒÂ­culas Azuis","PartÃƒÂ­culas Douradas","PartÃƒÂ­culas Arco-ÃƒÂris"]
- DRIBBLES=["Pedalada","ElÃƒÂ¡stico","ChapÃƒÂ©u","Corte Seco","Caneta","Lambreta","Giro 360","Finta RelÃƒÂ¢mpago","Drible Fantasma","Corte Croqueta","Pedalada Dupla","ElÃƒÂ¡stico Invertido","Finta Neon","Giro do Rei","ChapÃƒÂ©u Duplo"]
- CELEBRATIONS=["ClÃƒÂ¡ssica","Salto do Craque","Deslizada","CoraÃƒÂ§ÃƒÂ£o","DanÃƒÂ§a Neon","Rei do Campo"]
- CELEBRATION_SYMBOLS={"ClÃƒÂ¡ssica":"Ã¢Å“Â¦","Salto do Craque":"Ã¢Â¬â€ ","Deslizada":"Ã¢Ëœâ€¦","CoraÃƒÂ§ÃƒÂ£o":"Ã¢â„¢Â¥","DanÃƒÂ§a Neon":"Ã¢â„¢Â«","Rei do Campo":"Ã¢â„¢â€º"}
- HAIRS=["Curto Preto","Moicano","DegradÃƒÂª","Cacheado","Espetado","Franja","Longo","Rosa Neon","Azul Neon","Loiro","Branco","Vermelho"]
- SHIRTS=["PadrÃƒÂ£o","Preta","Branca","Vermelha","Azul","Verde","Roxa","Dourada","Neon"]
+ ACCESSORIES=["Boné Neon","Coroa Dourada","Coroa Rubi","Coroa Safira","Coroa Esmeralda","Chifres de Fogo","Chifres de Gelo","Orelhas de Gato","Orelhas de Coelho","Máscara Ninja","Máscara Oni","Óculos Pixel","Óculos Estrela","Óculos Dourados","Fone Gamer","Headset Neon","Tiara Rosa","Tiara Celeste","Bandana Vermelha","Bandana Azul","Capuz Sombrio","Capuz Fantasma","Halo Celestial","Asas de Anjo","Asas Demoníacas","Mochila Foguete","Mochila Dragão","Mochila Tubarão","Espada nas Costas","Katana Neon","Aura de Raios","Aura de Fogo","Aura de Gelo","Aura Cósmica","Rastro de Estrelas","Rastro de Chamas","Luvas Douradas","Luvas de Boxe","Bracelete Rubi","Bracelete Safira","Cachecol de Inverno","Cachecol Flamejante","Capa Real","Capa Sombria","Capa Galáctica","Ombreira Dourada","Ombreira Espinhosa","Asas Cyber","Coroa Pixel","Chapéu de Mago","Chapéu Pirata","Chapéu de Cowboy","Máscara de Raposa","Máscara de Lobo","Máscara de Dragão","Pet Mini Slime","Pet Mini Fantasma","Pet Mini Dragão","Pet Capivara","Pet Foguinho","Partículas Rosa","Partículas Azuis","Partículas Douradas","Partículas Arco-Íris"]
+ DRIBBLES=["Pedalada","Elástico","Chapéu","Corte Seco","Caneta","Lambreta","Giro 360","Finta Relâmpago","Drible Fantasma","Corte Croqueta","Pedalada Dupla","Elástico Invertido","Finta Neon","Giro do Rei","Chapéu Duplo"]
+ CELEBRATIONS=["Clássica","Salto do Craque","Deslizada","Coração","Dança Neon","Rei do Campo"]
+ CELEBRATION_SYMBOLS={"Clássica":"✦","Salto do Craque":"⬆","Deslizada":"★","Coração":"♥","Dança Neon":"♫","Rei do Campo":"♛"}
+ HAIRS=["Curto Preto","Moicano","Degradê","Cacheado","Espetado","Franja","Longo","Rosa Neon","Azul Neon","Loiro","Branco","Vermelho"]
+ SHIRTS=["Padrão","Preta","Branca","Vermelha","Azul","Verde","Roxa","Dourada","Neon"]
  def profile(self):
   return self.profiles.setdefault(self.user,{})
  def default_profile(self):
   p=self.profile()
   p.setdefault("id","SC-"+uuid.uuid4().hex[:8].upper())
-  for k,v in {"goals":0,"assists":0,"saves":0,"matches":0,"wins":0,"coins":500,"rubies":0,"xp":0,"level":1,"claimed_pass":[],"inventory":["Sem acessÃƒÂ³rio"],"owned_dribbles":["Pedalada"],"hair":"Curto Preto","shirt":"PadrÃƒÂ£o","accessory":"Sem acessÃƒÂ³rio","dribble":"Pedalada","badges":[],"owned_celebrations":["ClÃƒÂ¡ssica"],"celebration":"ClÃƒÂ¡ssica"}.items():p.setdefault(k,v)
+  for k,v in {"goals":0,"assists":0,"saves":0,"matches":0,"wins":0,"coins":500,"rubies":0,"xp":0,"level":1,"claimed_pass":[],"inventory":["Sem acessório"],"owned_dribbles":["Pedalada"],"hair":"Curto Preto","shirt":"Padrão","accessory":"Sem acessório","dribble":"Pedalada","badges":[],"owned_celebrations":["Clássica"],"celebration":"Clássica"}.items():p.setdefault(k,v)
   self.save()
   return p
  def pass_rewards(self):
-  return ["BonÃƒÂ© Neon","Ãƒâ€œculos Pixel","Bandana Vermelha","Orelhas de Gato","Luvas Douradas","Aura de Raios","MÃƒÂ¡scara Ninja","Fone Gamer","Coroa Esmeralda","Mochila Foguete","Asas de Anjo","Capuz Sombrio","Pet Mini Slime","Katana Neon","Capa Real","Chifres de Gelo","Ãƒâ€œculos Estrela","Aura CÃƒÂ³smica","Mochila DragÃƒÂ£o","MÃƒÂ¡scara Oni","Asas Cyber","Coroa Safira","Pet Mini DragÃƒÂ£o","Rastro de Estrelas","Capa GalÃƒÂ¡ctica","Coroa Rubi","MÃƒÂ¡scara de DragÃƒÂ£o","PartÃƒÂ­culas Douradas","Asas DemonÃƒÂ­acas","Coroa Dourada"]
+  return ["Boné Neon","Óculos Pixel","Bandana Vermelha","Orelhas de Gato","Luvas Douradas","Aura de Raios","Máscara Ninja","Fone Gamer","Coroa Esmeralda","Mochila Foguete","Asas de Anjo","Capuz Sombrio","Pet Mini Slime","Katana Neon","Capa Real","Chifres de Gelo","Óculos Estrela","Aura Cósmica","Mochila Dragão","Máscara Oni","Asas Cyber","Coroa Safira","Pet Mini Dragão","Rastro de Estrelas","Capa Galáctica","Coroa Rubi","Máscara de Dragão","Partículas Douradas","Asas Demoníacas","Coroa Dourada"]
  BADGE_INFO={
-  "10G":("ARTILHEIRO","10 gols","gold"),"25G":("MATADOR","25 gols","gold"),"50G":("LENDÃƒÂRIO","50 gols","gold"),"100G":("GOLEADOR","100 gols","gold"),
-  "10A":("GARÃƒâ€¡OM","10 assistÃƒÆ’Ã‚Âªncias","blue"),"25A":("MAESTRO","25 assistÃƒÆ’Ã‚Âªncias","blue"),"50A":("PLAYMAKER","50 assistÃƒÆ’Ã‚Âªncias","blue"),
-  "10S":("MURALHA","10 defesas","cyan"),"25S":("PAREDÃƒÆ’O","25 defesas","cyan"),"50S":("GOLEIRO DE AÃƒâ€¡O","50 defesas","cyan"),
-  "10T":("DEDICADO","10 partidas","purple"),"25T":("VETERANO","25 partidas","purple"),"50T":("IMPARÃƒÂVEL","50 partidas","purple"),
-  "10D":("DRIBLADOR","10 dribles","pink"),"25D":("MÃƒÂGICO","25 dribles","pink"),"50D":("REI DO DRIBLE","50 dribles","pink"),
-  "1W":("PRIMEIRA VITÃƒâ€œRIA","venÃƒÆ’Ã‚Â§a 1 partida","green"),"10W":("CAMPEÃƒÆ’O","10 vitÃƒÆ’Ã‚Â³rias","green"),"25W":("DOMINANTE","25 vitÃƒÆ’Ã‚Â³rias","green"),
+  "10G":("ARTILHEIRO","10 gols","gold"),"25G":("MATADOR","25 gols","gold"),"50G":("LENDÁRIO","50 gols","gold"),"100G":("GOLEADOR","100 gols","gold"),
+  "10A":("GARÇOM","10 assistÃªncias","blue"),"25A":("MAESTRO","25 assistÃªncias","blue"),"50A":("PLAYMAKER","50 assistÃªncias","blue"),
+  "10S":("MURALHA","10 defesas","cyan"),"25S":("PAREDÃO","25 defesas","cyan"),"50S":("GOLEIRO DE AÇO","50 defesas","cyan"),
+  "10T":("DEDICADO","10 partidas","purple"),"25T":("VETERANO","25 partidas","purple"),"50T":("IMPARÁVEL","50 partidas","purple"),
+  "10D":("DRIBLADOR","10 dribles","pink"),"25D":("MÁGICO","25 dribles","pink"),"50D":("REI DO DRIBLE","50 dribles","pink"),
+  "1W":("PRIMEIRA VITÓRIA","venÃ§a 1 partida","green"),"10W":("CAMPEÃO","10 vitÃ³rias","green"),"25W":("DOMINANTE","25 vitÃ³rias","green"),
   "OWNER":("OWNER","criador do projeto","owner")}
  BADGE_INFO={
-  "10G":("ARTILHEIRO","10 gols","gold"),"25G":("MATADOR","25 gols","gold"),"50G":("LENDÃƒÂRIO","50 gols","gold"),"100G":("GOLEADOR","100 gols","gold"),
-  "10A":("GARÃƒâ€¡OM","10 assistÃƒÆ’Ã‚Âªncias","blue"),"25A":("MAESTRO","25 assistÃƒÆ’Ã‚Âªncias","blue"),"50A":("PLAYMAKER","50 assistÃƒÆ’Ã‚Âªncias","blue"),
-  "10S":("MURALHA","10 defesas","cyan"),"25S":("PAREDÃƒÆ’O","25 defesas","cyan"),"50S":("GOLEIRO DE AÃƒâ€¡O","50 defesas","cyan"),
-  "10T":("DEDICADO","10 partidas","purple"),"25T":("VETERANO","25 partidas","purple"),"50T":("IMPARÃƒÂVEL","50 partidas","purple"),
-  "10D":("DRIBLADOR","10 dribles","pink"),"25D":("MÃƒÂGICO","25 dribles","pink"),"50D":("REI DO DRIBLE","50 dribles","pink"),
-  "1W":("PRIMEIRA VITÃƒâ€œRIA","venÃƒÆ’Ã‚Â§a 1 partida","green"),"10W":("CAMPEÃƒÆ’O","10 vitÃƒÆ’Ã‚Â³rias","green"),"25W":("DOMINANTE","25 vitÃƒÆ’Ã‚Â³rias","green"),
+  "10G":("ARTILHEIRO","10 gols","gold"),"25G":("MATADOR","25 gols","gold"),"50G":("LENDÁRIO","50 gols","gold"),"100G":("GOLEADOR","100 gols","gold"),
+  "10A":("GARÇOM","10 assistÃªncias","blue"),"25A":("MAESTRO","25 assistÃªncias","blue"),"50A":("PLAYMAKER","50 assistÃªncias","blue"),
+  "10S":("MURALHA","10 defesas","cyan"),"25S":("PAREDÃO","25 defesas","cyan"),"50S":("GOLEIRO DE AÇO","50 defesas","cyan"),
+  "10T":("DEDICADO","10 partidas","purple"),"25T":("VETERANO","25 partidas","purple"),"50T":("IMPARÁVEL","50 partidas","purple"),
+  "10D":("DRIBLADOR","10 dribles","pink"),"25D":("MÁGICO","25 dribles","pink"),"50D":("REI DO DRIBLE","50 dribles","pink"),
+  "1W":("PRIMEIRA VITÓRIA","venÃ§a 1 partida","green"),"10W":("CAMPEÃO","10 vitÃ³rias","green"),"25W":("DOMINANTE","25 vitÃ³rias","green"),
   "OWNER":("OWNER","criador do projeto","owner")}
  def update_badges(self):
   p=self.default_profile()
@@ -204,7 +205,7 @@ class Game:
   c.create_oval(x-r*.78,y-r*.78,x+r*.78,y+r*.78,fill=hi,outline=edge,width=2)
   c.create_polygon(x,y-r*.58,x+r*.17,y-r*.12,x+r*.58,y-r*.08,x+r*.26,y+r*.18,x+r*.36,y+r*.57,x,y+r*.34,x-r*.36,y+r*.57,x-r*.26,y+r*.18,x-r*.58,y-r*.08,x-r*.17,y-r*.12,fill=edge,outline="")
   c.create_text(x,y+r*.02,text=code,font=("Arial",7 if small else 8,"bold"),fill="#17213b")
-  if kind=="owner":c.create_text(x,y-r*.52,text="ÃƒÂ¢Ã…â€œÃ‚Â¦",font=("Arial",9,"bold"),fill="#ffffff")
+  if kind=="owner":c.create_text(x,y-r*.52,text="âœ¦",font=("Arial",9,"bold"),fill="#ffffff")
   return info
  def add_progress(self,xp,coins):
   p=self.default_profile();p["xp"]+=xp;p["coins"]+=coins;p["level"]=p["xp"]//100+1;self.update_badges();self.save()
@@ -245,7 +246,7 @@ class Game:
    win=tk.Toplevel(self.root);win.title("Jogadores encontrados");win.configure(bg="#171d35");win.geometry("560x390")
    tk.Label(win,text="ESCOLHA UM JOGADOR",bg="#171d35",fg="#7ce7ff",font=("Arial",12,"bold")).pack(pady=8)
    box=tk.Listbox(win,bg="#202849",fg="white",font=("Arial",11),height=11,selectbackground="#786df0");box.pack(fill="both",expand=True,padx=12,pady=8)
-   for x in rows: box.insert("end",f"{x['username']} Ã¢â‚¬Â¢ {self.rank_label(x.get('rank',{}))} Ã¢â‚¬Â¢ {'ONLINE' if x.get('online') else 'OFFLINE'}")
+   for x in rows: box.insert("end",f"{x['username']} • {self.rank_label(x.get('rank',{}))} • {'ONLINE' if x.get('online') else 'OFFLINE'}")
    def open_profile():
     sel=box.curselection()
     if not sel:return
@@ -256,9 +257,9 @@ class Game:
   def done(p,error):
    if error:self.c.itemconfigure(self.online_status,text="Perfil: "+str(error)[:90]);return
    r=p.get("rank",{});v=p.get("profile") or {}
-   details=(f"ID: {p.get('player_id','--')}\nPatente: {self.rank_label(r)} Ã¢â‚¬Â¢ {r.get('points',0)} pts\n"
-    f"Gols: {v.get('goals',0)} Ã¢â‚¬Â¢ AssistÃƒÂªncias: {v.get('assists',0)}\nDefesas: {v.get('saves',0)} Ã¢â‚¬Â¢ Partidas: {v.get('matches',0)}\n"
-    f"VitÃƒÂ³rias: {v.get('wins',0)} Ã¢â‚¬Â¢ Curtidas: {p.get('likes',0)}\nInsÃƒÂ­gnias: {', '.join(v.get('badges',[])) or 'Nenhuma'}")
+   details=(f"ID: {p.get('player_id','--')}\nPatente: {self.rank_label(r)} • {r.get('points',0)} pts\n"
+    f"Gols: {v.get('goals',0)} • Assistências: {v.get('assists',0)}\nDefesas: {v.get('saves',0)} • Partidas: {v.get('matches',0)}\n"
+    f"Vitórias: {v.get('wins',0)} • Curtidas: {p.get('likes',0)}\nInsígnias: {', '.join(v.get('badges',[])) or 'Nenhuma'}")
    if messagebox.askyesno("Perfil de "+name,details+"\n\nEnviar pedido de amizade?",parent=self.root):
     self.cloud_async("POST","/friends/add",{"username":name},lambda r,e:self.c.itemconfigure(self.online_status,text=("Pedido enviado!" if not e else "Erro: "+str(e)[:80])))
    else:self.c.itemconfigure(self.online_status,text="Perfil de "+name+" consultado.")
@@ -284,8 +285,8 @@ class Game:
     if err:
      self.c.itemconfigure(self.online_status,text="Falha ao consultar servidor: "+str(err)[:100]);self.c.itemconfigure(self.online_rank,text="SEM CONEXÃƒÆ’O");return
     sn=squad.get("squad",{}).get("name","sem squad") if squad.get("squad") else "sem squad"
-    self.c.itemconfigure(self.online_status,text=f"Ã°Å¸Å¸Â¢ {len(online)} jogadores online Ã¢â‚¬Â¢ {len(friends)} amigos Ã¢â‚¬Â¢ Squad: {sn} Ã¢â‚¬Â¢ Convites: {len(invites)} Ã¢â‚¬Â¢ Pedidos: {len(requests)}")
-    r=me.get("rank",{});self.c.itemconfigure(self.online_rank,text=self.rank_label(r).upper()+f" Ã¢â‚¬Â¢ {r.get('points',0)} PONTOS")
+    self.c.itemconfigure(self.online_status,text=f"🟢 {len(online)} jogadores online • {len(friends)} amigos • Squad: {sn} • Convites: {len(invites)} • Pedidos: {len(requests)}")
+    r=me.get("rank",{});self.c.itemconfigure(self.online_rank,text=self.rank_label(r).upper()+f" • {r.get('points',0)} PONTOS")
    try:self.root.after(0,finish)
    except Exception:pass
   threading.Thread(target=worker,daemon=True).start()
@@ -314,7 +315,7 @@ class Game:
   if not self.cloud_token:
    self.c.itemconfigure(self.online_status,text="Entre com uma conta da nuvem para entrar na fila.");return
   self.c.itemconfigure(self.online_status,text="Entrando na fila em segundo plano...")
-  self.cloud_async("POST","/ranked/queue",callback=lambda r,e:self.c.itemconfigure(self.online_status,text=(r.get("message","VocÃƒÂª entrou na fila.") if not e else "Erro: "+str(e)[:90])))
+  self.cloud_async("POST","/ranked/queue",callback=lambda r,e:self.c.itemconfigure(self.online_status,text=(r.get("message","Você entrou na fila.") if not e else "Erro: "+str(e)[:90])))
  def ranked_queue(self):
   if not self.cloud_token:
    self.c.itemconfigure(self.online_status,text="Entre na conta online primeiro.");return
@@ -336,7 +337,7 @@ class Game:
     self.root.after(2500,self.ranked_poll);return
    if r.get("match_found"):self.start_ranked_match(r)
    elif r.get("queued"):
-    self.c.itemconfigure(self.online_status,text="Na fila ranqueada 1v1 Ã¢â‚¬Â¢ aguardando jogador...")
+    self.c.itemconfigure(self.online_status,text="Na fila ranqueada 1v1 • aguardando jogador...")
     self.root.after(1800,self.ranked_poll)
    else:self.ranked_searching=False;self.c.itemconfigure(self.online_status,text="Voce saiu da fila.")
   self.cloud_async("GET","/ranked/status",callback=done)
@@ -379,7 +380,7 @@ class Game:
        self.ranked_last_kick=float(kick["at"]);q=self.ps[1]
        self.ball.update(x=q.x,y=q.y,vx=float(kick.get("dx",0))*float(kick.get("power",430)),vy=float(kick.get("dy",0))*float(kick.get("power",430)),o=None)
      if state.get("status")=="completed":
-      self.ranked_done=True;self.ranked_status="RESULTADO SALVO Ã¢â‚¬Â¢ ESC PARA VOLTAR"
+      self.ranked_done=True;self.ranked_status="RESULTADO SALVO • ESC PARA VOLTAR"
    try:self.root.after(0,finish)
    except Exception:pass
   threading.Thread(target=worker,daemon=True).start()
@@ -429,14 +430,14 @@ class Game:
   b=self.ball;c.create_oval(b["x"]-9,b["y"]-9,b["x"]+9,b["y"]+9,fill="#fff4d0",outline="#1b2434",width=2)
   c.create_rectangle(350,12,650,66,fill="#101426",outline="#7ce7ff",width=2)
   c.create_text(500,27,text=f"{self.score[0]}  x  {self.score[1]}",font=("Arial",22,"bold"),fill="white")
-  c.create_text(500,51,text=f"{int(self.clock//60):02d}:{int(self.clock%60):02d}   Ã¢â‚¬Â¢   RANQUEADA 1V1",font=("Arial",9,"bold"),fill="#ffe17b")
-  c.create_text(500,615,text="WASD/SETAS MOVER  Ã¢â‚¬Â¢  CLIQUE CHUTAR  Ã¢â‚¬Â¢  E DESARMAR  Ã¢â‚¬Â¢  ESC SAIR",font=("Arial",10,"bold"),fill="white")
+  c.create_text(500,51,text=f"{int(self.clock//60):02d}:{int(self.clock%60):02d}   •   RANQUEADA 1V1",font=("Arial",9,"bold"),fill="#ffe17b")
+  c.create_text(500,615,text="WASD/SETAS MOVER  •  CLIQUE CHUTAR  •  E DESARMAR  •  ESC SAIR",font=("Arial",10,"bold"),fill="white")
   c.create_text(500,590,text=self.ranked_status,font=("Arial",10,"bold"),fill="#7ce7ff")
  def ranked_leave(self):
   self.ranked_searching=False
   if not self.cloud_token:
    self.c.itemconfigure(self.online_status,text="Entre com uma conta da nuvem primeiro.");return
-  self.cloud_async("POST","/ranked/leave",callback=lambda r,e:self.c.itemconfigure(self.online_status,text=("VocÃƒÂª saiu da fila." if not e else "Erro: "+str(e)[:90])))
+  self.cloud_async("POST","/ranked/leave",callback=lambda r,e:self.c.itemconfigure(self.online_status,text=("Você saiu da fila." if not e else "Erro: "+str(e)[:90])))
  def squad_create_dialog(self):
   if not self.cloud_token:
    self.c.itemconfigure(self.online_status,text="Configure o servidor e entre com uma conta da nuvem.");return
@@ -445,7 +446,7 @@ class Game:
   try:
    r=self.cloud_request("POST","/squad/create",{"name":name},self.cloud_token)
    self.c.itemconfigure(self.online_status,text=f"Squad {r['name']} criado! ID: {r['squad_id']}")
-  except Exception as e:self.c.itemconfigure(self.online_status,text="NÃƒÂ£o foi possÃƒÂ­vel criar squad: "+str(e)[:90])
+  except Exception as e:self.c.itemconfigure(self.online_status,text="Não foi possível criar squad: "+str(e)[:90])
  def squad_invite_dialog(self):
   if not self.cloud_token:
    self.c.itemconfigure(self.online_status,text="Entre com uma conta da nuvem primeiro.");return
@@ -454,7 +455,7 @@ class Game:
   try:
    self.cloud_request("POST","/squad/invite",{"username":name},self.cloud_token)
    self.c.itemconfigure(self.online_status,text="Convite de squad enviado para "+name+".")
-  except Exception as e:self.c.itemconfigure(self.online_status,text="NÃƒÂ£o foi possÃƒÂ­vel convidar: "+str(e)[:90])
+  except Exception as e:self.c.itemconfigure(self.online_status,text="Não foi possível convidar: "+str(e)[:90])
  def friend_add_dialog(self):
   self.players_search_dialog()
  def squad_accept_dialog(self):
@@ -463,30 +464,66 @@ class Game:
   try:
    invites=self.cloud_request("GET","/squad/invites",token=self.cloud_token)
    if not invites:
-    self.c.itemconfigure(self.online_status,text="VocÃƒÂª nÃƒÂ£o tem convites de squad pendentes.");return
-   options="\n".join(f"{x['id']} Ã¢â‚¬â€ {x['name']} (de {x['sender']})" for x in invites)
+    self.c.itemconfigure(self.online_status,text="Você não tem convites de squad pendentes.");return
+   options="\n".join(f"{x['id']} — {x['name']} (de {x['sender']})" for x in invites)
    chosen=simpledialog.askstring("Convites recebidos","Copie o ID do convite para aceitar:\n"+options,parent=self.root)
    if not chosen:return
    self.cloud_request("POST","/squad/accept",{"invite_id":chosen.strip()},self.cloud_token)
-   self.c.itemconfigure(self.online_status,text="VocÃƒÂª entrou no squad!")
+   self.c.itemconfigure(self.online_status,text="Você entrou no squad!")
    self.online_refresh()
-  except Exception as e:self.c.itemconfigure(self.online_status,text="NÃƒÂ£o foi possÃƒÂ­vel aceitar: "+str(e)[:90])
+  except Exception as e:self.c.itemconfigure(self.online_status,text="Não foi possível aceitar: "+str(e)[:90])
  def friend_accept_dialog(self):
   if not self.cloud_token:
    self.c.itemconfigure(self.online_status,text="Entre com uma conta da nuvem primeiro.");return
   try:
    requests=self.cloud_request("GET","/friends/requests",token=self.cloud_token)
    if not requests:
-    self.c.itemconfigure(self.online_status,text="VocÃƒÂª nÃƒÂ£o tem pedidos de amizade pendentes.");return
+    self.c.itemconfigure(self.online_status,text="Você não tem pedidos de amizade pendentes.");return
    names=", ".join(x["username"] for x in requests)
    name=simpledialog.askstring("Pedidos de amizade","Digite o nome exato para aceitar:\n"+names,parent=self.root)
    if not name:return
    self.cloud_request("POST","/friends/accept",{"username":name.strip()},self.cloud_token)
-   self.c.itemconfigure(self.online_status,text="Agora vocÃƒÂª e "+name+" sÃƒÂ£o amigos!")
+   self.c.itemconfigure(self.online_status,text="Agora você e "+name+" são amigos!")
    self.online_refresh()
-  except Exception as e:self.c.itemconfigure(self.online_status,text="NÃƒÂ£o foi possÃƒÂ­vel aceitar: "+str(e)[:90])
+  except Exception as e:self.c.itemconfigure(self.online_status,text="Não foi possível aceitar: "+str(e)[:90])
  def player_profile_dialog(self):
   self.players_search_dialog()
+
+ def _dpapi_crypt(self,data,decrypt=False):
+  import ctypes
+  from ctypes import wintypes
+  class DATA_BLOB(ctypes.Structure):
+   _fields_=[("cbData",wintypes.DWORD),("pbData",ctypes.POINTER(ctypes.c_ubyte))]
+  raw=bytes(data);buf=(ctypes.c_ubyte*len(raw)).from_buffer_copy(raw)
+  source=DATA_BLOB(len(raw),ctypes.cast(buf,ctypes.POINTER(ctypes.c_ubyte)))
+  output=DATA_BLOB()
+  if decrypt:
+   ok=ctypes.windll.crypt32.CryptUnprotectData(ctypes.byref(source),None,None,None,None,0,ctypes.byref(output))
+  else:
+   ok=ctypes.windll.crypt32.CryptProtectData(ctypes.byref(source),"Supercopa Pixel login",None,None,None,0,ctypes.byref(output))
+  if not ok:raise OSError("Windows nao conseguiu proteger as credenciais")
+  try:return ctypes.string_at(output.pbData,output.cbData)
+  finally:ctypes.windll.kernel32.LocalFree(output.pbData)
+ def load_saved_login(self):
+  try:
+   import base64
+   data=json.loads(self.login_store_path.read_text(encoding="utf-8"))
+   encrypted=base64.b64decode(data["password"])
+   password=self._dpapi_crypt(encrypted,True).decode("utf-8")
+   return data.get("username",""),password
+  except Exception:return "",""
+ def save_login_credentials(self,username,password):
+  try:
+   import base64
+   encrypted=self._dpapi_crypt(password.encode("utf-8"))
+   self.login_store_path.write_text(json.dumps({"username":username,"password":base64.b64encode(encrypted).decode("ascii")},ensure_ascii=False),encoding="utf-8")
+   try:os.chmod(self.login_store_path,0o600)
+   except Exception:pass
+  except Exception as e:print("Remember login:",e)
+ def clear_saved_login(self):
+  try:self.login_store_path.unlink(missing_ok=True)
+  except Exception:pass
+
  def login_account(self,create=False):
   name=self.auth_name.get().strip()[:16];password=self.auth_pass.get()
   if len(name)<3 or len(password)<4:
@@ -506,7 +543,10 @@ class Game:
     if cloud_me.get("role")=="owner":
      badges=self.profiles[name].setdefault("badges",[])
      if "OWNER" not in badges:badges.append("OWNER")
-    self.user=name;self.default_profile();self.menu("lobby");return
+    self.user=name;self.default_profile()
+    if getattr(self,"remember_login",None) and self.remember_login.get():self.save_login_credentials(name,password)
+    else:self.clear_saved_login()
+    self.menu("lobby");return
    except Exception as e:
     self.auth_msg.config(text="Nuvem: "+str(e)[:90],fg="#ff9b83");return
   if name in self.profiles:
@@ -516,14 +556,17 @@ class Game:
      p["password_hash"]=self.hash_password(password);self.user=name;self.default_profile();self.menu("lobby");return
     self.auth_msg.config(text="Conta antiga: clique em CRIAR/RECUPERAR para definir uma senha",fg="#f5d77b");return
    if create:
-    self.auth_msg.config(text="Esse nome jÃƒÂ¡ existe. Entre na conta.",fg="#ff9b83");return
+    self.auth_msg.config(text="Esse nome já existe. Entre na conta.",fg="#ff9b83");return
    if not self.verify_password(password,p["password_hash"]):
     self.auth_msg.config(text="Senha incorreta.",fg="#ff9b83");return
   else:
    if not create:
-    self.auth_msg.config(text="Conta nÃƒÂ£o encontrada. Clique em CRIAR CONTA.",fg="#ff9b83");return
+    self.auth_msg.config(text="Conta não encontrada. Clique em CRIAR CONTA.",fg="#ff9b83");return
    self.profiles[name]={"password_hash":self.hash_password(password)}
-  self.user=name;self.default_profile();self.menu("lobby")
+  self.user=name;self.default_profile()
+  if getattr(self,"remember_login",None) and self.remember_login.get():self.save_login_credentials(name,password)
+  else:self.clear_saved_login()
+  self.menu("lobby")
  def panel(self,x1,y1,x2,y2,fill="#101a18",outline="#718b68"):
   self.c.create_rectangle(x1,y1,x2,y2,fill=fill,outline=outline,width=2)
  def clear_widgets(self):
@@ -537,44 +580,51 @@ class Game:
   c.create_text(28,38,text="SUPER COPA",anchor="w",font=("Arial",25,"bold"),fill="#7ce7ff")
   if self.img.get("brand"):c.create_image(500,39,image=self.img["brand"])
   c.create_text(865,38,text=screen.upper()+"  /  PIXEL FOOTBALL",anchor="e",font=("Arial",10,"bold"),fill="#c2cdeb")
-  c.create_window(940,38,window=self.btn("Ã¢Å¡â„¢",self.open_settings),width=42,height=32)
+  c.create_window(940,38,window=self.btn("âš™",self.open_settings),width=42,height=32)
   if screen=="login":
    self.panel(285,105,715,590,"#101c17","#7ce7ff")
    c.create_text(500,153,text="CRIE SUA CONTA OU ENTRE",font=("Arial",19,"bold"),fill="#e9f7d1")
    c.create_text(500,188,text="Sua conta e progresso podem ser sincronizados com a nuvem" ,font=("Arial",9),fill="#aebcdd")
    c.create_text(500,238,text="NOME DO JOGADOR",font=("Arial",10,"bold"),fill="#9b8cff")
-   self.auth_name=tk.StringVar();self.auth_pass=tk.StringVar()
+   saved_name,saved_password=self.load_saved_login()
+   self.auth_name=tk.StringVar(value=saved_name);self.auth_pass=tk.StringVar(value=saved_password)
+   self.remember_login=tk.BooleanVar(value=bool(saved_name and saved_password))
    self.name_entry=tk.Entry(self.root,textvariable=self.auth_name,font=("Arial",16,"bold"),justify="center",bg="#252e50",fg="white",insertbackground="white",relief="flat")
    c.create_window(500,272,window=self.name_entry,width=300,height=38)
    c.create_text(500,322,text="SENHA",font=("Arial",10,"bold"),fill="#9b8cff")
-   self.pass_entry=tk.Entry(self.root,textvariable=self.auth_pass,show="Ã¢â€”Â",font=("Arial",16),justify="center",bg="#252e50",fg="white",insertbackground="white",relief="flat")
+   self.pass_entry=tk.Entry(self.root,textvariable=self.auth_pass,show="â—",font=("Arial",16),justify="center",bg="#252e50",fg="white",insertbackground="white",relief="flat")
    c.create_window(500,356,window=self.pass_entry,width=300,height=38)
+   remember=tk.Checkbutton(self.root,text="Lembrar meu login neste PC",variable=self.remember_login,bg="#101c17",fg="#d8e6ff",activebackground="#101c17",activeforeground="white",selectcolor="#252e50",font=("Arial",9,"bold"))
+   c.create_window(500,393,window=remember)
    c.create_window(500,420,window=self.btn("ENTRAR NA CONTA",lambda:self.login_account(False)),width=240,height=42)
-   c.create_window(500,470,window=self.btn("Ã¯Â¼â€¹ CRIAR CONTA",lambda:self.login_account(True)),width=240,height=42)
-   c.create_text(500,520,text="Ã¢ËœÂ SERVIDOR ONLINE AUTOMÃƒÂTICO",font=("Arial",10,"bold"),fill="#7ce7ff")
+   c.create_window(500,470,window=self.btn("ï¼‹ CRIAR CONTA",lambda:self.login_account(True)),width=240,height=42)
+   c.create_text(500,520,text="☁ SERVIDOR ONLINE AUTOMÁTICO",font=("Arial",10,"bold"),fill="#7ce7ff")
    self.auth_msg=tk.Label(self.root,text="Conectando ao servidor...",bg="#101c17",fg="#9eafd8",font=("Arial",8))
    c.create_window(500,545,window=self.auth_msg)
    c.create_text(500,570,text="Conta na nuvem: senha com 6+ caracteres",font=("Arial",8,"bold"),fill="#cbd8f4")
    self.name_entry.focus_set()
+   if saved_name and saved_password:
+    self.auth_msg.config(text="Login salvo neste PC. Entrando automaticamente...",fg="#9ef2b0")
+    self.root.after(900,lambda:self.login_account(False))
   elif screen=="lobby":
    p=self.default_profile()
-   c.create_text(38,105,text="OLÃƒÂ, "+self.user.upper(),anchor="w",font=("Arial",19,"bold"),fill="white")
-   c.create_text(38,132,text=f"ID: {p['id']}     NÃƒÂVEL {p['level']}     XP {p['xp']%100}/100",anchor="w",font=("Arial",10,"bold"),fill="#b9c9e8")
+   c.create_text(38,105,text="OLÁ, "+self.user.upper(),anchor="w",font=("Arial",19,"bold"),fill="white")
+   c.create_text(38,132,text=f"ID: {p['id']}     NÍVEL {p['level']}     XP {p['xp']%100}/100",anchor="w",font=("Arial",10,"bold"),fill="#b9c9e8")
    self.panel(38,151,355,205,"#172a20","#66894d")
-   c.create_text(55,169,text=f"Ã°Å¸Âªâ„¢ {p['coins']} MOEDAS",anchor="w",font=("Arial",12,"bold"),fill="#ffe58a")
-   c.create_text(55,190,text=f"Ã¢â„¢Â¦ {p['rubies']} RUBIS",anchor="w",font=("Arial",11,"bold"),fill="#ff9bb6")
+   c.create_text(55,169,text=f"🪙 {p['coins']} MOEDAS",anchor="w",font=("Arial",12,"bold"),fill="#ffe58a")
+   c.create_text(55,190,text=f"â™¦ {p['rubies']} RUBIS",anchor="w",font=("Arial",11,"bold"),fill="#ff9bb6")
    c.create_window(300,178,window=self.btn("+",lambda:self.unavailable("Compra de rubis")),width=35,height=27)
    self.panel(380,98,962,205,"#1b2340","#786df0")
-   c.create_text(400,120,text="PASSE DA TEMPORADA 1  Ã¢â‚¬Â¢  GRÃƒÂTIS",anchor="w",font=("Arial",14,"bold"),fill="#edf3ff")
-   c.create_text(400,151,text=f"PROGRESSO: NÃƒÂVEL {p['level']}  |  {p['xp']} XP",anchor="w",font=("Arial",11,"bold"),fill="#7ce7ff")
+   c.create_text(400,120,text="PASSE DA TEMPORADA 1  •  GRÁTIS",anchor="w",font=("Arial",14,"bold"),fill="#edf3ff")
+   c.create_text(400,151,text=f"PROGRESSO: NÍVEL {p['level']}  |  {p['xp']} XP",anchor="w",font=("Arial",11,"bold"),fill="#7ce7ff")
    c.create_rectangle(400,169,930,183,fill="#263d2d",outline="#617d4c")
    c.create_rectangle(402,171,402+min(526,p["xp"]%3000/3000*526),181,fill="#7ce7ff",outline="")
    self.panel(38,225,962,610,"#1b2340","#786df0")
    c.create_text(58,248,text="CENTRAL DO JOGADOR",anchor="w",font=("Arial",15,"bold"),fill="#edf3ff")
-   c.create_text(58,276,text=f"GOLS {p['goals']}   ASSISTÃƒÅ NCIAS {p['assists']}   DEFESAS {p['saves']}   PARTIDAS {p['matches']}   INSÃƒÂGNIAS {len(p['badges'])}",anchor="w",font=("Arial",10,"bold"),fill="#c3cee8")
-   c.create_text(500,340,text="Ã¢Å¡Â½ SUPER COPA PIXEL",font=("Arial",24,"bold"),fill="#7ce7ff")
+   c.create_text(58,276,text=f"GOLS {p['goals']}   ASSISTÊNCIAS {p['assists']}   DEFESAS {p['saves']}   PARTIDAS {p['matches']}   INSÍGNIAS {len(p['badges'])}",anchor="w",font=("Arial",10,"bold"),fill="#c3cee8")
+   c.create_text(500,340,text="âš½ SUPER COPA PIXEL",font=("Arial",24,"bold"),fill="#7ce7ff")
    c.create_text(500,372,text="Personalize seu jogador, desbloqueie dribles e suba no passe!",font=("Arial",10),fill="#b8c6e8")
-   buttons=[("Ã¢â€“Â¶ JOGAR PARTIDA",self.choose_match),("Ã°Å¸â€˜â€¢ PERSONALIZAR",lambda:self.menu("customize")),("Ã°Å¸Å½Å¸ PASSE DA TEMPORADA",lambda:self.menu("pass")),("Ã°Å¸Å½Â° ROLETA DA SORTE",lambda:self.menu("roulette")),("Ã°Å¸â€ºâ€™ LOJA DE DRIBLES",lambda:self.menu("shop")),("Ã°Å¸Å½â€° COMEMORAÃƒâ€¡Ãƒâ€¢ES",lambda:self.menu("celebrations")),("Ã°Å¸â€˜Â¤ MEU PERFIL",lambda:self.menu("profile")),("Ã°Å¸â€Å½ JOGADORES / AMIGOS",lambda:self.menu("online")),("Ã°Å¸Ââ€  MINHA RANQUEADA",lambda:self.menu("ranked"))]
+   buttons=[("▶ JOGAR PARTIDA",self.choose_match),("👕 PERSONALIZAR",lambda:self.menu("customize")),("🎟 PASSE DA TEMPORADA",lambda:self.menu("pass")),("🎰 ROLETA DA SORTE",lambda:self.menu("roulette")),("🛒 LOJA DE DRIBLES",lambda:self.menu("shop")),("🎉 COMEMORAÇÕES",lambda:self.menu("celebrations")),("👤 MEU PERFIL",lambda:self.menu("profile")),("🔎 JOGADORES / AMIGOS",lambda:self.menu("online")),("🏆 MINHA RANQUEADA",lambda:self.menu("ranked"))]
    for i,(label,fn) in enumerate(buttons):
     x=150+(i%4)*235;y=430+(i//4)*65
     c.create_window(x,y,window=self.btn(label,fn),width=215,height=43)
@@ -582,17 +632,17 @@ class Game:
   elif screen=="online":
    self.panel(55,100,945,600,"#1b2340","#786df0")
    c.create_text(85,132,text="CENTRAL ONLINE",anchor="w",font=("Arial",20,"bold"),fill="#edf3ff")
-   c.create_text(85,170,text="RANQUEADA Ã¢â‚¬Â¢ SQUADS Ã¢â‚¬Â¢ AMIGOS Ã¢â‚¬Â¢ PERFIS",anchor="w",font=("Arial",10,"bold"),fill="#7ce7ff")
-   self.online_status=c.create_text(500,250,text="Verificando conexÃƒÂ£o...",font=("Arial",13,"bold"),fill="#dce7ff",width=780)
+   c.create_text(85,170,text="RANQUEADA • SQUADS • AMIGOS • PERFIS",anchor="w",font=("Arial",10,"bold"),fill="#7ce7ff")
+   self.online_status=c.create_text(500,250,text="Verificando conexão...",font=("Arial",13,"bold"),fill="#dce7ff",width=780)
    self.online_rank=c.create_text(500,315,text="PATENTE: --",font=("Arial",22,"bold"),fill="#ffe17b")
-   c.create_window(245,405,window=self.btn("Ã¢â€ Â» ATUALIZAR ONLINE",self.online_refresh),width=220,height=42)
-   c.create_window(500,405,window=self.btn("Ã°Å¸Ââ€  BUSCAR RANQUEADA",self.ranked_queue),width=220,height=42)
+   c.create_window(245,405,window=self.btn("â†» ATUALIZAR ONLINE",self.online_refresh),width=220,height=42)
+   c.create_window(500,405,window=self.btn("🏆 BUSCAR RANQUEADA",self.ranked_queue),width=220,height=42)
    c.create_window(755,405,window=self.btn("SAIR DA FILA",self.ranked_leave),width=180,height=42)
-   c.create_window(180,475,window=self.btn("Ã¯Â¼â€¹ CRIAR SQUAD",self.squad_create_dialog),width=175,height=40)
+   c.create_window(180,475,window=self.btn("ï¼‹ CRIAR SQUAD",self.squad_create_dialog),width=175,height=40)
    c.create_window(390,475,window=self.btn("CONVIDAR PRO SQUAD",self.squad_invite_dialog),width=190,height=40)
-   c.create_window(610,475,window=self.btn("Ã°Å¸â€Å½ PESQUISAR JOGADOR",self.players_search_dialog),width=190,height=40)
+   c.create_window(610,475,window=self.btn("🔎 PESQUISAR JOGADOR",self.players_search_dialog),width=190,height=40)
    c.create_window(820,475,window=self.btn("ACEITAR CONVITE",self.squad_accept_dialog),width=180,height=40)
-   c.create_window(330,525,window=self.btn("Ã°Å¸â€Å½ PESQUISAR / VER PERFIL",self.players_search_dialog),width=230,height=34)
+   c.create_window(330,525,window=self.btn("🔎 PESQUISAR / VER PERFIL",self.players_search_dialog),width=230,height=34)
    c.create_window(670,525,window=self.btn("ACEITAR AMIZADE",self.friend_accept_dialog),width=230,height=34)
    c.create_text(500,558,text="Ranqueada 1v1 online: somente dois jogadores reais, sem bots. WASD/setas para mover, clique para chutar.",font=("Arial",8),fill="#b8c6e8",width=800)
    c.create_window(500,585,window=self.btn("VOLTAR AO LOBBY",lambda:self.menu("lobby")),width=190,height=28)
@@ -600,32 +650,32 @@ class Game:
   elif screen=="ranked":
    self.panel(90,105,910,585,"#1b2340","#786df0")
    c.create_text(500,155,text="SUA RANQUEADA",font=("Arial",22,"bold"),fill="#edf3ff")
-   self.rank_label_text=c.create_text(500,235,text="BRONZE I Ã¢â‚¬Â¢ 0 PONTOS",font=("Arial",26,"bold"),fill="#d9b06b")
+   self.rank_label_text=c.create_text(500,235,text="BRONZE I • 0 PONTOS",font=("Arial",26,"bold"),fill="#d9b06b")
    self.draw_badge(500,330,"BRZ",False)
-   c.create_text(500,390,text="RANQUEADA 1V1 Ã¢â‚¬Â¢ 2 JOGADORES Ã¢â‚¬Â¢ SEM BOTS",font=("Arial",11,"bold"),fill="#b8c6e8")
+   c.create_text(500,390,text="RANQUEADA 1V1 • 2 JOGADORES • SEM BOTS",font=("Arial",11,"bold"),fill="#b8c6e8")
    self.online_status=c.create_text(500,430,text="Entre na fila para encontrar um adversario real.",font=("Arial",9,"bold"),fill="#7ce7ff",width=700)
-   c.create_window(500,475,window=self.btn("Ã°Å¸Ââ€  BUSCAR RANQUEADA",self.ranked_queue),width=260,height=44)
-   c.create_window(500,520,window=self.btn("Ã¢â€ Â VOLTAR AO LOBBY",lambda:self.menu("lobby")),width=220,height=36)
+   c.create_window(500,475,window=self.btn("🏆 BUSCAR RANQUEADA",self.ranked_queue),width=260,height=44)
+   c.create_window(500,520,window=self.btn("â† VOLTAR AO LOBBY",lambda:self.menu("lobby")),width=220,height=36)
    if self.cloud_token:
-    self.cloud_async("GET","/me",callback=lambda data,err:self.c.itemconfigure(self.rank_label_text,text=(self.rank_label(data.get("rank",{})).upper()+f" Ã¢â‚¬Â¢ {data.get('rank',{}).get('points',0)} PONTOS") if not err else "SEM CONEXÃƒÆ’O"))
+    self.cloud_async("GET","/me",callback=lambda data,err:self.c.itemconfigure(self.rank_label_text,text=(self.rank_label(data.get("rank",{})).upper()+f" • {data.get('rank',{}).get('points',0)} PONTOS") if not err else "SEM CONEXÃO"))
   elif screen=="customize":
    p=self.default_profile()
    c.create_rectangle(24,94,976,620,fill="#171d35",outline="#786df0",width=2)
-   c.create_text(52,119,text="VESTIÃƒÂRIO",anchor="w",font=("Arial",20,"bold"),fill="#edf3ff")
-   c.create_text(950,120,text="SEU ESTILO Ã¢â‚¬Â¢ AO VIVO",anchor="e",font=("Arial",9,"bold"),fill="#7ce7ff")
+   c.create_text(52,119,text="VESTIÁRIO",anchor="w",font=("Arial",20,"bold"),fill="#edf3ff")
+   c.create_text(950,120,text="SEU ESTILO • AO VIVO",anchor="e",font=("Arial",9,"bold"),fill="#7ce7ff")
    # Player preview card
    c.create_rectangle(45,145,390,575,fill="#202849",outline="#7ce7ff",width=2)
-   c.create_text(217,174,text="PRÃƒâ€°VIA DO JOGADOR",font=("Arial",11,"bold"),fill="#c5f6ff")
+   c.create_text(217,174,text="PRÉVIA DO JOGADOR",font=("Arial",11,"bold"),fill="#c5f6ff")
    c.create_oval(105,205,330,465,fill="#252e50",outline="#786df0",width=3)
    self.preview_angle=getattr(self,"preview_angle",0)
    self.draw_avatar(217,335,p,self.preview_angle)
-   c.create_window(125,555,window=self.btn("Ã¢â€”â‚¬ GIRAR",lambda:self.rotate_preview(-1)),width=105,height=30)
-   c.create_window(310,555,window=self.btn("GIRAR Ã¢â€“Â¶",lambda:self.rotate_preview(1)),width=105,height=30)
+   c.create_window(125,555,window=self.btn("â—€ GIRAR",lambda:self.rotate_preview(-1)),width=105,height=30)
+   c.create_window(310,555,window=self.btn("GIRAR â–¶",lambda:self.rotate_preview(1)),width=105,height=30)
    c.create_text(217,493,text=self.user.upper(),font=("Arial",14,"bold"),fill="#edf3ff")
    c.create_text(217,520,text="Visual atualizado instantaneamente",font=("Arial",9),fill="#9eafd8")
    # Selection cards
    c.create_rectangle(415,145,955,575,fill="#202849",outline="#786df0",width=2)
-   c.create_text(440,174,text="PERSONALIZAÃƒâ€¡ÃƒÆ’O",anchor="w",font=("Arial",12,"bold"),fill="#edf3ff")
+   c.create_text(440,174,text="PERSONALIZAÇÃO",anchor="w",font=("Arial",12,"bold"),fill="#edf3ff")
    c.create_text(440,218,text="CABELO",anchor="w",font=("Arial",9,"bold"),fill="#7ce7ff")
    self.hair_var=tk.StringVar(value=p.get("hair","Curto Preto"))
    hair_menu=tk.OptionMenu(self.root,self.hair_var,*self.HAIRS,command=lambda v:self.set_cosmetic("hair",v))
@@ -633,19 +683,19 @@ class Game:
    hair_menu["menu"].config(bg="#202849",fg="white",activebackground="#786df0",activeforeground="white")
    c.create_window(690,215,window=hair_menu,width=230,height=32)
    c.create_text(440,278,text="CAMISA",anchor="w",font=("Arial",9,"bold"),fill="#7ce7ff")
-   self.shirt_var=tk.StringVar(value=p.get("shirt","PadrÃƒÂ£o"))
+   self.shirt_var=tk.StringVar(value=p.get("shirt","Padrão"))
    shirt_menu=tk.OptionMenu(self.root,self.shirt_var,*self.SHIRTS,command=lambda v:self.set_cosmetic("shirt",v))
    shirt_menu.config(bg="#303b65",fg="white",activebackground="#786df0",activeforeground="white",relief="flat",highlightthickness=0,font=("Arial",10,"bold"))
    shirt_menu["menu"].config(bg="#202849",fg="white",activebackground="#786df0",activeforeground="white")
    c.create_window(690,275,window=shirt_menu,width=230,height=32)
-   c.create_text(440,338,text="ACESSÃƒâ€œRIO EQUIPADO",anchor="w",font=("Arial",9,"bold"),fill="#7ce7ff")
-   owned=p.get("inventory",["Sem acessÃƒÂ³rio"])
-   self.acc_var=tk.StringVar(value=p.get("accessory","Sem acessÃƒÂ³rio"))
+   c.create_text(440,338,text="ACESSÓRIO EQUIPADO",anchor="w",font=("Arial",9,"bold"),fill="#7ce7ff")
+   owned=p.get("inventory",["Sem acessório"])
+   self.acc_var=tk.StringVar(value=p.get("accessory","Sem acessório"))
    acc_menu=tk.OptionMenu(self.root,self.acc_var,*owned,command=lambda v:self.set_cosmetic("accessory",v))
    acc_menu.config(bg="#303b65",fg="white",activebackground="#786df0",activeforeground="white",relief="flat",highlightthickness=0,font=("Arial",10,"bold"))
    acc_menu["menu"].config(bg="#202849",fg="white",activebackground="#786df0",activeforeground="white")
    c.create_window(690,335,window=acc_menu,width=230,height=32)
-   selected=p.get("accessory","Sem acessÃƒÂ³rio")
+   selected=p.get("accessory","Sem acessório")
    icon=self.acc_imgs.get(selected)
    if icon:c.create_image(515,425,image=icon)
    c.create_text(565,425,text=selected.upper(),anchor="w",font=("Arial",11,"bold"),fill="#f4d78b",width=300)
@@ -655,12 +705,12 @@ class Game:
    dri_menu.config(bg="#303b65",fg="white",activebackground="#786df0",activeforeground="white",relief="flat",highlightthickness=0,font=("Arial",10,"bold"))
    dri_menu["menu"].config(bg="#202849",fg="white",activebackground="#786df0",activeforeground="white")
    c.create_window(690,475,window=dri_menu,width=230,height=32)
-   c.create_text(685,535,text="Escolha e veja a mudanÃƒÂ§a na mesma hora Ã¢Å“Â¦",font=("Arial",9,"bold"),fill="#b8c6e8")
-   c.create_window(500,595,window=self.btn("Ã¢â€ Â VOLTAR AO LOBBY",lambda:self.menu("lobby")),width=230,height=34)
+   c.create_text(685,535,text="Escolha e veja a mudança na mesma hora ✦",font=("Arial",9,"bold"),fill="#b8c6e8")
+   c.create_window(500,595,window=self.btn("â† VOLTAR AO LOBBY",lambda:self.menu("lobby")),width=230,height=34)
   elif screen=="pass":
     p=self.default_profile();self.panel(30,95,970,610,"#1b2340","#786df0")
-    c.create_text(55,120,text="PASSE DA TEMPORADA 1  Ã¢â‚¬Â¢  TRILHA DE RECOMPENSAS",anchor="w",font=("Arial",16,"bold"),fill="#edf3ff")
-    c.create_text(55,148,text=f"XP {p['xp']}  |  NÃƒÂVEL {p['level']}  |  100 XP por nÃƒÂ­vel  Ã¢â‚¬Â¢  GRÃƒÂTIS",anchor="w",font=("Arial",10,"bold"),fill="#7ce7ff")
+    c.create_text(55,120,text="PASSE DA TEMPORADA 1  •  TRILHA DE RECOMPENSAS",anchor="w",font=("Arial",16,"bold"),fill="#edf3ff")
+    c.create_text(55,148,text=f"XP {p['xp']}  |  NÍVEL {p['level']}  |  100 XP por nível  •  GRÁTIS",anchor="w",font=("Arial",10,"bold"),fill="#7ce7ff")
     rewards=self.pass_rewards();nodes=[];self.pass_icon_refs=[]
     for i,item in enumerate(rewards):
      row=i//6;col=i%6
@@ -679,29 +729,29 @@ class Game:
      icon=getattr(self,"acc_imgs",{}).get(item)
      if icon:
       small=icon.subsample(3,3);self.pass_icon_refs.append(small);c.create_image(x,y,image=small)
-     else:c.create_text(x,y,text="Ã¢Ëœâ€¦",font=("Arial",18,"bold"),fill="#ffe17b")
+     else:c.create_text(x,y,text="â˜…",font=("Arial",18,"bold"),fill="#ffe17b")
      c.create_text(x,y+29,text=f"{i+1:02d}",font=("Arial",8,"bold"),fill="#ffffff")
-     c.create_text(x,y+40,text="Ã¢Å“â€œ" if claimed else (f"{(i+1)*100} XP" if not available else "LIBERADO"),font=("Arial",7,"bold"),fill="#a7f19a" if claimed else ("#ffe17b" if available else "#aebcdd"))
-    c.create_text(500,555,text=("PRÃƒâ€œXIMA RECOMPENSA: NÃƒÂVEL "+str(next_tier)) if next_tier else "Jogue partidas e ganhe XP para avanÃƒÂ§ar na trilha",font=("Arial",9,"bold"),fill="#ffdb8b")
-    c.create_window(500,585,window=self.btn("RESGATAR PRÃƒâ€œXIMA RECOMPENSA",self.claim_pass),width=300,height=34)
+     c.create_text(x,y+40,text="âœ“" if claimed else (f"{(i+1)*100} XP" if not available else "LIBERADO"),font=("Arial",7,"bold"),fill="#a7f19a" if claimed else ("#ffe17b" if available else "#aebcdd"))
+    c.create_text(500,555,text=("PRÓXIMA RECOMPENSA: NÍVEL "+str(next_tier)) if next_tier else "Jogue partidas e ganhe XP para avançar na trilha",font=("Arial",9,"bold"),fill="#ffdb8b")
+    c.create_window(500,585,window=self.btn("RESGATAR PRÓXIMA RECOMPENSA",self.claim_pass),width=300,height=34)
     c.create_window(880,585,window=self.btn("VOLTAR",lambda:self.menu("lobby")),width=120,height=34)
   elif screen=="shop":
    p=self.default_profile();self.panel(40,100,960,600,"#1b2340","#786df0")
    c.create_text(65,130,text="LOJA DE DRIBLES",anchor="w",font=("Arial",18,"bold"),fill="#edf3ff")
-   c.create_text(65,160,text=f"Moedas: {p['coins']}     Rubis: {p['rubies']}   Ã¢â‚¬Â¢   Dribles novos mudam a animaÃƒÂ§ÃƒÂ£o!",anchor="w",font=("Arial",10,"bold"),fill="#7ce7ff")
+   c.create_text(65,160,text=f"Moedas: {p['coins']}     Rubis: {p['rubies']}   •   Dribles novos mudam a animação!",anchor="w",font=("Arial",10,"bold"),fill="#7ce7ff")
    for i,name in enumerate(self.DRIBBLES):
     x=70+(i%3)*300;y=205+(i//3)*55
     owned=name in p["owned_dribbles"]
-    c.create_text(x,y,text=name+("  Ã¢Å“â€œ" if owned else ""),anchor="w",font=("Arial",11,"bold"),fill="#8de9ff" if owned else "white")
+    c.create_text(x,y,text=name+("  âœ“" if owned else ""),anchor="w",font=("Arial",11,"bold"),fill="#8de9ff" if owned else "white")
     if not owned:
-     c.create_window(x+185,y,window=self.btn("500 Ã°Å¸Âªâ„¢",lambda n=name:self.buy_dribble(n,"coins")),width=90,height=27)
-     c.create_window(x+185,y+27,window=self.btn("3 Ã¢â„¢Â¦",lambda n=name:self.buy_dribble(n,"rubies")),width=90,height=24)
+     c.create_window(x+185,y,window=self.btn("500 🪙",lambda n=name:self.buy_dribble(n,"coins")),width=90,height=27)
+     c.create_window(x+185,y+27,window=self.btn("3 â™¦",lambda n=name:self.buy_dribble(n,"rubies")),width=90,height=24)
    c.create_window(500,565,window=self.btn("VOLTAR AO LOBBY",lambda:self.menu("lobby")),width=220,height=36)
   elif screen=="celebrations":
    p=self.default_profile();self.panel(45,100,955,600,"#1b2340","#786df0")
-   c.create_text(75,130,text="LOJA DE COMEMORAÃƒâ€¡Ãƒâ€¢ES",anchor="w",font=("Arial",19,"bold"),fill="#edf3ff")
-   c.create_text(75,160,text="Equipe uma comemoraÃƒÂ§ÃƒÂ£o; aperte X durante os 10 segundos apÃƒÂ³s marcar!",anchor="w",font=("Arial",10,"bold"),fill="#7ce7ff")
-   owned=p.setdefault("owned_celebrations",["ClÃƒÂ¡ssica"]);p.setdefault("celebration","ClÃƒÂ¡ssica")
+   c.create_text(75,130,text="LOJA DE COMEMORAÇÕES",anchor="w",font=("Arial",19,"bold"),fill="#edf3ff")
+   c.create_text(75,160,text="Equipe uma comemoração; aperte X durante os 10 segundos após marcar!",anchor="w",font=("Arial",10,"bold"),fill="#7ce7ff")
+   owned=p.setdefault("owned_celebrations",["Clássica"]);p.setdefault("celebration","Clássica")
    for i,name in enumerate(self.CELEBRATIONS):
     x=90+(i%3)*300;y=220+(i//3)*105
     c.create_rectangle(x-12,y-25,x+265,y+62,fill="#202849",outline="#52618d",width=2)
@@ -712,33 +762,33 @@ class Game:
     else:
      c.create_window(x+195,y+5,window=self.btn("300 MOEDAS",lambda n=name:self.buy_celebration(n,"coins")),width=105,height=27)
      c.create_window(x+195,y+36,window=self.btn("2 RUBIS",lambda n=name:self.buy_celebration(n,"rubies")),width=105,height=25)
-   c.create_text(75,535,text=f"Moedas: {p['coins']}   Ã¢â‚¬Â¢   Rubis: {p['rubies']}   Ã¢â‚¬Â¢   Equipada: {p['celebration']}",anchor="w",font=("Arial",10,"bold"),fill="#ffdf83")
+   c.create_text(75,535,text=f"Moedas: {p['coins']}   •   Rubis: {p['rubies']}   •   Equipada: {p['celebration']}",anchor="w",font=("Arial",10,"bold"),fill="#ffdf83")
    c.create_window(500,575,window=self.btn("VOLTAR AO LOBBY",lambda:self.menu("lobby")),width=220,height=34)
   elif screen=="roulette":
    p=self.default_profile();self.panel(110,105,890,600,"#1b2340","#786df0")
-   c.create_text(500,145,text="Ã°Å¸Å½Â° ROLETA DA SORTE",font=("Arial",22,"bold"),fill="#edf3ff")
-   c.create_text(500,185,text="Gire e tente ganhar acessÃƒÂ³rios raros, ÃƒÂ©picos e lendÃƒÂ¡rios!",font=("Arial",11),fill="#b8c6e8")
-   c.create_text(500,265,text="Ã¢Å“Â¦  Ã¢â‚¬Â¢  Ã¢Å“Â¦",font=("Arial",58,"bold"),fill="#f5df7a")
-   self.roulette_result=c.create_text(500,350,text="Sua prÃƒÂ³xima recompensa pode ser lendÃƒÂ¡ria...",font=("Arial",13,"bold"),fill="#7ce7ff")
+   c.create_text(500,145,text="🎰 ROLETA DA SORTE",font=("Arial",22,"bold"),fill="#edf3ff")
+   c.create_text(500,185,text="Gire e tente ganhar acessórios raros, épicos e lendários!",font=("Arial",11),fill="#b8c6e8")
+   c.create_text(500,265,text="✦  •  ✦",font=("Arial",58,"bold"),fill="#f5df7a")
+   self.roulette_result=c.create_text(500,350,text="Sua próxima recompensa pode ser lendária...",font=("Arial",13,"bold"),fill="#7ce7ff")
    c.create_text(500,405,text=f"Saldo: {p['coins']} moedas  |  {p['rubies']} rubis",font=("Arial",11,"bold"),fill="white")
-   c.create_window(390,470,window=self.btn("GIRAR Ã¢â‚¬Â¢ 250 MOEDAS",lambda:self.spin_roulette("coins")),width=220,height=42)
-   c.create_window(620,470,window=self.btn("GIRAR Ã¢â‚¬Â¢ 1 RUBI",lambda:self.spin_roulette("rubies")),width=190,height=42)
+   c.create_window(390,470,window=self.btn("GIRAR • 250 MOEDAS",lambda:self.spin_roulette("coins")),width=220,height=42)
+   c.create_window(620,470,window=self.btn("GIRAR • 1 RUBI",lambda:self.spin_roulette("rubies")),width=190,height=42)
    c.create_window(500,550,window=self.btn("VOLTAR AO LOBBY",lambda:self.menu("lobby")),width=220,height=36)
   elif screen=="profile":
    p=self.default_profile();self.update_badges();badges=p.get("badges",[])
    self.panel(62,82,938,612,"#151d36","#786df0")
    c.create_text(92,111,text="PERFIL DO JOGADOR",anchor="w",font=("Arial",19,"bold"),fill="#edf3ff")
    c.create_text(92,151,text=self.user.upper(),anchor="w",font=("Arial",21,"bold"),fill="#ffffff")
-   c.create_text(92,180,text=f"ID {p['id']}   Ã¢â‚¬Â¢   NÃƒÂVEL {p['level']}   Ã¢â‚¬Â¢   {p['xp']} XP",anchor="w",font=("Arial",10,"bold"),fill="#7ce7ff")
+   c.create_text(92,180,text=f"ID {p['id']}   •   NÍVEL {p['level']}   •   {p['xp']} XP",anchor="w",font=("Arial",10,"bold"),fill="#7ce7ff")
    if "OWNER" in badges:
     c.create_rectangle(760,126,900,163,fill="#542c82",outline="#ffe38b",width=2)
     self.draw_badge(780,144,"OWNER",True);c.create_text(846,145,text="OWNER",font=("Arial",10,"bold"),fill="#fff1b8")
    c.create_rectangle(88,204,912,260,fill="#202b4c",outline="#394b78",width=1)
-   stats=[(p["goals"],"GOLS"),(p["assists"],"ASSIST."),(p["saves"],"DEFESAS"),(p["matches"],"JOGOS"),(p.get("wins",0),"VITÃƒâ€œRIAS"),(p.get("dribbles_done",0),"DRIBLES")]
+   stats=[(p["goals"],"GOLS"),(p["assists"],"ASSIST."),(p["saves"],"DEFESAS"),(p["matches"],"JOGOS"),(p.get("wins",0),"VITÓRIAS"),(p.get("dribbles_done",0),"DRIBLES")]
    for i,(val,label) in enumerate(stats):
     xx=112+i*135;c.create_text(xx,222,text=str(val),font=("Arial",13,"bold"),fill="#ffffff")
     c.create_text(xx,243,text=label,font=("Arial",8,"bold"),fill="#91a8d8")
-   c.create_text(92,290,text=f"VITRINE DE INSÃƒÂGNIAS  Ã¢â‚¬Â¢  {len(badges)} DESBLOQUEADAS",anchor="w",font=("Arial",13,"bold"),fill="#7ce7ff")
+   c.create_text(92,290,text=f"VITRINE DE INSÍGNIAS  •  {len(badges)} DESBLOQUEADAS",anchor="w",font=("Arial",13,"bold"),fill="#7ce7ff")
    c.create_line(90,305,910,305,fill="#3c4b75",width=2)
    if badges:
     for i,code in enumerate(badges):
@@ -748,9 +798,9 @@ class Game:
      c.create_text(xx,yy+34,text=title,font=("Arial",7,"bold"),fill="#e9efff",width=100)
      c.create_text(xx,yy+46,text=desc,font=("Arial",6),fill="#9eafd8",width=100)
    else:
-    c.create_text(500,390,text="AINDA NÃƒÆ’O HÃƒÂ INSÃƒÂGNIAS",font=("Arial",14,"bold"),fill="#b8c6e8")
-    c.create_text(500,418,text="FaÃƒÆ’Ã‚Â§a gols, dÃƒÆ’Ã‚Âª assistÃƒÆ’Ã‚Âªncias, venÃƒÆ’Ã‚Â§a partidas e desbloqueie medalhas!",font=("Arial",9),fill="#91a8d8")
-   c.create_text(92,548,text=f"INVENTÃƒÂRIO  {len(p['inventory'])} ITENS     Ã¢â‚¬Â¢     DRIBLES  {len(p['owned_dribbles'])}",anchor="w",font=("Arial",10,"bold"),fill="#c5d4f3")
+    c.create_text(500,390,text="AINDA NÃO HÁ INSÍGNIAS",font=("Arial",14,"bold"),fill="#b8c6e8")
+    c.create_text(500,418,text="Faça gols, dê assistências, vença partidas e desbloqueie medalhas!",font=("Arial",9),fill="#91a8d8")
+   c.create_text(92,548,text=f"INVENTÁRIO  {len(p['inventory'])} ITENS     •     DRIBLES  {len(p['owned_dribbles'])}",anchor="w",font=("Arial",10,"bold"),fill="#c5d4f3")
    c.create_window(500,584,window=self.btn("VOLTAR AO LOBBY",lambda:self.menu("lobby")),width=220,height=34)
  def update_team_badges(self):
   if not hasattr(self,"blue_badge"):return
@@ -779,21 +829,21 @@ class Game:
    self.pad_actions.clear();self.pad_buttons=0;self.pad_move=(0.0,0.0);self.pad_name="Nenhum controle conectado";return
   g=state.gamepad;b=int(g.buttons);old=self.pad_buttons;self.pad_buttons=b
   self.pad_name="Controle conectado (XInput)"
-  # Deadzone radial: preserva a direcao diagonal e a intensidade real do analÃƒÂ³gico.
+  # Deadzone radial: preserva a direcao diagonal e a intensidade real do analógico.
   raw_x=max(-1.,min(1.,g.lx/32767.));raw_y=max(-1.,min(1.,-g.ly/32767.))
   magnitude=min(1.,math.hypot(raw_x,raw_y));deadzone=.16
   if magnitude<=deadzone:mx=my=0.
   else:
    scaled=((magnitude-deadzone)/(1.-deadzone))**1.12
    mx=raw_x/magnitude*scaled;my=raw_y/magnitude*scaled
-  # D-pad complementa o analÃƒÂ³gico sem roubar a movimentacao gradual.
+  # D-pad complementa o analógico sem roubar a movimentacao gradual.
   if b&0x0004:mx=-1.
   elif b&0x0008:mx=1.
   if b&0x0001:my=-1.
   elif b&0x0002:my=1.
   self.pad_move=(mx,my)
   self.pad_actions={"sprint"} if b&0x0040 else set()  # L3 pressionado
-  # AnalÃƒÂ³gico direito mira com zona morta independente.
+  # Analógico direito mira com zona morta independente.
   rx=g.rx/32767.;ry=-g.ry/32767.;rmag=math.hypot(rx,ry)
   if rmag>.18:
    scale=min(1.,(rmag-.18)/.82);rx=rx/rmag*scale;ry=ry/rmag*scale
@@ -828,7 +878,7 @@ class Game:
   if pressed(0x0010) and self.running and not getattr(self,"ranked_game",False):
    self.paused=not self.paused;self.last=time.perf_counter()
  def movement_vector(self):
-  # Teclado continua funcionando; o gamepad entrega movimento analÃƒÂ³gico 0..100%.
+  # Teclado continua funcionando; o gamepad entrega movimento analógico 0..100%.
   x=(int(self.key_down("right"))-int(self.key_down("left")))
   y=(int(self.key_down("down"))-int(self.key_down("up")))
   if x or y:
@@ -882,10 +932,10 @@ class Game:
    try:
     req=urllib.request.Request(self.cloud_url+"/health",headers={"User-Agent":"SupercopaPixel"})
     with urllib.request.urlopen(req,timeout=8) as r: data=json.loads(r.read().decode("utf8"))
-    msg="Ã¢â€”Â SERVIDOR ONLINE Ã¢â‚¬Â¢ conexÃƒÂ£o automÃƒÂ¡tica ativa"
+    msg="● SERVIDOR ONLINE • conexão automática ativa"
     color="#9ef2b0"
    except Exception as e:
-    msg="Ã¢â€”Â SERVIDOR INDISPONÃƒÂVEL Ã¢â‚¬Â¢ tentando novamente"
+    msg="● SERVIDOR INDISPONÍVEL • tentando novamente"
     color="#ffb18e"
    def finish():
     if getattr(self,"auth_msg",None) and self.auth_msg.winfo_exists():
@@ -952,7 +1002,7 @@ class Game:
   slider(pages["vision"],"Zoom da camera (%)","camera_zoom",80,130)
   check(pages["vision"],"Reduzir tremor de camera","reduce_camera_shake")
   section(pages["controls"],"Editor de controles","Teclado configuravel + controle USB/Bluetooth compativel com XInput.")
-  pad_info=tk.Label(pages["controls"],text="CONTROLE: analÃƒÂ³gico esquerdo move suavemente | clique no analÃƒÂ³gico esquerdo (L3) corre | X chuta (segure para carregar) | A passe | Y drible | B troca jogador | RT carrinho/defesa | LB pede bola | RB comemora | START pausa | analÃƒÂ³gico direito mira",bg="#202b49",fg="#b8eaff",font=("Arial",9,"bold"),wraplength=720,justify="left",padx=10,pady=8)
+  pad_info=tk.Label(pages["controls"],text="CONTROLE: analógico esquerdo move suavemente | clique no analógico esquerdo (L3) corre | X chuta (segure para carregar) | A passe | Y drible | B troca jogador | RT carrinho/defesa | LB pede bola | RB comemora | START pausa | analógico direito mira",bg="#202b49",fg="#b8eaff",font=("Arial",9,"bold"),wraplength=720,justify="left",padx=10,pady=8)
   pad_info.pack(fill="x",padx=22,pady=(5,8))
   names=[("up","Mover para cima"),("down","Mover para baixo"),("left","Mover para esquerda"),("right","Mover para direita"),("shoot","Chutar"),("pass","Passe"),("tackle","Carrinho / defesa"),("dribble","Drible / goleiro sair"),("celebrate","Comemorar"),("request","Pedir a bola"),("switch","Trocar jogador"),("sprint","Corrida")]
   bind_labels={}
@@ -1004,9 +1054,9 @@ class Game:
  def enter(self):
   self.login_account(False)
  def unavailable(self,what):
-  self.toast=what.upper()+" AINDA NÃƒÆ’O DISPONÃƒÂVEL";self.toast_t=1.5
+  self.toast=what.upper()+" AINDA NÃO DISPONÍVEL";self.toast_t=1.5
   if hasattr(self,"screen") and self.screen=="lobby":
-   self.c.create_text(500,590,text=what+" ainda nÃƒÂ£o disponÃƒÂ­vel",font=("Arial",12,"bold"),fill="#ffcf83")
+   self.c.create_text(500,590,text=what+" ainda não disponível",font=("Arial",12,"bold"),fill="#ffcf83")
  def set_cosmetic(self,key,value):
   p=self.default_profile();p[key]=value;self.save()
   if getattr(self,"screen",None)=="customize":
@@ -1017,25 +1067,25 @@ class Game:
  def accessory_slot(self,name):
    # Explicit slots for the full catalogue (do not guess by accent-sensitive keywords).
    slots={
-    "BonÃƒÂ© Neon":"head","Coroa Dourada":"head","Coroa Rubi":"head","Coroa Safira":"head","Coroa Esmeralda":"head",
+    "Boné Neon":"head","Coroa Dourada":"head","Coroa Rubi":"head","Coroa Safira":"head","Coroa Esmeralda":"head",
     "Chifres de Fogo":"head","Chifres de Gelo":"head","Orelhas de Gato":"head","Orelhas de Coelho":"head",
-    "MÃƒÂ¡scara Ninja":"face","MÃƒÂ¡scara Oni":"face","Ãƒâ€œculos Pixel":"face","Ãƒâ€œculos Estrela":"face","Ãƒâ€œculos Dourados":"face",
+    "Máscara Ninja":"face","Máscara Oni":"face","Óculos Pixel":"face","Óculos Estrela":"face","Óculos Dourados":"face",
     "Fone Gamer":"head","Headset Neon":"head","Tiara Rosa":"head","Tiara Celeste":"head","Bandana Vermelha":"head","Bandana Azul":"head",
     "Capuz Sombrio":"head","Capuz Fantasma":"head","Halo Celestial":"head",
-    "Asas de Anjo":"back","Asas DemonÃƒÂ­acas":"back","Mochila Foguete":"back","Mochila DragÃƒÂ£o":"back","Mochila TubarÃƒÂ£o":"back",
-    "Espada nas Costas":"back","Katana Neon":"back","Capa Real":"back","Capa Sombria":"back","Capa GalÃƒÂ¡ctica":"back","Asas Cyber":"back",
-    "Aura de Raios":"effect","Aura de Fogo":"effect","Aura de Gelo":"effect","Aura CÃƒÂ³smica":"effect",
-    "Rastro de Estrelas":"effect","Rastro de Chamas":"effect","PartÃƒÂ­culas Rosa":"effect","PartÃƒÂ­culas Azuis":"effect",
-    "PartÃƒÂ­culas Douradas":"effect","PartÃƒÂ­culas Arco-ÃƒÂris":"effect",
+    "Asas de Anjo":"back","Asas Demoníacas":"back","Mochila Foguete":"back","Mochila Dragão":"back","Mochila Tubarão":"back",
+    "Espada nas Costas":"back","Katana Neon":"back","Capa Real":"back","Capa Sombria":"back","Capa Galáctica":"back","Asas Cyber":"back",
+    "Aura de Raios":"effect","Aura de Fogo":"effect","Aura de Gelo":"effect","Aura Cósmica":"effect",
+    "Rastro de Estrelas":"effect","Rastro de Chamas":"effect","Partículas Rosa":"effect","Partículas Azuis":"effect",
+    "Partículas Douradas":"effect","Partículas Arco-Íris":"effect",
     "Luvas Douradas":"hands","Luvas de Boxe":"hands","Bracelete Rubi":"wrist","Bracelete Safira":"wrist",
     "Cachecol de Inverno":"neck","Cachecol Flamejante":"neck","Ombreira Dourada":"shoulder","Ombreira Espinhosa":"shoulder",
-    "Pet Mini Slime":"pet","Pet Mini Fantasma":"pet","Pet Mini DragÃƒÂ£o":"pet","Pet Capivara":"pet","Pet Foguinho":"pet",
-    "ChapÃƒÂ©u de Mago":"head","ChapÃƒÂ©u Pirata":"head","ChapÃƒÂ©u de Cowboy":"head","MÃƒÂ¡scara de Raposa":"face",
-    "MÃƒÂ¡scara de Lobo":"face","MÃƒÂ¡scara de DragÃƒÂ£o":"face"
+    "Pet Mini Slime":"pet","Pet Mini Fantasma":"pet","Pet Mini Dragão":"pet","Pet Capivara":"pet","Pet Foguinho":"pet",
+    "Chapéu de Mago":"head","Chapéu Pirata":"head","Chapéu de Cowboy":"head","Máscara de Raposa":"face",
+    "Máscara de Lobo":"face","Máscara de Dragão":"face"
    }
    return slots.get(name,"head")
  def draw_accessory(self,x,y,name,icon,angle=0,scale="preview"):
-  if not icon or name=="Sem acessÃƒÂ³rio":return
+  if not icon or name=="Sem acessório":return
   slot=self.accessory_slot(name)
   size=1
   if slot=="back":
@@ -1053,11 +1103,11 @@ class Game:
  def draw_avatar(self,x,y,p,angle=0):
   c=self.c
   c.create_oval(x-75,y-95,x+75,y+95,fill="#203b2b",outline="#9acb63",width=3)
-  hair=p.get("hair","Curto Preto");shirt=p.get("shirt","PadrÃƒÂ£o")
-  hair_colors={"Curto Preto":"#171717","Moicano":"#202020","DegradÃƒÂª":"#272727","Cacheado":"#3a2417","Espetado":"#202020","Franja":"#291c18","Longo":"#241812","Rosa Neon":"#ff55bb","Azul Neon":"#37c8ff","Loiro":"#e8c85a","Branco":"#e8eeee","Vermelho":"#c52b32"}
-  shirt_colors={"PadrÃƒÂ£o":"#248bd1","Preta":"#171717","Branca":"#eeeeee","Vermelha":"#d62e42","Azul":"#1766c9","Verde":"#17884e","Roxa":"#813fc2","Dourada":"#d7a72f","Neon":"#a4ee45"}
+  hair=p.get("hair","Curto Preto");shirt=p.get("shirt","Padrão")
+  hair_colors={"Curto Preto":"#171717","Moicano":"#202020","Degradê":"#272727","Cacheado":"#3a2417","Espetado":"#202020","Franja":"#291c18","Longo":"#241812","Rosa Neon":"#ff55bb","Azul Neon":"#37c8ff","Loiro":"#e8c85a","Branco":"#e8eeee","Vermelho":"#c52b32"}
+  shirt_colors={"Padrão":"#248bd1","Preta":"#171717","Branca":"#eeeeee","Vermelha":"#d62e42","Azul":"#1766c9","Verde":"#17884e","Roxa":"#813fc2","Dourada":"#d7a72f","Neon":"#a4ee45"}
   side=angle in (1,3);back=angle==2
-  acc=p.get("accessory","Sem acessÃƒÂ³rio")
+  acc=p.get("accessory","Sem acessório")
   acc_icon=getattr(self,"acc_preview_imgs",{}).get(acc)
   if self.accessory_slot(acc)=="back":
    self.draw_accessory(x,y,acc,acc_icon,angle)
@@ -1095,11 +1145,11 @@ class Game:
   side=direction in (1,3);back=direction==2
   phase=(frame%4);stride=(-1,1,-1,1)[phase] if speed>18 else 0
   team_color="#35a9ff" if q.t==0 else "#ef5368"
-  shirt_colors={"PadrÃƒÂ£o":team_color,"Preta":"#171717","Branca":"#eeeeee","Vermelha":"#d62e42","Azul":"#1766c9","Verde":"#17884e","Roxa":"#813fc2","Dourada":"#d7a72f","Neon":"#a4ee45"}
-  skin="#d49b70";shirt=shirt_colors.get(p.get("shirt","PadrÃƒÂ£o"),team_color)
-  hair_colors={"Curto Preto":"#171717","Moicano":"#202020","DegradÃƒÂª":"#272727","Cacheado":"#3a2417","Espetado":"#202020","Franja":"#291c18","Longo":"#241812","Rosa Neon":"#ff55bb","Azul Neon":"#37c8ff","Loiro":"#e8c85a","Branco":"#e8eeee","Vermelho":"#c52b32"}
+  shirt_colors={"Padrão":team_color,"Preta":"#171717","Branca":"#eeeeee","Vermelha":"#d62e42","Azul":"#1766c9","Verde":"#17884e","Roxa":"#813fc2","Dourada":"#d7a72f","Neon":"#a4ee45"}
+  skin="#d49b70";shirt=shirt_colors.get(p.get("shirt","Padrão"),team_color)
+  hair_colors={"Curto Preto":"#171717","Moicano":"#202020","Degradê":"#272727","Cacheado":"#3a2417","Espetado":"#202020","Franja":"#291c18","Longo":"#241812","Rosa Neon":"#ff55bb","Azul Neon":"#37c8ff","Loiro":"#e8c85a","Branco":"#e8eeee","Vermelho":"#c52b32"}
   # Draw back-mounted items first so the torso naturally covers their straps/edges.
-  acc=p.get("accessory","Sem acessÃƒÂ³rio");icon=self.acc_match_imgs.get(acc)
+  acc=p.get("accessory","Sem acessório");icon=self.acc_match_imgs.get(acc)
   if icon and self.accessory_slot(acc)=="back":
    if direction in (0,2):ax,ay=x,y-1
    elif direction==1:ax,ay=x-8,y-1
@@ -1138,7 +1188,7 @@ class Game:
    elif slot=="pet":c.create_image(x+13,y+9,image=icon)
    elif slot=="effect":c.create_image(x,y+2,image=icon)
  def draw_match_accessory(self,q,icon,name,angle,bob=0):
-  if not icon or name=="Sem acessÃƒÂ³rio":return
+  if not icon or name=="Sem acessório":return
   c=self.c;slot=self.accessory_slot(name);x,y=q.x,q.y
   side=1 if angle==1 else -1 if angle==3 else 0
   if slot=="back":
@@ -1164,11 +1214,11 @@ class Game:
   dark="#14517d" if q.t==0 else "#812330"
   skin="#d49b70"
   prof=self.profile() if q is self.ps[self.active] else {}
-  shirt=prof.get("shirt","PadrÃƒÂ£o") if prof else "PadrÃƒÂ£o"
-  shirt_colors={"PadrÃƒÂ£o":"#248bd1","Preta":"#171717","Branca":"#eeeeee","Vermelha":"#d62e42","Azul":"#1766c9","Verde":"#17884e","Roxa":"#813fc2","Dourada":"#d7a72f","Neon":"#a4ee45"}
+  shirt=prof.get("shirt","Padrão") if prof else "Padrão"
+  shirt_colors={"Padrão":"#248bd1","Preta":"#171717","Branca":"#eeeeee","Vermelha":"#d62e42","Azul":"#1766c9","Verde":"#17884e","Roxa":"#813fc2","Dourada":"#d7a72f","Neon":"#a4ee45"}
   torso=shirt_colors.get(shirt,team_color) if prof else team_color
   c.create_oval(q.x-13,q.y+12,q.x+14,q.y+19,fill="#10251d",outline="")
-  acc=prof.get("accessory","Sem acessÃƒÂ³rio") if prof else "Sem acessÃƒÂ³rio"
+  acc=prof.get("accessory","Sem acessório") if prof else "Sem acessório"
   acc_icon=self.acc_match_imgs.get(acc) if prof else None
   if angle in (1,3):
    side=1 if angle==1 else -1
@@ -1205,33 +1255,33 @@ class Game:
   if q.gk:c.create_oval(q.x-3,q.y-3,q.x+3,q.y+3,outline="#f0d44d",width=2)
  def draw_celebration(self,q,name,remaining):
   c=self.c;phase=(10.0-remaining)*5.0;pulse=math.sin(phase)
-  # Pose corporal animada: braÃƒÂ§os erguidos e salto curto durante toda a comemoraÃƒÂ§ÃƒÂ£o.
+  # Pose corporal animada: braços erguidos e salto curto durante toda a comemoração.
   bounce=abs(math.sin(phase*1.35))*9
   c.create_line(q.x-8,q.y-8-bounce,q.x-25-pulse*5,q.y-30-bounce,fill="#d49b70",width=5,capstyle="round")
   c.create_line(q.x+8,q.y-8-bounce,q.x+25+pulse*5,q.y-30-bounce,fill="#d49b70",width=5,capstyle="round")
   c.create_arc(q.x-31,q.y-38-bounce,q.x+31,q.y+22-bounce,start=25+phase*25,extent=280,style="arc",outline="#ffe36b",width=2)
-  symbol=self.CELEBRATION_SYMBOLS.get(name,"Ã¢Å“Â¦")
+  symbol=self.CELEBRATION_SYMBOLS.get(name,"âœ¦")
   if name=="Salto do Craque":
    c.create_arc(q.x-24,q.y-37,q.x+24,q.y+18,start=20+phase*35,extent=290,style="arc",outline="#ffe36b",width=4)
-   c.create_text(q.x,q.y-35-abs(pulse)*9,text="Ã¢Â¬â€ ",font=("Arial",18,"bold"),fill="#fff2a0")
+   c.create_text(q.x,q.y-35-abs(pulse)*9,text="â¬†",font=("Arial",18,"bold"),fill="#fff2a0")
   elif name=="Deslizada":
    c.create_line(q.x-32,q.y+12,q.x+32,q.y+12,fill="#ffe36b",width=5,arrow="last")
    c.create_oval(q.x-25,q.y-24,q.x+25,q.y+24,outline="#7ce7ff",width=3)
-  elif name=="CoraÃƒÂ§ÃƒÂ£o":
-   c.create_text(q.x,q.y-37,text="Ã¢â„¢Â¥",font=("Arial",25+int(abs(pulse)*5),"bold"),fill="#ff6b9f")
-  elif name=="DanÃƒÂ§a Neon":
+  elif name=="Coração":
+   c.create_text(q.x,q.y-37,text="â™¥",font=("Arial",25+int(abs(pulse)*5),"bold"),fill="#ff6b9f")
+  elif name=="Dança Neon":
    c.create_arc(q.x-30,q.y-30,q.x+30,q.y+30,start=phase*80,extent=230,style="arc",outline="#7ce7ff",width=4)
    c.create_arc(q.x-22,q.y-22,q.x+22,q.y+22,start=phase*-90,extent=220,style="arc",outline="#ff68d0",width=3)
   elif name=="Rei do Campo":
-   c.create_text(q.x,q.y-39,text="Ã¢â„¢â€º",font=("Arial",26,"bold"),fill="#ffe36b")
+   c.create_text(q.x,q.y-39,text="â™›",font=("Arial",26,"bold"),fill="#ffe36b")
    c.create_line(q.x-24,q.y-29,q.x+24,q.y-29,fill="#ffe36b",width=3)
   else:
    c.create_text(q.x,q.y-37,text=symbol,font=("Arial",22,"bold"),fill="#fff09a")
   c.create_text(q.x,q.y-56,text=name.upper(),font=("Arial",7,"bold"),fill="#ffffff")
  def draw_dribble_animation(self,q,style,phase):
   c=self.c;t=max(0.0,min(1.0,phase));pulse=math.sin(t*math.pi)
-  styles={"Pedalada":("step","Ã¢â€ Â»"),"ElÃƒÂ¡stico":("elastic","S"),"ChapÃƒÂ©u":("lob","Ã¢â€ â€˜"),"Corte Seco":("cut","Ã¢â€ â€”"),"Caneta":("tunnel","Ã¢â€¡Â¢"),"Lambreta":("flick","Ã¢Å’Â"),"Giro 360":("spin","Ã¢Å¸Â³"),"Finta RelÃƒÂ¢mpago":("dash","Ã¢Å¡Â¡"),"Drible Fantasma":("ghost","Ã¢â€”â€¡"),"Corte Croqueta":("double","Ã¢â€¡â€ž"),"Pedalada Dupla":("double_step","Ã¢â€ Â»Ã¢â€ Â»"),"ElÃƒÂ¡stico Invertido":("reverse","Ã†Â§"),"Finta Neon":("neon","Ã¢Å“Â¦"),"Giro do Rei":("crown","Ã¢â„¢â€º"),"ChapÃƒÂ©u Duplo":("double_lob","Ã¢â€ â€˜Ã¢â€ â€˜")}
-  kind,symbol=styles.get(style,("step","Ã¢Å“Â¦"));c.create_text(q.x,q.y-39,text=symbol,font=("Arial",17,"bold"),fill="#fff09a")
+  styles={"Pedalada":("step","↻"),"Elástico":("elastic","S"),"Chapéu":("lob","↑"),"Corte Seco":("cut","↗"),"Caneta":("tunnel","⇢"),"Lambreta":("flick","⌁"),"Giro 360":("spin","⟳"),"Finta Relâmpago":("dash","⚡"),"Drible Fantasma":("ghost","◇"),"Corte Croqueta":("double","⇄"),"Pedalada Dupla":("double_step","↻↻"),"Elástico Invertido":("reverse","Ƨ"),"Finta Neon":("neon","✦"),"Giro do Rei":("crown","♛"),"Chapéu Duplo":("double_lob","↑↑")}
+  kind,symbol=styles.get(style,("step","âœ¦"));c.create_text(q.x,q.y-39,text=symbol,font=("Arial",17,"bold"),fill="#fff09a")
   if kind in ("spin","crown"):
    a=phase*720 if kind=="spin" else phase*520
    c.create_arc(q.x-30,q.y-29,q.x+30,q.y+29,start=a,extent=245,style="arc",outline="#c49aff" if kind=="spin" else "#ffdc72",width=4)
@@ -1260,7 +1310,7 @@ class Game:
   p=self.default_profile()
   tier=next((i+1 for i in range(30) if i+1 not in p["claimed_pass"] and p["xp"]>=(i+1)*100),None)
   if tier is None:
-   self.c.create_text(500,530,text="Jogue partidas e marque gols para liberar o prÃƒÂ³ximo nÃƒÂ­vel!",font=("Arial",10,"bold"),fill="#ffdb8b");return
+   self.c.create_text(500,530,text="Jogue partidas e marque gols para liberar o próximo nível!",font=("Arial",10,"bold"),fill="#ffdb8b");return
   item=self.pass_rewards()[tier-1];p["claimed_pass"].append(tier)
   if item not in p["inventory"]:p["inventory"].append(item)
   else:p["coins"]+=150
@@ -1277,7 +1327,7 @@ class Game:
   if name in p.get("owned_celebrations",[]):p["celebration"]=name;self.save();self.menu("celebrations")
  def buy_celebration(self,name,currency):
   p=self.default_profile();cost=300 if currency=="coins" else 2
-  if name in p.setdefault("owned_celebrations",["ClÃƒÂ¡ssica"]):return
+  if name in p.setdefault("owned_celebrations",["Clássica"]):return
   if p[currency]<cost:
    self.toast="SALDO INSUFICIENTE";self.toast_t=1.;return
   p[currency]-=cost;p["owned_celebrations"].append(name);self.save();self.menu("celebrations")
@@ -1287,16 +1337,16 @@ class Game:
    self.c.itemconfigure(self.roulette_result,text="Saldo insuficiente!");return
   p[currency]-=cost
   roll=random.random()
-  if roll<.07:rarity="LENDÃƒÂRIO";pool=self.ACCESSORIES[1:15]
-  elif roll<.28:rarity="Ãƒâ€°PICO";pool=self.ACCESSORIES[15:35]
+  if roll<.07:rarity="LENDÁRIO";pool=self.ACCESSORIES[1:15]
+  elif roll<.28:rarity="ÉPICO";pool=self.ACCESSORIES[15:35]
   else:rarity="RARO";pool=self.ACCESSORIES[35:]
   item=random.choice(pool)
-  if item not in p["inventory"]:p["inventory"].append(item);result=f"{rarity}! VocÃƒÂª ganhou: {item}"
+  if item not in p["inventory"]:p["inventory"].append(item);result=f"{rarity}! Você ganhou: {item}"
   else:p["coins"]+=200;result=f"{rarity}! {item} repetido: +200 moedas"
   if random.random()<.30:
    emote=random.choice(self.CELEBRATIONS[1:])
-   if emote not in p.setdefault("owned_celebrations",["ClÃƒÂ¡ssica"]):
-    p["owned_celebrations"].append(emote);result+=f"  + COMEMORAÃƒâ€¡ÃƒÆ’O: {emote}!"
+   if emote not in p.setdefault("owned_celebrations",["Clássica"]):
+    p["owned_celebrations"].append(emote);result+=f"  + COMEMORAÇÃO: {emote}!"
    else:p["coins"]+=100
   self.save();self.c.itemconfigure(self.roulette_result,text=result)
   self.c.create_text(500,380,text="RECOMPENSA!",font=("Arial",16,"bold"),fill="#f5df7a")
@@ -1309,10 +1359,10 @@ class Game:
   c.create_text(730,220,text="VERMELHO",font=("Arial",12,"bold"),fill="#ff8585")
   tk.OptionMenu(self.root,self.blue,*TEAMS).place(x=140,y=245,width=190,height=36)
   tk.OptionMenu(self.root,self.red,*TEAMS).place(x=640,y=245,width=190,height=36)
-  c.create_text(500,330,text="SUA POSIÃƒâ€¡ÃƒÆ’O",font=("Arial",11,"bold"),fill="#9b8cff")
+  c.create_text(500,330,text="SUA POSIÇÃO",font=("Arial",11,"bold"),fill="#9b8cff")
   tk.OptionMenu(self.root,self.play_role,"Jogador de linha","Goleiro").place(x=410,y=345,width=180,height=34)
   c.create_text(500,400,text="Ganhe moedas e XP jogando. Cada gol vale progresso no Passe!",font=("Arial",11),fill="#b8c6e8")
-  c.create_window(500,465,window=self.btn("Ã¢â€“Â¶ COMEÃƒâ€¡AR PARTIDA",self.start),width=260,height=48)
+  c.create_window(500,465,window=self.btn("▶ COMEÇAR PARTIDA",self.start),width=260,height=48)
   c.create_window(500,515,window=self.btn("VOLTAR AO LOBBY",lambda:self.menu("lobby")),width=220,height=38)
  def start(self):
   self.clear_widgets();self.c.delete("all");self.score=[0,0];self.clock=180.;self.charge=0.;self.charging=False;self.toast="";self.toast_t=0;self.tackle_cd=0.;self.dribble_cd=0.;self.slide_t=0.;self.dribble_t=0.;self.slide_dir=(1.,0.);self.anim_t=0.;self.goal_t=0.;self.goal_team=0;self.goal_scorer=""
@@ -1376,8 +1426,8 @@ class Game:
    self.goalkeeper_action("rush") if self.is_goalkeeper else self.dribble()
   elif k==self.keybinds.get("celebrate","x") and self.running and not self.paused:
    if self.goal_t>0:
-    self.celebration_name=self.default_profile().get("celebration","ClÃƒÂ¡ssica");self.celebration_t=10.0
-   else:self.emote_t=0.85;self.toast="Ã¢Å“Â¦ ANIMAÃƒâ€¡ÃƒÆ’O!";self.toast_t=.65
+    self.celebration_name=self.default_profile().get("celebration","Clássica");self.celebration_t=10.0
+   else:self.emote_t=0.85;self.toast="✦ ANIMAÇÃO!";self.toast_t=.65
   elif k==self.keybinds.get("request","c") and self.running and not self.paused:self.request_ball()
  def goalkeeper_action(self,kind):
   p=self.ps[self.active]
@@ -1386,7 +1436,7 @@ class Game:
   dx=self.ball["x"]-p.x;dy=self.ball["y"]-p.y;n=math.hypot(dx,dy) or 1
   if kind=="rush":
    p.vx+=dx/n*430;p.vy+=dy/n*430
-   self.gk_action="rush";self.gk_action_t=.48;self.toast="GOLEIRO AVANÃƒâ€¡ANDO!";self.toast_t=.7
+   self.gk_action="rush";self.gk_action_t=.48;self.toast="GOLEIRO AVANÇANDO!";self.toast_t=.7
   else:
    p.vx+=dx/n*560;p.vy+=dy/n*560
    p.slide_dir=(dx/n,dy/n);self.gk_action="dive";self.gk_action_t=.62
@@ -1491,7 +1541,7 @@ class Game:
        p.steal=0.;p.steal_cd=2.4;p.ai_tackle_cd=2.4
        if o is self.ps[self.active] and random.random()<0.05:
         self.ball.update(x=o.x,y=o.y,o=o,vx=0.,vy=0.);self.lasttouch=o;self.lastpass=None
-        self.setpiece_t=1.6;self.setpiece_kind="FALTA";self.toast="FALTA! COBRANÃƒâ€¡A LIVRE PARA VOCÃƒÅ ";self.toast_t=1.6
+        self.setpiece_t=1.6;self.setpiece_kind="FALTA";self.toast="FALTA! COBRANÇA LIVRE PARA VOCÊ";self.toast_t=1.6
        else:
         p.ai_tackle_t=.42;p.slide_dir=((o.x-p.x)/(dist or 1),(o.y-p.y)/(dist or 1));p.vx+=p.slide_dir[0]*235;p.vy+=p.slide_dir[1]*235
         if random.random()>=0.55:
@@ -1520,14 +1570,14 @@ class Game:
   self.lasttouch=kicker;self.lastpass=None
   self.setpiece_t=1.35;self.setpiece_kind=kind
   if team==0 and not kicker.gk:self.active=self.ps.index(kicker)
-  self.toast=kind+(" PARA VOCÃƒÅ !" if team==0 else "!");self.toast_t=1.35
+  self.toast=kind+(" PARA VOCÊ!" if team==0 else "!");self.toast_t=1.35
  def goal(self,t):
   self.score[t]+=1
   self.goal_team=t
   self.goal_scorer=self.user if t==0 and self.lasttouch and self.lasttouch.t==0 else (self.blue.get() if t==0 else self.red.get())
   self.goal_t=10.0
   self.spawn_particles(500,300,110)
-  self.celebration_t=10.0;self.celebration_name=self.default_profile().get("celebration","ClÃƒÂ¡ssica")
+  self.celebration_t=10.0;self.celebration_name=self.default_profile().get("celebration","Clássica")
   self.celebration_player=self.lasttouch if self.lasttouch in self.ps and self.lasttouch.t==t else (self.ps[3] if t==0 else self.ps[8])
   self.celebration_control=(t==0)
   if self.celebration_control:self.active=self.ps.index(self.celebration_player)
@@ -1550,9 +1600,9 @@ class Game:
   if getattr(self,"setpiece_t",0)>0:
    self.setpiece_t=max(0.,self.setpiece_t-dt)
    if self.setpiece_t>0:return
-  # Durante a comemoraÃƒÂ§ÃƒÂ£o, congela relÃƒÂ³gio, jogadores e bola. SÃƒÂ³ reinicia apÃƒÂ³s o gol.
+  # Durante a comemoração, congela relógio, jogadores e bola. Só reinicia após o gol.
   if self.goal_t>0:
-   # ComemoraÃƒÂ§ÃƒÂ£o livre: o jogador que marcou pode correr pelo campo durante os 10s.
+   # Comemoração livre: o jogador que marcou pode correr pelo campo durante os 10s.
    self.anim_t+=dt
    celebrator=getattr(self,"celebration_player",None)
    if celebrator is not None and getattr(self,"celebration_control",False):
@@ -1576,7 +1626,7 @@ class Game:
    for actor in self.ps:actor.vx=0.;actor.vy=0.
    self.ball.update(x=500.,y=325.,vx=0.,vy=0.,o=kickoff)
    self.lasttouch=kickoff;self.lastpass=None
-   self.toast="SAÃƒÂDA!"
+   self.toast="SAÍDA!"
    self.toast_t=.8
   self.clock-=dt;self.anim_t+=dt;self.tackle_cd=max(0.,self.tackle_cd-dt);self.dribble_cd=max(0.,self.dribble_cd-dt);self.slide_t=max(0.,self.slide_t-dt);self.dribble_t=max(0.,self.dribble_t-dt);self.gk_action_t=max(0.,getattr(self,"gk_action_t",0.)-dt);self.emote_t=max(0.,getattr(self,"emote_t",0.)-dt)
   for actor in self.ps:
@@ -1661,7 +1711,7 @@ class Game:
    actor_dribbling=(q is self.ps[self.active] and self.dribble_t>0) or q.ai_dribble_t>0
    if actor_dribbling:
     c.create_line(q.x-18,q.y+17,q.x+18,q.y+17,fill="#ffe36b",width=3)
-    c.create_text(q.x,q.y-34,text="Ã¢Å“Â¦",font=("Arial",16,"bold"),fill="#fff09a")
+    c.create_text(q.x,q.y-34,text="âœ¦",font=("Arial",16,"bold"),fill="#fff09a")
    if q is self.ps[self.active] or (self.goal_t>0 and q is getattr(self,"celebration_player",None)):
     prof=self.profile()
     self.draw_match_avatar(q,prof,self.anim_t*13+q.r*1.7)
@@ -1683,7 +1733,7 @@ class Game:
    if q is self.ps[self.active] and getattr(self,"emote_t",0)>0:
     c.create_line(q.x-8,q.y-8,q.x-19,q.y-23,fill="#fff09a",width=4,capstyle="round")
     c.create_line(q.x+8,q.y-8,q.x+19,q.y-23,fill="#fff09a",width=4,capstyle="round")
-    c.create_text(q.x,q.y-43,text="Ã¢Å“Â¦",font=("Arial",17,"bold"),fill="#fff09a")
+    c.create_text(q.x,q.y-43,text="âœ¦",font=("Arial",17,"bold"),fill="#fff09a")
    if q is self.ps[self.active] and self.dribble_t>0:
     self.draw_dribble_animation(q,self.dribble_style,1-self.dribble_t/.72)
    elif q.ai_dribble_t>0:
@@ -1692,7 +1742,7 @@ class Game:
    if self.goal_t>0 and getattr(self,"celebration_player",None) is q:
     self.draw_celebration(q,self.celebration_name,getattr(self,"celebration_t",0.0))
    if q is self.ps[self.active]:c.create_oval(q.x-19,q.y-25,q.x+19,q.y+25,outline="#f3ff83",width=2)
-  # Mira de chute: linha de direÃƒÂ§ÃƒÂ£o e retÃƒÂ­cula pixelada no ponto escolhido
+  # Mira de chute: linha de direção e retícula pixelada no ponto escolhido
   shooter=self.ps[self.active]
   if self.ball["o"] is shooter:
    ax,ay=self.aim(shooter);mx,my=self.mouse
@@ -1725,7 +1775,7 @@ class Game:
   c.create_rectangle(24,592,24+196*stamina,605,fill=stamina_color,outline="")
   c.create_text(232,598,text=f"{int(stamina*100)}%"+("  SPRINT" if getattr(self,"sprint_toggle",False) else ""),anchor="w",font=("Arial",9,"bold"),fill=stamina_color)
   c.create_rectangle(0,610,W,650,fill="#101a17",outline="#8da85f")
-  c.create_text(350,630,text="WASD MOVER  Ã¢â‚¬Â¢  CLIQUE: CHUTE  Ã¢â‚¬Â¢  DIREITO: PASSE  Ã¢â‚¬Â¢  E CARRINHO  Ã¢â‚¬Â¢  Q DRIBLE  Ã¢â‚¬Â¢  GOL: WASD ANDAR / X COMEMORAR",font=("Arial",8,"bold"),fill="#e2f1d0",anchor="w")
+  c.create_text(350,630,text="WASD MOVER  •  CLIQUE: CHUTE  •  DIREITO: PASSE  •  E CARRINHO  •  Q DRIBLE  •  GOL: WASD ANDAR / X COMEMORAR",font=("Arial",8,"bold"),fill="#e2f1d0",anchor="w")
   c.create_rectangle(810,565,980,605,fill="#7ce7ff",outline="#f3ffc0",width=3)
   c.create_text(895,585,text="PEDIR A BOLA  [C]",font=("Arial",10,"bold"),fill="#142016")
   ttxt=f"E CARRINHO {self.tackle_cd:.1f}s" if self.tackle_cd>0 else "E CARRINHO OK"
@@ -1735,7 +1785,7 @@ class Game:
   if self.charging:c.create_rectangle(420,585,580,596,fill="#253c2c",outline="white");c.create_rectangle(422,587,422+min(156,self.charge/1.2*156),594,fill="#7ce7ff",outline="")
   if self.goal_t>8.6:
    pulse=1+0.035*math.sin(self.anim_t*13)
-   # Texto do gol fica no topo e some rapidamente; a comemoraÃƒÂ§ÃƒÂ£o continua por 10s.
+   # Texto do gol fica no topo e some rapidamente; a comemoração continua por 10s.
    c.create_rectangle(270,70,730,133,fill="#07130c",outline="#e3f47c",width=3)
    c.create_rectangle(277,76,723,127,outline="#5b824a",width=1)
    c.create_text(500,91,text="GOOOOOOL!",font=("Arial",int(24*pulse),"bold"),fill="#f2ff9b")
@@ -1744,13 +1794,13 @@ class Game:
    if icon:c.create_image(303,113,image=icon)
    c.create_text(500,114,text=("DE "+self.goal_scorer.upper()) if self.goal_team==0 else ("GOL DO "+team.upper()),font=("Arial",10,"bold"),fill="white")
    c.create_text(690,114,text=f"{self.score[0]} x {self.score[1]}",font=("Arial",11,"bold"),fill="#7ce7ff")
-  if self.paused:c.create_rectangle(0,0,W,H,fill="#07110d",stipple="gray50",outline="");c.create_text(500,300,text="PAUSADO  Ã¢â‚¬Â¢  ESC PARA VOLTAR",font=("Arial",25,"bold"),fill="#e5f5a0")
+  if self.paused:c.create_rectangle(0,0,W,H,fill="#07110d",stipple="gray50",outline="");c.create_text(500,300,text="PAUSADO  •  ESC PARA VOLTAR",font=("Arial",25,"bold"),fill="#e5f5a0")
   if self.toast_t and self.goal_t<=0:c.create_text(500,110,text=self.toast,font=("Arial",25,"bold"),fill="#f4ffb5")
  def update_discord_presence(self):
   rpc=getattr(self,"discord_presence",None)
   if not rpc:return
   if self.running:
-   if self.goal_t>0:details="Comemorando um gol";state=f"{self.score[0]} x {self.score[1]} Ã¢â‚¬Â¢ Supercopa Pixel"
+   if self.goal_t>0:details="Comemorando um gol";state=f"{self.score[0]} x {self.score[1]} • Supercopa Pixel"
    else:
     details="Jogando uma partida"
     try:state=f"{self.blue.get()} {self.score[0]} x {self.score[1]} {self.red.get()}"
