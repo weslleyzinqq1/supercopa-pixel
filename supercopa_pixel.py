@@ -1,4 +1,4 @@
-import tkinter as tk, math, random, json, time, hashlib, os, uuid, urllib.request, urllib.error, urllib.parse, threading
+import tkinter as tk, math, random, json, time, hashlib, os, uuid, urllib.request, urllib.error, urllib.parse, threading, ctypes
 from tkinter import simpledialog, messagebox, ttk
 try:
  import winsound
@@ -42,6 +42,7 @@ class Game:
   self.music_playing=False
   self.keybinds={"up":"w","down":"s","left":"a","right":"d","shoot":"f","pass":"v","tackle":"e","dribble":"q","celebrate":"x","request":"c","switch":"tab","sprint":"shift_l"}
   self.keybinds.update(self.settings.get("keybinds",{}))
+  self.init_controller()
   self.start_music()
   try:
    from discord_presence import DiscordPresence
@@ -757,10 +758,72 @@ class Game:
   self.settings["keybinds"]=dict(self.keybinds)
   try:self.settings_path.write_text(json.dumps(self.settings,ensure_ascii=False,indent=2),encoding="utf8")
   except Exception as e:print("Settings save:",e)
+ def init_controller(self):
+  self.xinput=None;self.pad_actions=set();self.pad_buttons=0;self.pad_name="Nenhum controle conectado"
+  class Gamepad(ctypes.Structure):
+   _fields_=[("buttons",ctypes.c_ushort),("left_trigger",ctypes.c_ubyte),("right_trigger",ctypes.c_ubyte),("lx",ctypes.c_short),("ly",ctypes.c_short),("rx",ctypes.c_short),("ry",ctypes.c_short)]
+  class State(ctypes.Structure):
+   _fields_=[("packet",ctypes.c_ulong),("gamepad",Gamepad)]
+  self._XState=State
+  for dll in ("xinput1_4.dll","xinput1_3.dll","xinput9_1_0.dll"):
+   try:
+    lib=ctypes.WinDLL(dll);fn=lib.XInputGetState;fn.argtypes=[ctypes.c_uint,ctypes.POINTER(State)];fn.restype=ctypes.c_uint
+    self.xinput=fn;break
+   except Exception:pass
+ def controller_poll(self):
+  if not self.xinput:return
+  state=self._XState()
+  if self.xinput(0,ctypes.byref(state))!=0:
+   self.pad_actions.clear();self.pad_buttons=0;self.pad_name="Nenhum controle conectado";return
+  g=state.gamepad;b=int(g.buttons);old=self.pad_buttons;self.pad_buttons=b
+  self.pad_name="Controle conectado (XInput)"
+  dead=7849
+  lx=g.lx/32767;ly=-g.ly/32767
+  if abs(g.lx)<dead:lx=0.
+  if abs(g.ly)<dead:ly=0.
+  actions=set()
+  if lx<-.25 or b&0x0004:actions.add("left")
+  if lx>.25 or b&0x0008:actions.add("right")
+  if ly<-.25 or b&0x0002:actions.add("down")
+  if ly>.25 or b&0x0001:actions.add("up")
+  if b&0x0200:actions.add("sprint")
+  self.pad_actions=actions
+  # Stick direito controla a direcao de chute/passe.
+  if abs(g.rx)>dead or abs(g.ry)>dead:
+   self.mouse=(max(0,min(W,int(500+g.rx/32767*470))),max(0,min(H,int(325-g.ry/32767*285))))
+  pressed=lambda mask: bool(b&mask) and not bool(old&mask)
+  released=lambda mask: bool(old&mask) and not bool(b&mask)
+  if pressed(0x1000) and self.running and not self.paused:
+   self.charging=True;self.charge=0.;self.ranked_charging=True if getattr(self,"ranked_game",False) else getattr(self,"ranked_charging",False)
+  if released(0x1000):
+   if getattr(self,"ranked_game",False) and getattr(self,"ranked_charging",False):
+    self.ranked_charging=False;p=self.ps[self.active];dx=self.mouse[0]-p.x;dy=self.mouse[1]-p.y;n=math.hypot(dx,dy) or 1.;power=430.
+    self.ball.update(x=p.x+dx/n*34,y=p.y+dy/n*34,vx=dx/n*power,vy=dy/n*power,o=None)
+    if self.ranked_side=="b":self.ranked_pending_kick=(dx/n,dy/n,power)
+   elif self.running and self.charging and not self.paused:self.charging=False;self.shoot()
+  if pressed(0x4000) and self.running and not self.paused:self.passing(None)
+  if pressed(0x2000) and self.running and not self.paused:
+   if getattr(self,"ranked_game",False):
+    p=self.ps[self.active];other=self.ps[1-self.active]
+    if math.hypot(p.x-other.x,p.y-other.y)<55 and math.hypot(p.x-self.ball["x"],p.y-self.ball["y"])>24:
+     self.ball["o"]=None;self.ball["vx"]=(other.x-p.x)*5;self.ball["vy"]=(other.y-p.y)*5
+   else:self.goalkeeper_action("dive") if self.is_goalkeeper else self.tackle()
+  if pressed(0x8000) and self.running and not self.paused and not getattr(self,"ranked_game",False):
+   self.goalkeeper_action("rush") if self.is_goalkeeper else self.dribble()
+  if pressed(0x0100) and self.running:self.switch()
+  if pressed(0x0200) and self.running and not self.paused:
+   self.sprint_toggle=not getattr(self,"sprint_toggle",False)
+   self.toast="CORRIDA LIGADA" if self.sprint_toggle else "CORRIDA DESLIGADA";self.toast_t=.65
+  if pressed(0x0020) and self.running and not self.paused:self.request_ball()
+  if pressed(0x0040) and self.running and not self.paused and not getattr(self,"ranked_game",False):
+   if self.goal_t>0:self.celebration_name=self.default_profile().get("celebration","Classica");self.celebration_t=10.
+   else:self.emote_t=.85
+  if pressed(0x0010) and self.running and not getattr(self,"ranked_game",False):
+   self.paused=not self.paused;self.last=time.perf_counter()
  def key_down(self,action):
   key=self.keybinds.get(action,{"up":"w","down":"s","left":"a","right":"d"}.get(action,action))
-  if action=="sprint":return bool({"shift_l","shift_r"}&self.keys)
-  return key in self.keys
+  if action=="sprint":return bool({"shift_l","shift_r"}&self.keys) or "sprint" in self.pad_actions
+  return key in self.keys or action in self.pad_actions
  def start_music(self):
   if not winsound or not self.settings.get("music_enabled",True) or not self.music_path.exists():return
   try:
@@ -874,7 +937,9 @@ class Game:
   choice(pages["vision"],"Modo de tela","display_mode",["Janela","Maximizada","Tela cheia"])
   slider(pages["vision"],"Zoom da camera (%)","camera_zoom",80,130)
   check(pages["vision"],"Reduzir tremor de camera","reduce_camera_shake")
-  section(pages["controls"],"Editor de controles","Clique em Alterar e pressione a tecla ou botao que deseja usar.")
+  section(pages["controls"],"Editor de controles","Teclado configuravel + controle USB/Bluetooth compativel com XInput.")
+  pad_info=tk.Label(pages["controls"],text="GAMEPAD: analógico esquerdo/CRUZETA move | A chuta | X passe | B carrinho | Y drible | LB troca | RB corrida | BACK pede bola | R3 comemora | START pausa | analógico direito mira",bg="#202b49",fg="#b8eaff",font=("Arial",9,"bold"),wraplength=720,justify="left",padx=10,pady=8)
+  pad_info.pack(fill="x",padx=22,pady=(5,8))
   names=[("up","Mover para cima"),("down","Mover para baixo"),("left","Mover para esquerda"),("right","Mover para direita"),("shoot","Chutar"),("pass","Passe"),("tackle","Carrinho / defesa"),("dribble","Drible / goleiro sair"),("celebrate","Comemorar"),("request","Pedir a bola"),("switch","Trocar jogador"),("sprint","Corrida")]
   bind_labels={}
   def capture(action,button):
@@ -1688,6 +1753,8 @@ class Game:
    rpc.set_activity(details,state)
  def tick(self):
   now=time.perf_counter();raw_dt=max(0.000001,now-self.last);dt=min(.04,raw_dt);self.last=now
+  try:self.controller_poll()
+  except Exception as e:print("Controller input:",e)
   self.fps_frames+=1
   elapsed=now-self.fps_stamp
   if elapsed>=.5:
