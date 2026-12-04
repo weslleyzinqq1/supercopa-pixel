@@ -38,3 +38,6 @@ Corrige a reposicao em tiros de meta, impede movimentacao durante faltas e reini
 
 ## Observacoes da primeira versao
 O cliente Android e um port nativo independente e ainda nao substitui todas as telas e sistemas exclusivos do executavel Windows. A fila ranqueada e a consulta de status estao conectadas; a partida ranqueada sincronizada em tempo real, acessorios 3D completos, editor de avatar completo e equivalencia de todas as telas do PC precisam de uma etapa adicional. Nao instale APK de fontes desconhecidas; use o artefato produzido pelo workflow do repositorio.
+
+<!-- Build Android APK solicitado pelo projeto -->
+
