@@ -1547,6 +1547,11 @@ class Game:
   for p in self.ps:
    if p is self.ps[self.active]:continue
    if p.gk:
+    if o is p:
+     direction=1 if p.t==0 else -1
+     self.kick(p,direction,random.uniform(-.28,.28),485)
+     self.toast="GOLEIRO REPÔS A BOLA!";self.toast_t=.65
+     continue
     goal_x=105 if p.t==0 else 895
     attacking=(b["vx"]< -75 if p.t==0 else b["vx"]>75)
     own_half=(b["x"]<500 if p.t==0 else b["x"]>500)
@@ -1652,6 +1657,14 @@ class Game:
   if getattr(self,"setpiece_t",0)>0:
    self.setpiece_t=max(0.,self.setpiece_t-dt)
    if self.setpiece_t>0:return
+   if self.setpiece_kind=="TIRO DE META" and getattr(self,"temporary_goalkeeper",False):
+    keeper=self.ps[self.active]
+    self.kick(keeper,1,random.uniform(-.28,.28),485)
+    self.finish_temporary_goal_kick()
+    self.setpiece_kind=""
+    self.toast="TIRO DE META!";self.toast_t=.8
+    return
+   self.setpiece_kind=""
   # Durante a comemoração, congela relógio, jogadores e bola. Só reinicia após o gol.
   if self.goal_t>0:
    # Comemoração livre: o jogador que marcou pode correr pelo campo durante os 10s.
@@ -1755,12 +1768,26 @@ class Game:
   c=self.c;c.delete("all")
   if "pitch" in self.img:c.create_image(0,0,image=self.img["pitch"],anchor="nw")
   else:c.create_rectangle(0,0,W,H,fill="#287b45",outline="")
+  # Arquibancadas laterais com torcedores em movimento, fora das quatro linhas.
+  c.create_rectangle(0,70,80,580,fill="#17232c",outline="#394b58",width=2)
+  c.create_rectangle(920,70,1000,580,fill="#17232c",outline="#394b58",width=2)
+  crowd_palette=["#e9edf2","#268bd2","#d83c4c","#f0c34d","#45a56c","#9c70c8"]
+  for side in (0,1):
+   base_x=8 if side==0 else 928
+   for row in range(12):
+    for col in range(4):
+     fx=base_x+col*17+((row%2)*5);fy=88+row*39
+     bob=math.sin(self.anim_t*3.2+row*.7+col*.9+side)*2.2
+     color=crowd_palette[(row*5+col*3+side)%len(crowd_palette)]
+     c.create_oval(fx-4,fy-3+bob,fx+5,fy+4+bob,fill="#0c151b",outline="")
+     c.create_oval(fx-3,fy-10+bob,fx+4,fy-2+bob,fill=color,outline="")
+     c.create_oval(fx-2,fy-15+bob,fx+3,fy-10+bob,fill="#d5a17c",outline="")
   # The supplied usar3 texture already contains the complete pitch markings.
   c.create_rectangle(8,286,34,364,fill="#eee9d5",outline="#f5f0dc",width=2);c.create_rectangle(966,286,992,364,fill="#eee9d5",outline="#f5f0dc",width=2)
   for q in sorted(self.ps,key=lambda a:a.y):
    moving=math.hypot(q.vx,q.vy)>22
-   frame=int(self.anim_t*10)%4 if moving else 0
-   bob=(1 if moving and frame in (1,3) else 0)
+   frame=int(self.anim_t*12)%4 if moving else 0
+   bob=math.sin(self.anim_t*13+q.r*1.7)*2.2 if moving else 0
    tackling=(q is self.ps[self.active] and self.slide_t>0) or q.ai_tackle_t>0
    slide_dir=self.slide_dir if q is self.ps[self.active] else q.slide_dir
    if tackling:

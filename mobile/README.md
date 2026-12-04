@@ -9,7 +9,8 @@ Cliente Android separado da versao Windows. O app usa Kivy/SDL2, orientacao hori
 - Rankings globais de gols, assistencias, defesas, dribles, tempo jogado e vitorias.
 - Perfil sincronizado com a nuvem, XP, moedas, inventario e compra/equipamento de cosmeticos.
 - Partida mobile 5v5 contra IA, goleiros, stamina, particulas, placar, cronometro e comemoracao.
-- Reinicios corretos de tiro de meta: a bola fica com o goleiro, os jogadores param e o goleiro controlado pode repor a bola.
+- Animacoes de corrida mais suaves, movimento corporal, sombra dinamica, rastro da bola e torcida pixelada animada nas arquibancadas.
+- Tiros de meta corrigidos: goleiros da IA soltam a bola automaticamente para os dois lados, sem travar a partida; goleiro escolhido pelo jogador continua controlavel.
 - Faltas com cobranca livre, penalti quando a infracao acontece dentro da area, escanteio e tiro de meta conforme o ultimo toque.
 - A IA tambem pode cometer faltas; o jogo congela durante a cobranca e mostra o tipo de reinicio.
 - Efeito sonoro de apito para faltas, penaltis e reinicios.

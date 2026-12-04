@@ -101,6 +101,7 @@ class Match:
                 self.players.append({"x":float(x),"y":float(y),"vx":0.,"vy":0.,"team":team,"role":role,"stamina":1.})
         self.ball=[474.,245.,0.,0.,3]
         self.score=[0,0];self.remaining=180.;self.goal_pause=0.;self.active=0 if getattr(self.app,"play_role","Jogador de linha")=="Goleiro" else 3
+        self.goal_kick_return_active=self.active
         self.last_touch=3;self.last_pass=-1;self.cooldowns={"tackle":0.,"dribble":0.}
         self.sprint=False;self.charge=0.;self.charging=False
         self.setpiece_t=0.;self.setpiece_kind="";self.setpiece_team=0;self.ai_foul_cd=0.
@@ -118,10 +119,23 @@ class Match:
         player=self.players[kicker];player["x"]=float(x);player["y"]=float(y)
         self.ball=[float(x),float(y),0.,0.,kicker]
         self.last_touch=kicker;self.last_pass=-1
-        self.setpiece_t=1.5;self.setpiece_kind=kind;self.setpiece_team=team
+        self.setpiece_t=1.15;self.setpiece_kind=kind;self.setpiece_team=team
         self.move=[0.,0.];self.sprint=False
-        if team==0:self.active=kicker
+        if team==0:
+            self.goal_kick_return_active=self.active
+            self.active=kicker
         self.app.play_sfx("whistle");self.app.vibrate(65)
+    def clear_goalkeeper_ball(self,kicker):
+        keeper=self.players[kicker];direction=1 if keeper["team"]==0 else -1
+        target_y=max(110,min(540,keeper["y"]+random.uniform(-105,105)))
+        dx=direction;dy=(target_y-keeper["y"])/max(1.,abs(target_y-keeper["y"])+150.)
+        n=math.hypot(dx,dy) or 1.;dx/=n;dy/=n
+        self.ball=[keeper["x"]+dx*30,keeper["y"]+dy*20,dx*560,dy*560,-1]
+        self.last_touch=kicker;self.last_pass=-1
+        if keeper["team"]==0 and self.app.play_role!="Goleiro":
+            self.active=getattr(self,"goal_kick_return_active",3)
+        self.setpiece_kind=""
+        self.app.play_sfx("kick")
     def shoot(self):
         p=self.players[self.active]
         if self.ball[4]!=self.active and math.hypot(p["x"]-self.ball[0],p["y"]-self.ball[1])>65:return
@@ -198,6 +212,17 @@ class Match:
         self.elapsed+=dt;self.emote=max(0.,self.emote-dt)
         if self.setpiece_t>0:
             self.setpiece_t=max(0.,self.setpiece_t-dt)
+            if self.setpiece_t>0:return
+            # Goleiros controlados pela IA nunca podem prender a bola no tiro de meta.
+            if self.setpiece_kind=="TIRO DE META":
+                kicker=self.ball[4]
+                if kicker>=0 and self.players[kicker]["role"]==0:
+                    keeper=self.players[kicker]
+                    if keeper["team"]==1 or self.app.play_role!="Goleiro":
+                        self.clear_goalkeeper_ball(kicker)
+                    else:
+                        self.active=kicker
+                self.setpiece_kind=""
             return
         if self.goal_pause>0:
             self.goal_pause-=dt
@@ -255,8 +280,9 @@ class Match:
         bx,by,bvx,bvy,owner=self.ball
         if owner>=0:
             carrier=self.players[owner]
-            if owner!=self.active and carrier["role"]==0 and carrier["team"]==1:
-                self.ball=[carrier["x"]-22,carrier["y"],-455.,random.uniform(-75,75),-1]
+            if owner!=self.active and carrier["role"]==0:
+                direction=1 if carrier["team"]==0 else -1
+                self.ball=[carrier["x"]+direction*30,carrier["y"],direction*560.,random.uniform(-75,75),-1]
                 self.last_touch=owner
             elif owner!=self.active and carrier["role"]!=0 and ((carrier["team"]==0 and carrier["x"]>600) or (carrier["team"]==1 and carrier["x"]<400)):
                 direction=1 if carrier["team"]==0 else -1
@@ -323,11 +349,28 @@ class Pitch(Widget):
                 Color(.9,.95,.86,1);Line(rectangle=(10,82,980,490),width=2);Line(points=[500,82,500,572],width=2);Ellipse(pos=(435,260),size=(130,130),line_width=2)
             # goal mouths
             Color(.92,.91,.82,1);Line(rectangle=(8,286,26,78),width=3);Line(rectangle=(966,286,26,78),width=3)
+            # Arquibancada pixelada com torcedores animados nas laterais inferiores.
+            crowd_colors=[(.95,.95,.9,1),(.2,.65,1,1),(.9,.22,.28,1),(.98,.72,.2,1),(.35,.82,.5,1),(.7,.45,.95,1)]
+            for row in range(2):
+                for col in range(40):
+                    cx=12+col*25.0+(row%2)*8
+                    cy=12+row*24+math.sin(m.elapsed*3.2+col*.31+row)*2.2
+                    Color(*crowd_colors[(col*7+row*3)%len(crowd_colors)])
+                    Ellipse(pos=(cx-4,cy-3),size=(9,9))
+                    Color(.88,.68,.52,1);Ellipse(pos=(cx-2,cy+5),size=(5,5))
+            # Faixa de arquibancada do lado oposto, acima da linha do campo.
+            for col in range(80):
+                cx=5+col*12.5;cy=575+math.sin(m.elapsed*3.5+col*.4)*1.2
+                Color(*crowd_colors[(col*5+2)%len(crowd_colors)])
+                Ellipse(pos=(cx-3,cy-2),size=(6,7))
             for i,q in enumerate(sorted(m.players,key=lambda z:z["y"])):
-                frame=int(m.elapsed*9)%4 if math.hypot(q["vx"],q["vy"])>35 else 0
+                moving=math.hypot(q["vx"],q["vy"])>35
+                frame=int(m.elapsed*12+i*.17)%4 if moving else 0
+                bob=math.sin(m.elapsed*17+i*.8)*2.0 if moving else 0.0
+                Color(0,0,0,.28);Ellipse(pos=(q["x"]-15,650-q["y"]-27),size=(30,8))
                 texture=self.player_textures.get(("blue" if q["team"]==0 else "red",frame))
                 Color(1,1,1,1)
-                if texture:Rectangle(texture=texture,pos=(q["x"]-18,650-q["y"]-24),size=(36,48))
+                if texture:Rectangle(texture=texture,pos=(q["x"]-18,650-q["y"]-24+bob),size=(36,48))
                 else:
                     Color(.2,.65,1,1) if q["team"]==0 else Color(1,.25,.3,1)
                     Ellipse(pos=(q["x"]-13,650-q["y"]-13),size=(26,26))
@@ -340,6 +383,11 @@ class Pitch(Widget):
             if m.emote>0:
                 active=m.players[m.active];self._text("*",active["x"],650-active["y"]+38,26,(1,.9,.35,1))
             bx,by=m.ball[0],m.ball[1]
+            Color(0,0,0,.28);Ellipse(pos=(bx-12,650-by-13),size=(24,7))
+            if math.hypot(m.ball[2],m.ball[3])>70:
+                for trail in range(1,4):
+                    Color(1,.92,.65,.18/(trail*.65))
+                    Ellipse(pos=(bx-m.ball[2]*.012*trail-4,650-by+m.ball[3]*.012*trail-4),size=(8,8))
             Color(1,1,1,1)
             if self.ball_texture:Rectangle(texture=self.ball_texture,pos=(bx-10,650-by-10),size=(20,20))
             else:Ellipse(pos=(bx-8,650-by-8),size=(16,16))
