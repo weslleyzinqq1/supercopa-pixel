@@ -1,5 +1,10 @@
 import tkinter as tk, math, random, json, time, hashlib, os, uuid, urllib.request, urllib.error, urllib.parse, threading
 from tkinter import simpledialog, messagebox, ttk
+try:
+ import winsound
+ import wave, array
+except ImportError:
+ winsound=None
 from pathlib import Path
 BASE=Path(__file__).parent; AS=BASE/"assets"; SAVE=Path.home()/"supercopa_pixel_career.json"
 W,H=1000,650
@@ -28,10 +33,16 @@ class Game:
    try:self.cloud_config_path.write_text(json.dumps({"api_url":self.cloud_url},indent=2),encoding="utf8")
    except Exception as e:print("Cloud config:",e)
   self.settings_path=Path.home()/"supercopa_pixel_settings.json"
-  self.settings={"theme":"Neon","ui_scale":100,"show_fps":True,"music_enabled":True,"music_volume":65,"sfx_volume":80,"graphics_quality":"Alta","target_fps":"60","particles":True,"camera_shake":True,"camera_zoom":100,"auto_reconnect":True,"aim_assist":False,"colorblind_mode":"Desativado","reduce_motion":False,"large_text":False}
+  self.settings={"theme":"Neon","ui_scale":100,"show_fps":True,"music_enabled":True,"music_volume":45,"sfx_volume":75,"graphics_quality":"Alta","target_fps":"60","particles":True,"camera_shake":True,"camera_zoom":100,"auto_reconnect":True,"aim_assist":False,"colorblind_mode":"Desativado","reduce_motion":False,"large_text":False,"keybinds":{"up":"w","down":"s","left":"a","right":"d","shoot":"f","pass":"v","tackle":"e","dribble":"q","celebrate":"x","request":"c","switch":"tab","sprint":"shift_l"}}
   try:self.settings.update(json.loads(self.settings_path.read_text(encoding="utf8")))
   except Exception:pass
   self.load()
+  self.particles=[]
+  self.music_path=AS/"music"/"supercopa_original.wav"
+  self.music_playing=False
+  self.keybinds={"up":"w","down":"s","left":"a","right":"d","shoot":"f","pass":"v","tackle":"e","dribble":"q","celebrate":"x","request":"c","switch":"tab","sprint":"shift_l"}
+  self.keybinds.update(self.settings.get("keybinds",{}))
+  self.start_music()
   try:
    from discord_presence import DiscordPresence
    self.discord_presence=DiscordPresence();self.discord_presence.start()
@@ -72,7 +83,7 @@ class Game:
    except Exception as e:print("Team crest:",team,e)
   self.c.bind("<Motion>",lambda e:setattr(self,"mouse",(e.x,e.y)))
   self.c.bind("<ButtonPress-1>",self.press);self.c.bind("<ButtonRelease-1>",self.release);self.c.bind("<Button-3>",self.passing)
-  root.bind("<KeyPress>",self.down);root.bind("<KeyRelease>",lambda e:self.keys.discard(e.keysym.lower()))
+  root.bind("<KeyPress>",self.down);root.bind("<KeyRelease>",self.key_release)
   root.bind("<F11>",lambda e:self.set_display_mode("fullscreen"))
   root.bind("<F10>",lambda e:self.set_display_mode("bordered"))
   self.menu("login");self.check_cloud_health();self.tick()
@@ -378,8 +389,8 @@ class Game:
    if now-self.ranked_last_sync>1.0:self.ranked_last_sync=now;self.ranked_sync()
    return
   self.anim_t+=dt;p=self.ps[self.active]
-  mx=int("d" in self.keys or "right" in self.keys)-int("a" in self.keys or "left" in self.keys)
-  my=int("s" in self.keys or "down" in self.keys)-int("w" in self.keys or "up" in self.keys)
+  mx=int(self.key_down("right"))-int(self.key_down("left"))
+  my=int(self.key_down("down"))-int(self.key_down("up"))
   n=math.hypot(mx,my) or 1.;speed=225.
   p.vx=mx/n*speed if mx or my else 0.;p.vy=my/n*speed if mx or my else 0.
   p.x=max(42,min(958,p.x+p.vx*dt));p.y=max(92,min(558,p.y+p.vy*dt))
@@ -393,7 +404,7 @@ class Game:
   if self.ranked_side=="a":
    if b["x"]<45 or b["x"]>955:
     if 285<b["y"]<365:
-     self.score[1 if b["x"]<45 else 0]+=1;b.update(x=500.,y=325.,vx=0.,vy=0.,o=None);self.ps[0].x=190;self.ps[0].y=325;self.ps[1].x=810;self.ps[1].y=325
+     self.score[1 if b["x"]<45 else 0]+=1;self.spawn_particles(500 if b["x"]<45 else 500,325,85);b.update(x=500.,y=325.,vx=0.,vy=0.,o=None);self.ps[0].x=190;self.ps[0].y=325;self.ps[1].x=810;self.ps[1].y=325
     else:b["vx"]*=-.8;b["x"]=max(45,min(955,b["x"]))
    self.clock=max(0.,self.clock-dt)
    if self.clock<=0 and not self.ranked_finish_sent:
@@ -743,8 +754,52 @@ class Game:
   self.c.itemconfigure(self.blue_badge,image=self.team_imgs.get(self.blue.get(),""))
   self.c.itemconfigure(self.red_badge,image=self.team_imgs.get(self.red.get(),""))
  def save_settings(self):
+  self.settings["keybinds"]=dict(self.keybinds)
   try:self.settings_path.write_text(json.dumps(self.settings,ensure_ascii=False,indent=2),encoding="utf8")
   except Exception as e:print("Settings save:",e)
+ def key_down(self,action):
+  key=self.keybinds.get(action,{"up":"w","down":"s","left":"a","right":"d"}.get(action,action))
+  if action=="sprint":return bool({"shift_l","shift_r"}&self.keys)
+  return key in self.keys
+ def start_music(self):
+  if not winsound or not self.settings.get("music_enabled",True) or not self.music_path.exists():return
+  try:
+   volume=max(0,min(100,int(self.settings.get("music_volume",45))))
+   with wave.open(str(self.music_path),"rb") as src:
+    params=src.getparams();samples=array.array("h");samples.frombytes(src.readframes(src.getnframes()))
+   samples=array.array("h",(max(-32768,min(32767,int(v*volume/100))) for v in samples))
+   volume_path=Path.home()/"supercopa_pixel_music_volume.wav"
+   with wave.open(str(volume_path),"wb") as out:
+    out.setparams(params);out.writeframes(samples.tobytes())
+   winsound.PlaySound(str(volume_path),winsound.SND_FILENAME|winsound.SND_ASYNC|winsound.SND_LOOP)
+   self.music_playing=True
+  except Exception as e:print("Music:",e)
+ def stop_music(self):
+  if winsound:
+   try:winsound.PlaySound(None,0)
+   except Exception:pass
+  self.music_playing=False
+ def apply_audio(self):
+  if self.settings.get("music_enabled",True):self.start_music()
+  else:self.stop_music()
+ def spawn_particles(self,x,y,count=48):
+  if not self.settings.get("particles",True) or self.settings.get("reduce_motion",False):return
+  colors=["#7ce7ff","#fff49a","#ff70d6","#9eff9a","#ffffff","#ff9c65"]
+  for _ in range(count):
+   a=random.random()*math.tau;speed=random.uniform(45,260);life=random.uniform(.45,1.35)
+   self.particles.append([x,y,math.cos(a)*speed,math.sin(a)*speed,life,life,random.choice(colors),random.randint(2,5)])
+  self.particles=self.particles[-350:]
+ def update_particles(self,dt):
+  alive=[]
+  for q in self.particles:
+   q[0]+=q[2]*dt;q[1]+=q[3]*dt;q[3]+=115*dt;q[4]-=dt
+   if q[4]>0:alive.append(q)
+  self.particles=alive
+ def draw_particles(self):
+  if not self.settings.get("particles",True):return
+  for x,y,vx,vy,life,total,color,size in self.particles:
+   r=max(1,size*life/total)
+   self.c.create_oval(x-r,y-r,x+r,y+r,fill=color,outline="")
  def check_cloud_health(self):
   def worker():
    try:
@@ -767,80 +822,102 @@ class Game:
    except Exception:pass
   threading.Thread(target=worker,daemon=True).start()
  def open_settings(self):
-  win=tk.Toplevel(self.root);win.title("Supercopa Pixel • Configurações");win.geometry("760x570");win.minsize(680,500);win.configure(bg="#101426");win.transient(self.root)
-  head=tk.Frame(win,bg="#202849",height=62);head.pack(fill="x")
-  tk.Label(head,text="⚙ CENTRAL DE CONFIGURAÇÕES",bg="#202849",fg="#7ce7ff",font=("Arial",17,"bold")).pack(side="left",padx=18,pady=16)
-  tk.Label(head,text="Suas preferências ficam salvas neste PC",bg="#202849",fg="#c2cdeb",font=("Arial",9)).pack(side="right",padx=18)
-  style=ttk.Style(win);style.theme_use("clam");style.configure("TNotebook",background="#101426",borderwidth=0);style.configure("TNotebook.Tab",background="#252e50",foreground="#eaf1ff",padding=(13,9),font=("Arial",9,"bold"));style.map("TNotebook.Tab",background=[("selected","#6258bd")],foreground=[("selected","white")])
+  win=tk.Toplevel(self.root);win.title("Supercopa Pixel - Configuracoes");win.geometry("790x610");win.minsize(700,540);win.configure(bg="#101426");win.transient(self.root)
+  head=tk.Frame(win,bg="#202849");head.pack(fill="x")
+  tk.Label(head,text="CENTRAL DE CONFIGURACOES",bg="#202849",fg="#7ce7ff",font=("Arial",17,"bold")).pack(side="left",padx=18,pady=15)
+  tk.Label(head,text="Ajuste o jogo do seu jeito",bg="#202849",fg="#c2cdeb",font=("Arial",9)).pack(side="right",padx=18)
+  style=ttk.Style(win);style.theme_use("clam");style.configure("TNotebook",background="#101426",borderwidth=0);style.configure("TNotebook.Tab",background="#252e50",foreground="#eaf1ff",padding=(12,9),font=("Arial",9,"bold"));style.map("TNotebook.Tab",background=[("selected","#6258bd")],foreground=[("selected","white")])
   book=ttk.Notebook(win);book.pack(fill="both",expand=True,padx=14,pady=12)
   pages={}
-  for key,title in [("interface","Interface"),("audio","Música / Áudio"),("graphics","Gráficos"),("vision","Visão"),("updates","Atualizações"),("gameplay","Jogabilidade"),("network","Online"),("accessibility","Acessibilidade")]:
-   frame=tk.Frame(book,bg="#171f38");book.add(frame,text=title);pages[key]=frame
-  def section(frame,title,desc):
-   tk.Label(frame,text=title,bg="#171f38",fg="#7ce7ff",font=("Arial",14,"bold")).pack(anchor="w",padx=22,pady=(18,3))
-   tk.Label(frame,text=desc,bg="#171f38",fg="#b8c6e8",font=("Arial",9),wraplength=650,justify="left").pack(anchor="w",padx=22,pady=(0,12))
-  def choice(frame,label,key,values):
-   row=tk.Frame(frame,bg="#171f38");row.pack(fill="x",padx=24,pady=7)
+  for key,title in [("interface","Interface"),("audio","Musica"),("graphics","Graficos"),("vision","Visao"),("controls","Controles"),("updates","Atualizacoes"),("gameplay","Gameplay"),("online","Online"),("access","Acessibilidade")]:
+   f=tk.Frame(book,bg="#171f38");book.add(f,text=title);pages[key]=f
+  def section(f,title,desc):
+   tk.Label(f,text=title,bg="#171f38",fg="#7ce7ff",font=("Arial",14,"bold")).pack(anchor="w",padx=22,pady=(16,3))
+   tk.Label(f,text=desc,bg="#171f38",fg="#b8c6e8",font=("Arial",9),wraplength=680,justify="left").pack(anchor="w",padx=22,pady=(0,10))
+  def choice(f,label,key,values):
+   row=tk.Frame(f,bg="#171f38");row.pack(fill="x",padx=24,pady=6)
    tk.Label(row,text=label,bg="#171f38",fg="white",font=("Arial",10,"bold")).pack(side="left")
    v=tk.StringVar(value=str(self.settings.get(key,values[0])))
-   cb=ttk.Combobox(row,textvariable=v,values=values,state="readonly",width=22);cb.pack(side="right")
+   ttk.Combobox(row,textvariable=v,values=values,state="readonly",width=20).pack(side="right")
    v.trace_add("write",lambda *_ ,k=key,var=v:self.settings.__setitem__(k,var.get()))
    return v
-  def check(frame,label,key):
+  def check(f,label,key):
    v=tk.BooleanVar(value=bool(self.settings.get(key,False)))
-   w=tk.Checkbutton(frame,text=label,variable=v,command=lambda k=key,var=v:self.settings.__setitem__(k,var.get()),bg="#171f38",fg="white",selectcolor="#252e50",activebackground="#171f38",activeforeground="#7ce7ff",font=("Arial",10),anchor="w")
-   w.pack(fill="x",padx=24,pady=6);return v
-  def slider(frame,label,key,lo,hi):
-   row=tk.Frame(frame,bg="#171f38");row.pack(fill="x",padx=24,pady=6)
+   tk.Checkbutton(f,text=label,variable=v,command=lambda k=key,var=v:self.settings.__setitem__(k,var.get()),bg="#171f38",fg="white",selectcolor="#252e50",activebackground="#171f38",activeforeground="#7ce7ff",font=("Arial",10),anchor="w").pack(fill="x",padx=24,pady=5)
+   return v
+  def slider(f,label,key,lo,hi):
+   row=tk.Frame(f,bg="#171f38");row.pack(fill="x",padx=24,pady=5)
    tk.Label(row,text=label,bg="#171f38",fg="white",font=("Arial",10,"bold")).pack(anchor="w")
    v=tk.IntVar(value=int(self.settings.get(key,lo)))
-   sc=tk.Scale(row,from_=lo,to=hi,orient="horizontal",variable=v,bg="#171f38",fg="white",troughcolor="#35436d",highlightthickness=0,command=lambda x,k=key,var=v:self.settings.__setitem__(k,int(float(x))))
-   sc.pack(fill="x");return v
-  section(pages["interface"],"Aparência do jogo","Personalize a identidade visual e a apresentação dos menus.")
-  choice(pages["interface"],"Tema da interface","theme",["Neon","Escuro","Claro"])
+   tk.Scale(row,from_=lo,to=hi,orient="horizontal",variable=v,bg="#171f38",fg="white",troughcolor="#35436d",highlightthickness=0,command=lambda x,k=key,var=v:self.settings.__setitem__(k,int(float(x)))).pack(fill="x")
+   return v
+  section(pages["interface"],"Aparencia","Escolha como o Supercopa Pixel aparece.")
+  choice(pages["interface"],"Tema","theme",["Neon","Escuro","Claro"])
   slider(pages["interface"],"Escala da interface (%)","ui_scale",80,130)
-  check(pages["interface"],"Exibir informações de desempenho (FPS)","show_fps")
-  section(pages["audio"],"Som e música","Ajustes preparados para o sistema de áudio. Esta versão ainda não inclui faixas de música nos arquivos do jogo.")
-  check(pages["audio"],"Ativar música de fundo quando disponível","music_enabled")
-  slider(pages["audio"],"Volume da música (%)","music_volume",0,100)
+  check(pages["interface"],"Mostrar FPS durante a partida","show_fps")
+  check(pages["interface"],"Textos maiores","large_text")
+  section(pages["audio"],"Trilha sonora original","Musica chiptune criada para o Supercopa Pixel, sem samples ou melodias comerciais.")
+  check(pages["audio"],"Tocar musica de fundo","music_enabled")
+  slider(pages["audio"],"Volume da musica (%)","music_volume",0,100)
   slider(pages["audio"],"Volume dos efeitos (%)","sfx_volume",0,100)
-  section(pages["graphics"],"Qualidade gráfica","Ajuste o limite de atualização e os efeitos visuais.")
-  choice(pages["graphics"],"Qualidade","graphics_quality",["Baixa","Média","Alta","Máxima"])
+  def test_music():
+   self.apply_audio()
+   audio_msg.config(text="Trilha original tocando." if self.music_playing else "Musica pausada ou indisponivel.")
+  tk.Button(pages["audio"],text="TESTAR / APLICAR AUDIO",command=test_music,bg="#7ce7ff",fg="#101426",relief="flat",font=("Arial",10,"bold"),padx=12,pady=8).pack(anchor="w",padx=24,pady=10)
+  audio_msg=tk.Label(pages["audio"],text="Arquivo: supercopa_original.wav",bg="#171f38",fg="#c2cdeb");audio_msg.pack(anchor="w",padx=24)
+  section(pages["graphics"],"Desempenho e efeitos","Particulas, qualidade e limite de quadros.")
+  choice(pages["graphics"],"Qualidade grafica","graphics_quality",["Baixa","Media","Alta","Maxima"])
   choice(pages["graphics"],"Limite de FPS","target_fps",["30","60","90","120","Ilimitado"])
-  check(pages["graphics"],"Ativar partículas e efeitos (quando disponíveis)","particles")
-  section(pages["vision"],"Câmera e visualização","Preferências de câmera e janela.")
+  check(pages["graphics"],"Particulas e efeitos visuais","particles")
+  check(pages["graphics"],"Reduzir efeitos para melhorar desempenho","reduce_motion")
+  section(pages["vision"],"Tela e camera","Personalize a apresentacao da partida.")
   choice(pages["vision"],"Modo de tela","display_mode",["Janela","Maximizada","Tela cheia"])
-  slider(pages["vision"],"Zoom da câmera (%)","camera_zoom",80,130)
-  check(pages["vision"],"Reduzir tremor de câmera","reduce_camera_shake")
-  section(pages["updates"],"Atualizações","Verifique se a API online está respondendo. O jogo não instala atualizações sem sua confirmação.")
-  update_status=tk.Label(pages["updates"],text="Pronto para verificar.",bg="#171f38",fg="#c2cdeb",font=("Arial",11));update_status.pack(anchor="w",padx=24,pady=10)
-  def verify_update():
-   update_status.config(text="Verificando servidor online...",fg="#ffe58a")
+  slider(pages["vision"],"Zoom da camera (%)","camera_zoom",80,130)
+  check(pages["vision"],"Reduzir tremor de camera","reduce_camera_shake")
+  section(pages["controls"],"Editor de controles","Clique em Alterar e pressione a tecla ou botao que deseja usar.")
+  names=[("up","Mover para cima"),("down","Mover para baixo"),("left","Mover para esquerda"),("right","Mover para direita"),("shoot","Chutar"),("pass","Passe"),("tackle","Carrinho / defesa"),("dribble","Drible / goleiro sair"),("celebrate","Comemorar"),("request","Pedir a bola"),("switch","Trocar jogador"),("sprint","Corrida")]
+  bind_labels={}
+  def capture(action,button):
+   button.config(text="Pressione uma tecla...")
+   def got(event):
+    key=event.keysym.lower()
+    if key in ("escape","tab","return"):return "break"
+    self.keybinds[action]=key;bind_labels[action].config(text=key.upper())
+    button.config(text="Alterar")
+    win.unbind("<KeyPress>")
+    return "break"
+   win.bind("<KeyPress>",got);win.focus_force()
+  bind_buttons={}
+  for action,label in names:
+   row=tk.Frame(pages["controls"],bg="#171f38");row.pack(fill="x",padx=22,pady=3)
+   tk.Label(row,text=label,bg="#171f38",fg="white",font=("Arial",9,"bold")).pack(side="left")
+   bind_labels[action]=tk.Label(row,text=self.keybinds.get(action,"?").upper(),bg="#252e50",fg="#7ce7ff",width=10);bind_labels[action].pack(side="right",padx=8)
+   b=tk.Button(row,text="Alterar",command=lambda a=action: capture(a,bind_buttons[a]),bg="#35436d",fg="white",relief="flat",width=12)
+   b.pack(side="right");bind_buttons[action]=b
+  section(pages["updates"],"Atualizacoes e verificacao","Confira se o servico online esta respondendo.")
+  update_status=tk.Label(pages["updates"],text="Pronto para verificar.",bg="#171f38",fg="#c2cdeb",font=("Arial",10));update_status.pack(anchor="w",padx=24,pady=10)
+  def verify():
+   update_status.config(text="Verificando...",fg="#ffe58a")
    def task():
     try:
-     req=urllib.request.Request(self.cloud_url+"/health",headers={"User-Agent":"SupercopaPixel"})
-     with urllib.request.urlopen(req,timeout=8) as r: payload=json.loads(r.read().decode("utf8"))
-     msg="Servidor online e respondendo. API: "+self.cloud_url
-     color="#9ef2b0"
-    except Exception as e:msg="Não foi possível conectar: "+str(e)[:100];color="#ffb18e"
+     with urllib.request.urlopen(self.cloud_url+"/health",timeout=8) as r:r.read()
+     msg="API online e respondendo.";color="#9ef2b0"
+    except Exception as e:msg="Falha na conexao: "+str(e)[:100];color="#ffb18e"
     try:win.after(0,lambda:update_status.config(text=msg,fg=color))
     except Exception:pass
    threading.Thread(target=task,daemon=True).start()
-  tk.Button(pages["updates"],text="↻ VERIFICAR CONEXÃO / ATUALIZAÇÃO",command=verify_update,bg="#7ce7ff",fg="#11182d",relief="flat",font=("Arial",10,"bold"),padx=14,pady=9).pack(anchor="w",padx=24,pady=10)
-  section(pages["gameplay"],"Controles e partida","Preferências extras de jogabilidade.")
-  check(pages["gameplay"],"Assistência de mira (experimental)","aim_assist")
-  check(pages["gameplay"],"Reconectar automaticamente se a conexão cair","auto_reconnect")
-  tk.Label(pages["gameplay"],text="Movimento: WASD / setas   •   Chute: clique   •   Passe: botão direito",bg="#171f38",fg="#c2cdeb",font=("Arial",9)).pack(anchor="w",padx=24,pady=12)
-  section(pages["network"],"Conexão online automática","O endereço da API é configurado automaticamente. Entre na sua conta para acessar perfil, amigos e ranqueada.")
-  tk.Label(pages["network"],text=self.cloud_url,bg="#252e50",fg="#9ef2b0",font=("Consolas",10),padx=10,pady=10).pack(fill="x",padx=24,pady=8)
-  tk.Label(pages["network"],text="Status: verificação automática ao iniciar o jogo",bg="#171f38",fg="#c2cdeb",font=("Arial",9)).pack(anchor="w",padx=24,pady=4)
-  section(pages["accessibility"],"Acessibilidade","Opções para deixar a experiência mais confortável.")
-  choice(pages["accessibility"],"Filtro de cores","colorblind_mode",["Desativado","Protanopia","Deuteranopia","Tritanopia"])
-  check(pages["accessibility"],"Reduzir animações","reduce_motion")
-  check(pages["accessibility"],"Textos maiores","large_text")
+  tk.Button(pages["updates"],text="VERIFICAR AGORA",command=verify,bg="#7ce7ff",fg="#101426",relief="flat",padx=12,pady=8).pack(anchor="w",padx=24)
+  section(pages["gameplay"],"Jogabilidade","Preferencias extras.")
+  check(pages["gameplay"],"Reconectar automaticamente","auto_reconnect")
+  check(pages["gameplay"],"Assistencia de mira experimental","aim_assist")
+  section(pages["online"],"Conexao automatica","O jogo conecta ao servidor oficial ao iniciar.")
+  tk.Label(pages["online"],text=self.cloud_url,bg="#252e50",fg="#9ef2b0",font=("Consolas",10),padx=10,pady=10).pack(fill="x",padx=24,pady=8)
+  section(pages["access"],"Acessibilidade","Ajustes de conforto visual.")
+  choice(pages["access"],"Filtro de cores","colorblind_mode",["Desativado","Protanopia","Deuteranopia","Tritanopia"])
+  check(pages["access"],"Reduzir animacoes","reduce_motion")
   footer=tk.Frame(win,bg="#101426");footer.pack(fill="x",padx=14,pady=(0,12))
-  tk.Button(footer,text="RESTAURAR PADRÕES",command=lambda:(self.settings.update({"theme":"Neon","ui_scale":100,"show_fps":True,"music_enabled":True,"music_volume":65,"sfx_volume":80,"graphics_quality":"Alta","target_fps":"60","particles":True,"camera_shake":True,"camera_zoom":100,"auto_reconnect":True,"aim_assist":False,"colorblind_mode":"Desativado","reduce_motion":False,"large_text":False}),win.destroy(),self.open_settings()),bg="#303b5f",fg="white",relief="flat",padx=12,pady=9).pack(side="left")
-  tk.Button(footer,text="SALVAR CONFIGURAÇÕES",command=lambda:(self.save_settings(),self.apply_settings(),win.destroy()),bg="#7ce7ff",fg="#11182d",font=("Arial",10,"bold"),relief="flat",padx=16,pady=9).pack(side="right")
+  tk.Button(footer,text="RESTAURAR PADROES",command=lambda:(self.settings.update({"theme":"Neon","ui_scale":100,"show_fps":True,"music_enabled":True,"music_volume":45,"sfx_volume":75,"graphics_quality":"Alta","target_fps":"60","particles":True,"display_mode":"Janela","reduce_motion":False}),self.keybinds.update({"up":"w","down":"s","left":"a","right":"d","shoot":"f","pass":"v","tackle":"e","dribble":"q","celebrate":"x","request":"c","switch":"tab","sprint":"shift_l"}),win.destroy(),self.open_settings()),bg="#303b5f",fg="white",relief="flat",padx=12,pady=9).pack(side="left")
+  tk.Button(footer,text="SALVAR E APLICAR",command=lambda:(self.save_settings(),self.apply_settings(),self.apply_audio(),win.destroy()),bg="#7ce7ff",fg="#11182d",font=("Arial",10,"bold"),relief="flat",padx=16,pady=9).pack(side="right")
  def apply_settings(self):
   mode=self.settings.get("display_mode","Janela")
   self.set_display_mode({"Janela":"window","Maximizada":"bordered","Tela cheia":"fullscreen"}.get(mode,"window"))
@@ -1168,6 +1245,10 @@ class Game:
   self.gk_action_t=0.;self.gk_action="";self.emote_t=0.;self.sprint_toggle=False;self.setpiece_t=0.;self.setpiece_kind=""
   for q in self.ps:q.leap_t=0.;q.dive_dir=(0.,0.)
   self.ball={"x":474.,"y":245.,"vx":0.,"vy":0.,"o":self.ps[3]};self.lasttouch=self.ps[3];self.lastpass=None;self.running=True;self.paused=False;self.last=time.perf_counter();self.setpiece_t=0.;self.setpiece_kind=""
+ def key_release(self,e):
+  k=e.keysym.lower();self.keys.discard(k)
+  if k==self.keybinds.get("shoot","f") and self.running and self.charging and not self.paused:
+   self.charging=False;self.shoot()
  def press(self,e):
   if getattr(self,"ranked_game",False):
    self.ranked_charging=True;self.ranked_charge=0.;return
@@ -1200,22 +1281,25 @@ class Game:
     if math.hypot(p.x-other.x,p.y-other.y)<55 and math.hypot(p.x-self.ball["x"],p.y-self.ball["y"])>24:
      self.ball["o"]=None;self.ball["vx"]=(other.x-p.x)*5;self.ball["vy"]=(other.y-p.y)*5
    return
-  if k in ("shift_l","shift_r") and not was_down and self.running and not self.paused:
+  if k==self.keybinds.get("shoot","f") and self.running and not self.paused:
+   self.charging=True;self.charge=0
+  if k==self.keybinds.get("pass","v") and self.running and not self.paused:self.passing(None)
+  if k in (self.keybinds.get("sprint","shift_l"),"shift_r") and not was_down and self.running and not self.paused:
    self.sprint_toggle=not getattr(self,"sprint_toggle",False)
    self.toast="CORRIDA LIGADA" if self.sprint_toggle else "CORRIDA DESLIGADA";self.toast_t=.65
   if k=="f11":self.set_display_mode("fullscreen");return
   if k=="f10":self.set_display_mode("bordered" if self.display_mode!="bordered" else "window");return
   if k=="escape" and self.running:self.paused=not self.paused;self.last=time.perf_counter()
-  elif k=="tab" and self.running:self.switch()
-  elif k=="e" and self.running and not self.paused:
+  elif k==self.keybinds.get("switch","tab") and self.running:self.switch()
+  elif k==self.keybinds.get("tackle","e") and self.running and not self.paused:
    self.goalkeeper_action("dive") if self.is_goalkeeper else self.tackle()
-  elif k=="q" and self.running and not self.paused:
+  elif k==self.keybinds.get("dribble","q") and self.running and not self.paused:
    self.goalkeeper_action("rush") if self.is_goalkeeper else self.dribble()
-  elif k=="x" and self.running and not self.paused:
+  elif k==self.keybinds.get("celebrate","x") and self.running and not self.paused:
    if self.goal_t>0:
     self.celebration_name=self.default_profile().get("celebration","Clássica");self.celebration_t=10.0
    else:self.emote_t=0.85;self.toast="✦ ANIMAÇÃO!";self.toast_t=.65
-  elif k=="c" and self.running and not self.paused:self.request_ball()
+  elif k==self.keybinds.get("request","c") and self.running and not self.paused:self.request_ball()
  def goalkeeper_action(self,kind):
   p=self.ps[self.active]
   if not p.gk:return
@@ -1272,8 +1356,8 @@ class Game:
   p=self.ps[self.active]
   if self.ball["o"] is not p:
    self.toast="PEGUE A BOLA PARA DRIBLAR";self.toast_t=.65;return
-  x=("d" in self.keys or "right" in self.keys)-("a" in self.keys or "left" in self.keys)
-  y=("s" in self.keys or "down" in self.keys)-("w" in self.keys or "up" in self.keys)
+  x=(self.key_down("right"))-(self.key_down("left"))
+  y=(self.key_down("down"))-(self.key_down("up"))
   if not x and not y:x,y=self.aim(p)
   n=math.hypot(x,y) or 1;x/=n;y/=n
   self.dribble_cd=1.15;self.dribble_t=.82;self.dribble_style=self.default_profile().get("dribble","Pedalada");p.dribble_guard=.95;p.vx+=x*470;p.vy+=y*470
@@ -1363,6 +1447,7 @@ class Game:
   self.goal_team=t
   self.goal_scorer=self.user if t==0 and self.lasttouch and self.lasttouch.t==0 else (self.blue.get() if t==0 else self.red.get())
   self.goal_t=10.0
+  self.spawn_particles(500,300,110)
   self.celebration_t=10.0;self.celebration_name=self.default_profile().get("celebration","Clássica")
   self.celebration_player=self.lasttouch if self.lasttouch in self.ps and self.lasttouch.t==t else (self.ps[3] if t==0 else self.ps[8])
   self.celebration_control=(t==0)
@@ -1392,8 +1477,8 @@ class Game:
    self.anim_t+=dt
    celebrator=getattr(self,"celebration_player",None)
    if celebrator is not None and getattr(self,"celebration_control",False):
-    mx=int("d" in self.keys or "right" in self.keys)-int("a" in self.keys or "left" in self.keys)
-    my=int("s" in self.keys or "down" in self.keys)-int("w" in self.keys or "up" in self.keys)
+    mx=int(self.key_down("right"))-int(self.key_down("left"))
+    my=int(self.key_down("down"))-int(self.key_down("up"))
     length=math.hypot(mx,my) or 1.
     sprinting=getattr(self,"sprint_toggle",False) and (mx or my) and getattr(celebrator,"st",1.)>0
     speed=390. if sprinting else 285.
@@ -1428,7 +1513,7 @@ class Game:
    self.add_progress(100 if won else 30,180 if won else 90)
    self.update_badges();self.save();self.menu("lobby");return
   if self.charging:self.charge=min(1.2,self.charge+dt)
-  p=self.ps[self.active];x=("d" in self.keys or "right" in self.keys)-("a" in self.keys or "left" in self.keys);y=("s" in self.keys or "down" in self.keys)-("w" in self.keys or "up" in self.keys);n=math.hypot(x,y) or 1
+  p=self.ps[self.active];x=(self.key_down("right"))-(self.key_down("left"));y=(self.key_down("down"))-(self.key_down("up"));n=math.hypot(x,y) or 1
   sprint=1.55 if getattr(self,"sprint_toggle",False) and p.st>0 and (x or y) else 1
   p.st=max(0,min(1,p.st+(-.30 if sprint>1 else .22)*dt))
   if p.st<=0:self.sprint_toggle=False
@@ -1546,6 +1631,8 @@ class Game:
   if balls:c.create_image(b["x"],b["y"],image=balls[int(self.anim_t*13)%4] if math.hypot(b["vx"],b["vy"])>25 else balls[0])
   elif "ball" in self.img:c.create_image(b["x"],b["y"],image=self.img["ball"])
   else:c.create_oval(b["x"]-9,b["y"]-9,b["x"]+9,b["y"]+9,fill="white")
+  self.draw_particles()
+  self.draw_particles()
   c.create_rectangle(0,0,W,67,fill="#101a17",outline="#b1ce77",width=2)
   if self.team_imgs.get(self.blue.get()):c.create_image(24,32,image=self.team_imgs[self.blue.get()])
   c.create_text(54,25,text=self.blue.get().upper(),anchor="w",font=("Arial",12,"bold"),fill="#70c4ff")
@@ -1607,6 +1694,14 @@ class Game:
    instant=self.fps_frames/elapsed
    self.fps=instant if self.fps<=0 else self.fps*.65+instant*.35
    self.fps_frames=0;self.fps_stamp=now
+  self.update_particles(dt)
+  if self.running and self.settings.get("particles",True) and not self.settings.get("reduce_motion",False) and random.random()<.18:
+   if getattr(self,"ranked_game",False) and getattr(self,"ps",None):
+    actor=self.ps[self.active]
+    if math.hypot(actor.vx,actor.vy)>180:self.spawn_particles(actor.x,actor.y+12,2)
+   elif self.running and getattr(self,"ps",None):
+    actor=self.ps[self.active]
+    if math.hypot(actor.vx,actor.vy)>180:self.spawn_particles(actor.x,actor.y+12,2)
   if getattr(self,"ranked_game",False):
    self.update_ranked(dt);self.draw_ranked()
   elif self.running and not self.paused:self.update(dt)
@@ -1616,5 +1711,7 @@ class Game:
   delay=1 if limit=="Ilimitado" else max(1,int(1000/max(30,int(limit))))
   self.root.after(delay,self.tick)
 if __name__=="__main__":
- root=tk.Tk();Game(root);root.mainloop()
+ root=tk.Tk();game=Game(root)
+ root.protocol("WM_DELETE_WINDOW",lambda:(game.stop_music(),root.destroy()))
+ root.mainloop()
 
