@@ -294,7 +294,115 @@ class Game:
    self.c.itemconfigure(self.online_status,text="Entre com uma conta da nuvem para entrar na fila.");return
   self.c.itemconfigure(self.online_status,text="Entrando na fila em segundo plano...")
   self.cloud_async("POST","/ranked/queue",callback=lambda r,e:self.c.itemconfigure(self.online_status,text=(r.get("message","Você entrou na fila.") if not e else "Erro: "+str(e)[:90])))
+ def ranked_queue(self):
+  if not self.cloud_token:
+   self.c.itemconfigure(self.online_status,text="Entre na conta online primeiro.");return
+  self.ranked_searching=True
+  self.c.itemconfigure(self.online_status,text="Buscando adversario real para 1v1...")
+  def done(r,e):
+   if e:
+    self.ranked_searching=False;self.c.itemconfigure(self.online_status,text="Erro na fila: "+str(e)[:90]);return
+   if r.get("match_found"):self.start_ranked_match(r)
+   else:
+    self.c.itemconfigure(self.online_status,text=r.get("message","Na fila 1v1..."))
+    self.root.after(1800,self.ranked_poll)
+  self.cloud_async("POST","/ranked/queue",callback=done)
+ def ranked_poll(self):
+  if not getattr(self,"ranked_searching",False) or not self.cloud_token:return
+  def done(r,e):
+   if e:
+    self.c.itemconfigure(self.online_status,text="Reconectando a fila...")
+    self.root.after(2500,self.ranked_poll);return
+   if r.get("match_found"):self.start_ranked_match(r)
+   elif r.get("queued"):
+    self.c.itemconfigure(self.online_status,text="Na fila ranqueada 1v1 ? aguardando jogador...")
+    self.root.after(1800,self.ranked_poll)
+   else:self.ranked_searching=False;self.c.itemconfigure(self.online_status,text="Voce saiu da fila.")
+  self.cloud_async("GET","/ranked/status",callback=done)
+ def start_ranked_match(self,info):
+  self.ranked_searching=False;self.ranked_game=True;self.ranked_match_id=info["match_id"];self.ranked_side=info.get("side","a");self.ranked_opponent=info.get("opponent","Adversario")
+  self.clear_widgets();self.running=True;self.paused=False;self.score=[0,0];self.clock=180.;self.anim_t=0.;self.last=time.perf_counter()
+  self.ps=[Player(0,190,325,1),Player(1,810,325,1)]
+  for q in self.ps:q.gk=False;q.r=1;q.vx=0.;q.vy=0.
+  self.active=0 if self.ranked_side=="a" else 1
+  self.ball={"x":500.,"y":325.,"vx":0.,"vy":0.,"o":None}
+  self.ranked_last_sync=0.;self.ranked_sync_busy=False;self.ranked_charge=0.;self.ranked_charging=False;self.ranked_done=False;self.ranked_status="AO VIVO";self.ranked_finish_sent=False
+  self.keys.clear();self.screen="ranked_match";self.c.delete("all")
+ def ranked_sync(self):
+  if not getattr(self,"ranked_game",False) or self.ranked_sync_busy or not self.cloud_token:return
+  self.ranked_sync_busy=True;token=self.cloud_token;mid=self.ranked_match_id;side=self.ranked_side;p=self.ps[self.active];b=self.ball
+  payload={"x":p.x,"y":p.y,"ball_x":b["x"],"ball_y":b["y"],"ball_vx":b["vx"],"ball_vy":b["vy"],"score_a":self.score[0],"score_b":self.score[1],"remaining":self.clock}
+  def worker():
+   try:
+    self.cloud_request("POST","/ranked/state/"+mid,payload,token)
+    state=self.cloud_request("GET","/ranked/state/"+mid,token=token);err=None
+   except Exception as e:state=None;err=e
+   def finish():
+    self.ranked_sync_busy=False
+    if not getattr(self,"ranked_game",False):return
+    if err:self.ranked_status="RECONNECTING..."
+    else:
+     st=state.get("state") or {};opp="b" if side=="a" else "a";remote=st.get(opp,{})
+     if remote:
+      q=self.ps[1 if side=="a" else 0];q.x=float(remote.get("x",q.x));q.y=float(remote.get("y",q.y))
+     if side!="a":
+      ball=st.get("ball",{})
+      if ball:self.ball.update(x=float(ball.get("x",500)),y=float(ball.get("y",325)),vx=float(ball.get("vx",0)),vy=float(ball.get("vy",0)))
+      self.score=list(st.get("score",[0,0]));self.clock=float(st.get("time",180))
+     if state.get("status")=="completed":
+      self.ranked_done=True;self.ranked_status="RESULTADO SALVO ? ESC PARA VOLTAR"
+   try:self.root.after(0,finish)
+   except Exception:pass
+  threading.Thread(target=worker,daemon=True).start()
+ def update_ranked(self,dt):
+  if not getattr(self,"ranked_game",False):return
+  if self.ranked_done:
+   now=time.perf_counter()
+   if now-self.ranked_last_sync>1.0:self.ranked_last_sync=now;self.ranked_sync()
+   return
+  self.anim_t+=dt;p=self.ps[self.active]
+  mx=int("d" in self.keys or "right" in self.keys)-int("a" in self.keys or "left" in self.keys)
+  my=int("s" in self.keys or "down" in self.keys)-int("w" in self.keys or "up" in self.keys)
+  n=math.hypot(mx,my) or 1.;speed=225.
+  p.vx=mx/n*speed if mx or my else 0.;p.vy=my/n*speed if mx or my else 0.
+  p.x=max(42,min(958,p.x+p.vx*dt));p.y=max(92,min(558,p.y+p.vy*dt))
+  b=self.ball
+  if math.hypot(p.x-b["x"],p.y-b["y"])<20 and b.get("o") is None:b["o"]=self.active
+  if b.get("o")==self.active:
+   b["x"]=p.x+(18 if self.active==0 else -18);b["y"]=p.y+4;b["vx"]=p.vx*.35;b["vy"]=p.vy*.35
+  else:
+   b["x"]+=b["vx"]*dt;b["y"]+=b["vy"]*dt;b["vx"]*=max(0,1-1.2*dt);b["vy"]*=max(0,1-1.2*dt)
+  if b["y"]<80 or b["y"]>570:b["vy"]*=-.8;b["y"]=max(80,min(570,b["y"]))
+  if self.ranked_side=="a":
+   if b["x"]<45 or b["x"]>955:
+    if 285<b["y"]<365:
+     self.score[1 if b["x"]<45 else 0]+=1;b.update(x=500.,y=325.,vx=0.,vy=0.,o=None);self.ps[0].x=190;self.ps[0].y=325;self.ps[1].x=810;self.ps[1].y=325
+    else:b["vx"]*=-.8;b["x"]=max(45,min(955,b["x"]))
+   self.clock=max(0.,self.clock-dt)
+   if self.clock<=0 and not self.ranked_finish_sent:
+    self.ranked_finish_sent=True;self.ranked_status="FINALIZANDO RESULTADO..."
+    self.cloud_async("POST","/ranked/finish/"+self.ranked_match_id,{},callback=lambda r,e:setattr(self,"ranked_status","RESULTADO SALVO" if not e else "ERRO AO SALVAR: "+str(e)[:50]))
+  else:
+   b["x"]=max(35,min(965,b["x"]))
+  now=time.perf_counter()
+  if now-self.ranked_last_sync>.18:self.ranked_last_sync=now;self.ranked_sync()
+ def draw_ranked(self):
+  c=self.c;c.delete("all")
+  if "pitch" in self.img:c.create_image(0,0,image=self.img["pitch"],anchor="nw")
+  else:c.create_rectangle(0,0,W,H,fill="#287b45",outline="")
+  c.create_rectangle(8,286,34,364,fill="#eee9d5",outline="#f5f0dc",width=2);c.create_rectangle(966,286,992,364,fill="#eee9d5",outline="#f5f0dc",width=2)
+  for i,q in enumerate(self.ps):
+   self.draw_match_avatar(q,{},self.anim_t*13+i*2)
+   c.create_oval(q.x-18,q.y-25,q.x+18,q.y+25,outline="#f3ff83" if i==self.active else "#ffffff",width=2)
+   c.create_text(q.x,q.y-36,text=self.user if i==self.active else self.ranked_opponent,font=("Arial",9,"bold"),fill="white")
+  b=self.ball;c.create_oval(b["x"]-9,b["y"]-9,b["x"]+9,b["y"]+9,fill="#fff4d0",outline="#1b2434",width=2)
+  c.create_rectangle(350,12,650,66,fill="#101426",outline="#7ce7ff",width=2)
+  c.create_text(500,27,text=f"{self.score[0]}  x  {self.score[1]}",font=("Arial",22,"bold"),fill="white")
+  c.create_text(500,51,text=f"{int(self.clock//60):02d}:{int(self.clock%60):02d}   ?   RANQUEADA 1V1",font=("Arial",9,"bold"),fill="#ffe17b")
+  c.create_text(500,615,text="WASD/SETAS MOVER  ?  CLIQUE CHUTAR  ?  E DESARMAR  ?  ESC SAIR",font=("Arial",10,"bold"),fill="white")
+  c.create_text(500,590,text=self.ranked_status,font=("Arial",10,"bold"),fill="#7ce7ff")
  def ranked_leave(self):
+  self.ranked_searching=False
   if not self.cloud_token:
    self.c.itemconfigure(self.online_status,text="Entre com uma conta da nuvem primeiro.");return
   self.cloud_async("POST","/ranked/leave",callback=lambda r,e:self.c.itemconfigure(self.online_status,text=("Você saiu da fila." if not e else "Erro: "+str(e)[:90])))
@@ -455,7 +563,7 @@ class Game:
    c.create_window(820,475,window=self.btn("ACEITAR CONVITE",self.squad_accept_dialog),width=180,height=40)
    c.create_window(330,525,window=self.btn("🔎 PESQUISAR / VER PERFIL",self.players_search_dialog),width=230,height=34)
    c.create_window(670,525,window=self.btn("ACEITAR AMIZADE",self.friend_accept_dialog),width=230,height=34)
-   c.create_text(500,558,text="A partida ranqueada será ativada após publicar o servidor de jogo sincronizado.",font=("Arial",8),fill="#b8c6e8",width=800)
+   c.create_text(500,558,text="Ranqueada 1v1 online: somente dois jogadores reais, sem bots. WASD/setas para mover, clique para chutar.",font=("Arial",8),fill="#b8c6e8",width=800)
    c.create_window(500,585,window=self.btn("VOLTAR AO LOBBY",lambda:self.menu("lobby")),width=190,height=28)
    self.online_refresh()
   elif screen=="ranked":
@@ -941,11 +1049,18 @@ class Game:
   for q in self.ps:q.leap_t=0.;q.dive_dir=(0.,0.)
   self.ball={"x":474.,"y":245.,"vx":0.,"vy":0.,"o":self.ps[3]};self.lasttouch=self.ps[3];self.lastpass=None;self.running=True;self.paused=False;self.last=time.perf_counter();self.setpiece_t=0.;self.setpiece_kind=""
  def press(self,e):
+  if getattr(self,"ranked_game",False):
+   self.ranked_charging=True;self.ranked_charge=0.;return
   if self.running and not self.paused:
    if 810<=e.x<=980 and 565<=e.y<=605:
     self.request_ball();return
    self.charging=True;self.charge=0
  def release(self,e):
+  if getattr(self,"ranked_game",False) and self.ranked_charging:
+   self.ranked_charging=False;p=self.ps[self.active];b=self.ball
+   if math.hypot(p.x-b["x"],p.y-b["y"])<58:
+    dx=e.x-p.x;dy=e.y-p.y;n=math.hypot(dx,dy) or 1.;power=430.;b.update(x=p.x+dx/n*34,y=p.y+dy/n*34,vx=dx/n*power,vy=dy/n*power,o=None)
+   return
   if self.running and self.charging and not self.paused:self.charging=False;self.shoot()
  def passing(self,e):
   if not self.running or self.paused:return
@@ -956,6 +1071,14 @@ class Game:
    q=max(mates,key=lambda z:(z.x-p.x)*x+(z.y-p.y)*y);self.lastpass=p;self.kick(p,q.x-p.x,q.y-p.y,450)
  def down(self,e):
   k=e.keysym.lower();was_down=k in self.keys;self.keys.add(k)
+  if getattr(self,"ranked_game",False):
+   if k=="escape":
+    self.ranked_game=False;self.running=False;self.menu("ranked");return
+   if k=="e":
+    p=self.ps[self.active];other=self.ps[1-self.active]
+    if math.hypot(p.x-other.x,p.y-other.y)<55 and math.hypot(p.x-self.ball["x"],p.y-self.ball["y"])>24:
+     self.ball["o"]=None;self.ball["vx"]=(other.x-p.x)*5;self.ball["vy"]=(other.y-p.y)*5
+   return
   if k in ("shift_l","shift_r") and not was_down and self.running and not self.paused:
    self.sprint_toggle=not getattr(self,"sprint_toggle",False)
    self.toast="CORRIDA LIGADA" if self.sprint_toggle else "CORRIDA DESLIGADA";self.toast_t=.65
@@ -1363,8 +1486,10 @@ class Game:
    instant=self.fps_frames/elapsed
    self.fps=instant if self.fps<=0 else self.fps*.65+instant*.35
    self.fps_frames=0;self.fps_stamp=now
-  if self.running and not self.paused:self.update(dt)
-  if self.running:self.draw()
+  if getattr(self,"ranked_game",False):
+   self.update_ranked(dt);self.draw_ranked()
+  elif self.running and not self.paused:self.update(dt)
+  if self.running and not getattr(self,"ranked_game",False):self.draw()
   self.update_discord_presence()
   self.root.after(1,self.tick)
 if __name__=="__main__":

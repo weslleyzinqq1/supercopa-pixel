@@ -49,6 +49,11 @@ def init_db():
           id TEXT PRIMARY KEY, winner TEXT NOT NULL, loser TEXT NOT NULL,
           winner_delta INTEGER NOT NULL, loser_delta INTEGER NOT NULL,
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+        CREATE TABLE IF NOT EXISTS ranked_matches(
+          id TEXT PRIMARY KEY, player_a TEXT NOT NULL REFERENCES players(username),
+          player_b TEXT NOT NULL REFERENCES players(username), status TEXT NOT NULL DEFAULT 'waiting',
+          state JSONB NOT NULL DEFAULT '{}'::jsonb, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
         CREATE TABLE IF NOT EXISTS profile_likes(
           giver TEXT NOT NULL REFERENCES players(username) ON DELETE CASCADE,
           receiver TEXT NOT NULL REFERENCES players(username) ON DELETE CASCADE,
@@ -116,6 +121,16 @@ class MatchResult(BaseModel):
     winner:str
     loser:str
     match_id:str
+class RankedStateUpdate(BaseModel):
+    x:float=Field(ge=30,le=970)
+    y:float=Field(ge=80,le=570)
+    ball_x:float=Field(ge=30,le=970)
+    ball_y:float=Field(ge=80,le=570)
+    ball_vx:float=Field(ge=-900,le=900)
+    ball_vy:float=Field(ge=-900,le=900)
+    score_a:int=Field(ge=0,le=99)
+    score_b:int=Field(ge=0,le=99)
+    remaining:float=Field(ge=0,le=180)
 class ProfileUpdate(BaseModel):
     profile:dict
 class InviteAccept(BaseModel):
@@ -273,14 +288,77 @@ def ranked_join(authorization:Optional[str]=Header(None)):
     u=current_user(authorization)
     with db() as c:
         me=c.execute("SELECT rank_points FROM players WHERE username=%s",(u,)).fetchone()
+        c.execute("DELETE FROM ranked_queue WHERE queued_at < %s",(time.time()-900,))
+        active=c.execute("SELECT id,player_a,player_b,status FROM ranked_matches WHERE (player_a=%s OR player_b=%s) AND status IN ('waiting','playing') ORDER BY created_at DESC LIMIT 1",(u,u)).fetchone()
+        if active:
+            return {"queued":False,"match_found":active["status"]=="playing","match_id":active["id"],"opponent":active["player_b"] if active["player_a"]==u else active["player_a"],"side":"a" if active["player_a"]==u else "b","message":"Partida 1v1 encontrada!"}
         c.execute("INSERT INTO ranked_queue(username,rank_points,queued_at) VALUES(%s,%s,%s) ON CONFLICT(username) DO UPDATE SET rank_points=EXCLUDED.rank_points,queued_at=EXCLUDED.queued_at",(u,me["rank_points"],time.time()))
-        opponent=c.execute("SELECT username,rank_points FROM ranked_queue WHERE username<>%s AND ABS(rank_points-%s)<=250 ORDER BY ABS(rank_points-%s),queued_at LIMIT 1",(u,me["rank_points"],me["rank_points"])).fetchone()
-    return {"queued":True,"rank":rank_for(me["rank_points"]),"match_found":False,"potential_opponent":None if not opponent else opponent["username"],"message":"Você entrou na fila. A partida só será confirmada quando o servidor de jogo estiver conectado."}
+        opponent=c.execute("SELECT q.username,q.rank_points FROM ranked_queue q WHERE q.username<>%s AND ABS(q.rank_points-%s)<=250 ORDER BY ABS(q.rank_points-%s),q.queued_at LIMIT 1 FOR UPDATE SKIP LOCKED",(u,me["rank_points"],me["rank_points"])).fetchone()
+        if not opponent:
+            return {"queued":True,"rank":rank_for(me["rank_points"]),"match_found":False,"message":"Na fila 1v1 ? esperando outro jogador (sem bots)."}
+        mid=secrets.token_hex(12)
+        c.execute("DELETE FROM ranked_queue WHERE username IN (%s,%s)",(u,opponent["username"]))
+        initial={"a":{"x":180,"y":325},"b":{"x":820,"y":325},"ball":{"x":500,"y":325},"score":[0,0],"time":180,"last_update":time.time()}
+        c.execute("INSERT INTO ranked_matches(id,player_a,player_b,status,state) VALUES(%s,%s,%s,'playing',%s::jsonb)",(mid,u,opponent["username"],json.dumps(initial)))
+    return {"queued":False,"match_found":True,"match_id":mid,"opponent":opponent["username"],"side":"a","message":"Partida 1v1 encontrada!"}
+
+@app.get("/ranked/status")
+def ranked_status(authorization:Optional[str]=Header(None)):
+    u=current_user(authorization)
+    with db() as c:
+        m=c.execute("SELECT id,player_a,player_b,status,state FROM ranked_matches WHERE (player_a=%s OR player_b=%s) AND status IN ('waiting','playing') ORDER BY created_at DESC LIMIT 1",(u,u)).fetchone()
+        q=c.execute("SELECT 1 FROM ranked_queue WHERE username=%s",(u,)).fetchone()
+    if not m:return {"queued":bool(q),"match_found":False}
+    return {"queued":False,"match_found":True,"match_id":m["id"],"opponent":m["player_b"] if m["player_a"]==u else m["player_a"],"side":"a" if m["player_a"]==u else "b","status":m["status"],"state":m["state"]}
+
+@app.get("/ranked/state/{match_id}")
+def ranked_state_get(match_id:str,authorization:Optional[str]=Header(None)):
+    u=current_user(authorization)
+    with db() as c:
+        m=c.execute("SELECT player_a,player_b,status,state FROM ranked_matches WHERE id=%s",(match_id,)).fetchone()
+    if not m or u not in (m["player_a"],m["player_b"]):raise HTTPException(404,"Partida n?o encontrada")
+    return {"status":m["status"],"side":"a" if u==m["player_a"] else "b","state":m["state"]}
+
+@app.post("/ranked/state/{match_id}")
+def ranked_state_put(match_id:str,data:RankedStateUpdate,authorization:Optional[str]=Header(None)):
+    u=current_user(authorization)
+    with db() as c:
+        m=c.execute("SELECT player_a,player_b,status,state FROM ranked_matches WHERE id=%s FOR UPDATE",(match_id,)).fetchone()
+        if not m or u not in (m["player_a"],m["player_b"]):raise HTTPException(404,"Partida n?o encontrada")
+        if m["status"]!="playing":raise HTTPException(409,"Partida encerrada")
+        side="a" if u==m["player_a"] else "b"
+        patch={side:{"x":data.x,"y":data.y,"updated":time.time()},
+               "ball":{"x":data.ball_x,"y":data.ball_y,"vx":data.ball_vx,"vy":data.ball_vy}}
+        if side=="a":
+            patch.update({"score":[data.score_a,data.score_b],"time":data.remaining,"last_update":time.time()})
+        state={**(m["state"] or {}),**patch}
+        c.execute("UPDATE ranked_matches SET state=%s::jsonb,updated_at=NOW() WHERE id=%s",(json.dumps(state),match_id))
+    return {"saved":True,"side":side}
+
+@app.post("/ranked/finish/{match_id}")
+def ranked_finish(match_id:str,authorization:Optional[str]=Header(None)):
+    u=current_user(authorization)
+    with db() as c:
+        m=c.execute("SELECT player_a,player_b,status,state FROM ranked_matches WHERE id=%s FOR UPDATE",(match_id,)).fetchone()
+        if not m or u!=m["player_a"]:raise HTTPException(403,"Somente o servidor da partida pode finalizar")
+        if m["status"]=="completed":return {"completed":True,"already_finished":True}
+        if m["status"]!="playing":raise HTTPException(409,"Partida n?o est? ativa")
+        state=m["state"] or {};score=state.get("score",[0,0]);a,b=int(score[0]),int(score[1])
+        if a>b:da,dbp=25,-15
+        elif b>a:da,dbp=-15,25
+        else:da=dbp=5
+        c.execute("UPDATE players SET rank_points=GREATEST(0,rank_points+%s) WHERE username=%s",(da,m["player_a"]))
+        c.execute("UPDATE players SET rank_points=GREATEST(0,rank_points+%s) WHERE username=%s",(dbp,m["player_b"]))
+        c.execute("INSERT INTO match_results(id,winner,loser,winner_delta,loser_delta) VALUES(%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING",(match_id,m["player_a"] if a>b else m["player_b"] if b>a else "draw",m["player_b"] if a>b else m["player_a"] if b>a else "draw",da if a>b else dbp if b>a else 5,dbp if a>b else da if b>a else 5))
+        c.execute("UPDATE ranked_matches SET status='completed',updated_at=NOW() WHERE id=%s",(match_id,))
+    return {"completed":True,"score":[a,b],"points_delta":{"a":da,"b":dbp}}
+
 @app.post("/ranked/leave")
 def ranked_leave(authorization:Optional[str]=Header(None)):
     u=current_user(authorization)
     with db() as c:c.execute("DELETE FROM ranked_queue WHERE username=%s",(u,))
     return {"queued":False}
+
 @app.post("/ranked/result")
 def ranked_result(data:MatchResult,authorization:Optional[str]=Header(None)):
     current_user(authorization)
