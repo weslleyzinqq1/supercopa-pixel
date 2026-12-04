@@ -326,12 +326,14 @@ class Game:
   for q in self.ps:q.gk=False;q.r=1;q.vx=0.;q.vy=0.
   self.active=0 if self.ranked_side=="a" else 1
   self.ball={"x":500.,"y":325.,"vx":0.,"vy":0.,"o":None}
-  self.ranked_last_sync=0.;self.ranked_sync_busy=False;self.ranked_charge=0.;self.ranked_charging=False;self.ranked_done=False;self.ranked_status="AO VIVO";self.ranked_finish_sent=False
+  self.ranked_last_sync=0.;self.ranked_sync_busy=False;self.ranked_charge=0.;self.ranked_charging=False;self.ranked_done=False;self.ranked_status="AO VIVO";self.ranked_finish_sent=False;self.ranked_pending_kick=None;self.ranked_last_kick=0.
   self.keys.clear();self.screen="ranked_match";self.c.delete("all")
  def ranked_sync(self):
   if not getattr(self,"ranked_game",False) or self.ranked_sync_busy or not self.cloud_token:return
   self.ranked_sync_busy=True;token=self.cloud_token;mid=self.ranked_match_id;side=self.ranked_side;p=self.ps[self.active];b=self.ball
   payload={"x":p.x,"y":p.y,"ball_x":b["x"],"ball_y":b["y"],"ball_vx":b["vx"],"ball_vy":b["vy"],"score_a":self.score[0],"score_b":self.score[1],"remaining":self.clock}
+  pending_kick=self.ranked_pending_kick if side=="b" else None
+  if pending_kick:payload.update({"kick_dx":pending_kick[0],"kick_dy":pending_kick[1],"kick_power":pending_kick[2]})
   def worker():
    try:
     self.cloud_request("POST","/ranked/state/"+mid,payload,token)
@@ -342,6 +344,7 @@ class Game:
     if not getattr(self,"ranked_game",False):return
     if err:self.ranked_status="RECONNECTING..."
     else:
+     if pending_kick and self.ranked_pending_kick==pending_kick:self.ranked_pending_kick=None
      st=state.get("state") or {};opp="b" if side=="a" else "a";remote=st.get(opp,{})
      if remote:
       q=self.ps[1 if side=="a" else 0];q.x=float(remote.get("x",q.x));q.y=float(remote.get("y",q.y))
@@ -349,6 +352,11 @@ class Game:
       ball=st.get("ball",{})
       if ball:self.ball.update(x=float(ball.get("x",500)),y=float(ball.get("y",325)),vx=float(ball.get("vx",0)),vy=float(ball.get("vy",0)))
       self.score=list(st.get("score",[0,0]));self.clock=float(st.get("time",180))
+     else:
+      kick=st.get("kick") or {}
+      if kick and float(kick.get("at",0))>self.ranked_last_kick:
+       self.ranked_last_kick=float(kick["at"]);q=self.ps[1]
+       self.ball.update(x=q.x,y=q.y,vx=float(kick.get("dx",0))*float(kick.get("power",430)),vy=float(kick.get("dy",0))*float(kick.get("power",430)),o=None)
      if state.get("status")=="completed":
       self.ranked_done=True;self.ranked_status="RESULTADO SALVO ? ESC PARA VOLTAR"
    try:self.root.after(0,finish)
@@ -1061,6 +1069,7 @@ class Game:
    self.ranked_charging=False;p=self.ps[self.active];b=self.ball
    if math.hypot(p.x-b["x"],p.y-b["y"])<58:
     dx=e.x-p.x;dy=e.y-p.y;n=math.hypot(dx,dy) or 1.;power=430.;b.update(x=p.x+dx/n*34,y=p.y+dy/n*34,vx=dx/n*power,vy=dy/n*power,o=None)
+    if self.ranked_side=="b":self.ranked_pending_kick=(dx/n,dy/n,power)
    return
   if self.running and self.charging and not self.paused:self.charging=False;self.shoot()
  def passing(self,e):

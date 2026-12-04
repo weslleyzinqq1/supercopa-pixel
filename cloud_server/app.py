@@ -131,6 +131,9 @@ class RankedStateUpdate(BaseModel):
     score_a:int=Field(ge=0,le=99)
     score_b:int=Field(ge=0,le=99)
     remaining:float=Field(ge=0,le=180)
+    kick_dx:Optional[float]=Field(default=None,ge=-1,le=1)
+    kick_dy:Optional[float]=Field(default=None,ge=-1,le=1)
+    kick_power:Optional[float]=Field(default=None,ge=100,le=900)
 class ProfileUpdate(BaseModel):
     profile:dict
 class InviteAccept(BaseModel):
@@ -327,10 +330,12 @@ def ranked_state_put(match_id:str,data:RankedStateUpdate,authorization:Optional[
         if not m or u not in (m["player_a"],m["player_b"]):raise HTTPException(404,"Partida n?o encontrada")
         if m["status"]!="playing":raise HTTPException(409,"Partida encerrada")
         side="a" if u==m["player_a"] else "b"
-        patch={side:{"x":data.x,"y":data.y,"updated":time.time()},
-               "ball":{"x":data.ball_x,"y":data.ball_y,"vx":data.ball_vx,"vy":data.ball_vy}}
+        patch={side:{"x":data.x,"y":data.y,"updated":time.time()}}
         if side=="a":
-            patch.update({"score":[data.score_a,data.score_b],"time":data.remaining,"last_update":time.time()})
+            patch.update({"ball":{"x":data.ball_x,"y":data.ball_y,"vx":data.ball_vx,"vy":data.ball_vy},
+                          "score":[data.score_a,data.score_b],"time":data.remaining,"last_update":time.time()})
+        elif data.kick_power is not None:
+            patch["kick"]={"dx":data.kick_dx or 0.0,"dy":data.kick_dy or 0.0,"power":data.kick_power,"at":time.time()}
         state={**(m["state"] or {}),**patch}
         c.execute("UPDATE ranked_matches SET state=%s::jsonb,updated_at=NOW() WHERE id=%s",(json.dumps(state),match_id))
     return {"saved":True,"side":side}
