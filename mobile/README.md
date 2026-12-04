@@ -1,0 +1,33 @@
+ # Supercopa Pixel Mobile (Android)
+
+Cliente Android separado da versao Windows. O app usa Kivy/SDL2, orientacao horizontal, controles multitouch, joystick virtual, corrida alternavel por toque, chute carregado, passe, drible, carrinho, troca de jogador e pausa.
+
+## Recursos do cliente
+- Login e cadastro na API atual do Supercopa Pixel.
+- Sessao salva no armazenamento privado do app (token de acesso; nao salva a senha).
+- Lobby mobile com acesso a partida, perfil, loja, central online, ranqueada e tops globais.
+- Rankings globais de gols, assistencias, defesas, dribles, tempo jogado e vitorias.
+- Perfil sincronizado com a nuvem, XP, moedas, inventario e compra/equipamento de cosmeticos.
+- Partida mobile 5v5 contra IA, goleiros, stamina, particulas, placar, cronometro e comemoracao.
+- Configuracao de musica, efeitos, vibracao, acessibilidade e limite de FPS.
+- Tela cheia imersiva e orientacao horizontal no Android.
+
+## FPS
+O limite de software inicia em modo ilimitado. A taxa real depende da frequencia suportada pela tela, do Android, do driver e da carga grafica. O app nao consegue obrigar um painel de 60 Hz a operar em 120/144 Hz.
+
+## Gerar APK
+O workflow GitHub Actions em .github/workflows/android.yml compila o APK automaticamente quando mobile/** muda na branch main.
+
+1. Abra o repositorio no GitHub.
+2. Entre em Actions e selecione Build Android APK.
+3. Aguarde o job terminar.
+4. Baixe o artefato SupercopaPixel-Mobile-Android.
+
+Tambem e possivel compilar localmente em Linux com Buildozer 1.5.0:
+
+    cd mobile
+    pip install "Cython==0.29.36" "buildozer==1.5.0"
+    buildozer android debug
+
+## Observacoes da primeira versao
+O cliente Android e um port nativo independente e ainda nao substitui todas as telas e sistemas exclusivos do executavel Windows. A fila ranqueada e a consulta de status estao conectadas; a partida ranqueada sincronizada em tempo real, acessorios 3D completos, editor de avatar completo e equivalencia de todas as telas do PC precisam de uma etapa adicional. Nao instale APK de fontes desconhecidas; use o artefato produzido pelo workflow do repositorio.
