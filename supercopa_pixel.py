@@ -161,7 +161,7 @@ class Game:
  def default_profile(self):
   p=self.profile()
   p.setdefault("id","SC-"+uuid.uuid4().hex[:8].upper())
-  for k,v in {"goals":0,"assists":0,"saves":0,"matches":0,"wins":0,"coins":500,"rubies":0,"xp":0,"level":1,"claimed_pass":[],"inventory":["Sem acessório"],"owned_dribbles":["Pedalada"],"hair":"Curto Preto","shirt":"Padrão","accessory":"Sem acessório","dribble":"Pedalada","badges":[],"owned_celebrations":["Clássica"],"celebration":"Clássica"}.items():p.setdefault(k,v)
+  for k,v in {"goals":0,"assists":0,"saves":0,"matches":0,"wins":0,"playtime_seconds":0,"coins":500,"rubies":0,"xp":0,"level":1,"claimed_pass":[],"inventory":["Sem acessório"],"owned_dribbles":["Pedalada"],"hair":"Curto Preto","shirt":"Padrão","accessory":"Sem acessório","dribble":"Pedalada","badges":[],"owned_celebrations":["Clássica"],"celebration":"Clássica"}.items():p.setdefault(k,v)
   self.save()
   return p
  def pass_rewards(self):
@@ -264,6 +264,27 @@ class Game:
     self.cloud_async("POST","/friends/add",{"username":name},lambda r,e:self.c.itemconfigure(self.online_status,text=("Pedido enviado!" if not e else "Erro: "+str(e)[:80])))
    else:self.c.itemconfigure(self.online_status,text="Perfil de "+name+" consultado.")
   self.cloud_async("GET","/profile/"+urllib.parse.quote(name,safe=""),callback=done)
+ def load_global_tops(self):
+  if not getattr(self,"tops_panels",None):return
+  if not self.cloud_token:
+   self.c.itemconfigure(self.tops_status,text="Entre na conta online para consultar os tops globais.",fill="#ffb08a")
+   for key,unit,item in self.tops_panels:self.c.itemconfigure(item,text="Fa?a login para ver o ranking global.")
+   return
+  self.c.itemconfigure(self.tops_status,text="Atualizando rankings globais...",fill="#ffe58a")
+  def done(data,error):
+   if getattr(self,"screen","")!="tops":return
+   if error:
+    self.c.itemconfigure(self.tops_status,text="N?o foi poss?vel carregar os rankings: "+str(error)[:75],fill="#ff9b83");return
+   for key,unit,item in self.tops_panels:
+    rows=data.get(key,[]);out=[]
+    for i,row in enumerate(rows[:5],1):
+     value=row.get("value",0)
+     if key=="playtime_seconds":
+      mins=int(value)//60;hours=mins//60;out.append(f"{i}. {row.get('username','?')}  ?  {hours}h {mins%60:02d}m")
+     else:out.append(f"{i}. {row.get('username','?')}  ?  {int(value):,} {unit.lower()}")
+    self.c.itemconfigure(item,text="\n".join(out) if out else "Ainda n?o h? estat?sticas registradas.")
+   self.c.itemconfigure(self.tops_status,text="RANKINGS GLOBAIS ? ATUALIZADOS AGORA",fill="#9ef2b0")
+  self.cloud_async("GET","/leaderboard/stats",callback=done)
  def online_refresh(self):
   if not self.cloud_url or not self.cloud_token:
    self.c.itemconfigure(self.online_status,text="Entre em uma conta da nuvem para ver jogadores online.")
@@ -390,7 +411,9 @@ class Game:
    now=time.perf_counter()
    if now-self.ranked_last_sync>1.0:self.ranked_last_sync=now;self.ranked_sync()
    return
-  self.anim_t+=dt;p=self.ps[self.active]
+  self.anim_t+=dt;self.playtime_save_t=getattr(self,"playtime_save_t",0.)+dt;self.stats()["playtime_seconds"]=self.stats().get("playtime_seconds",0.)+dt
+  if self.playtime_save_t>=15.:self.playtime_save_t=0.;self.save()
+  p=self.ps[self.active]
   mx,my,strength=self.movement_vector()
   speed=225.*(1.22 if self.key_down("sprint") else 1.0)
   target_x=mx*speed;target_y=my*speed
@@ -406,8 +429,8 @@ class Game:
    b["x"]+=b["vx"]*dt;b["y"]+=b["vy"]*dt;b["vx"]*=max(0,1-1.2*dt);b["vy"]*=max(0,1-1.2*dt)
   if b["y"]<80 or b["y"]>570:b["vy"]*=-.8;b["y"]=max(80,min(570,b["y"]))
   if self.ranked_side=="a":
-   if b["x"]<45 or b["x"]>955:
-    if 285<b["y"]<365:
+   if b["x"]<25 or b["x"]>975:
+    if 295<=b["y"]<=355:
      self.score[1 if b["x"]<45 else 0]+=1;self.spawn_particles(500 if b["x"]<45 else 500,325,85);b.update(x=500.,y=325.,vx=0.,vy=0.,o=None);self.ps[0].x=190;self.ps[0].y=325;self.ps[1].x=810;self.ps[1].y=325
     else:b["vx"]*=-.8;b["x"]=max(45,min(955,b["x"]))
    self.clock=max(0.,self.clock-dt)
@@ -624,11 +647,27 @@ class Game:
    c.create_text(58,276,text=f"GOLS {p['goals']}   ASSISTÊNCIAS {p['assists']}   DEFESAS {p['saves']}   PARTIDAS {p['matches']}   INSÍGNIAS {len(p['badges'])}",anchor="w",font=("Arial",10,"bold"),fill="#c3cee8")
    c.create_text(500,340,text="⚽ SUPER COPA PIXEL",font=("Arial",24,"bold"),fill="#7ce7ff")
    c.create_text(500,372,text="Personalize seu jogador, desbloqueie dribles e suba no passe!",font=("Arial",10),fill="#b8c6e8")
-   buttons=[("▶ JOGAR PARTIDA",self.choose_match),("👕 PERSONALIZAR",lambda:self.menu("customize")),("🎟 PASSE DA TEMPORADA",lambda:self.menu("pass")),("🎰 ROLETA DA SORTE",lambda:self.menu("roulette")),("🛒 LOJA DE DRIBLES",lambda:self.menu("shop")),("🎉 COMEMORAÇÕES",lambda:self.menu("celebrations")),("👤 MEU PERFIL",lambda:self.menu("profile")),("🔎 JOGADORES / AMIGOS",lambda:self.menu("online")),("🏆 MINHA RANQUEADA",lambda:self.menu("ranked"))]
+   buttons=[("▶ JOGAR PARTIDA",self.choose_match),("👕 PERSONALIZAR",lambda:self.menu("customize")),("🎟 PASSE DA TEMPORADA",lambda:self.menu("pass")),("🎰 ROLETA DA SORTE",lambda:self.menu("roulette")),("🛒 LOJA DE DRIBLES",lambda:self.menu("shop")),("🎉 COMEMORAÇÕES",lambda:self.menu("celebrations")),("👤 MEU PERFIL",lambda:self.menu("profile")),("🔎 JOGADORES / AMIGOS",lambda:self.menu("online")),("🏆 MINHA RANQUEADA",lambda:self.menu("ranked")),("TOPS GLOBAIS",lambda:self.menu("tops"))]
    for i,(label,fn) in enumerate(buttons):
-    x=150+(i%4)*235;y=430+(i//4)*65
-    c.create_window(x,y,window=self.btn(label,fn),width=215,height=43)
+    x=120+(i%5)*190;y=430+(i//5)*65
+    c.create_window(x,y,window=self.btn(label,fn),width=178,height=43)
    c.create_window(850,575,window=self.btn("SAIR DA CONTA",self.logout),width=180,height=30)
+  elif screen=="tops":
+   self.panel(35,95,965,615,"#1b2340","#786df0")
+   c.create_text(65,125,text="TOPS GLOBAIS",anchor="w",font=("Arial",21,"bold"),fill="#7ce7ff")
+   c.create_text(65,151,text="OS MAIORES JOGADORES DA SUPER COPA PIXEL",anchor="w",font=("Arial",9,"bold"),fill="#b8c6e8")
+   self.tops_status=c.create_text(500,181,text="Carregando rankings da nuvem...",font=("Arial",9,"bold"),fill="#ffe58a")
+   self.tops_panels=[]
+   categories=[("goals","ARTILHEIROS","GOLS"),("assists","GARCONS","ASSISTENCIAS"),("saves","MURALHAS","DEFESAS"),("dribbles_done","REIS DO DRIBLE","DRIBLES"),("playtime_seconds","MAIS TEMPO JOGADO","TEMPO"),("wins","MAIS VITORIAS","VITORIAS")]
+   for i,(key,title,unit) in enumerate(categories):
+    col=i%3;row=i//3;x=55+col*300;y=205+row*185
+    self.panel(x,y,x+280,y+165,"#202849","#485b91")
+    c.create_text(x+14,y+17,text=title,anchor="w",font=("Arial",10,"bold"),fill="#7ce7ff")
+    item=c.create_text(x+14,y+43,text="Aguardando dados...",anchor="nw",justify="left",font=("Arial",9),fill="#edf3ff",width=250)
+    self.tops_panels.append((key,unit,item))
+   c.create_window(500,585,window=self.btn("ATUALIZAR TOPS",self.load_global_tops),width=190,height=34)
+   c.create_window(820,585,window=self.btn("VOLTAR AO LOBBY",lambda:self.menu("lobby")),width=190,height=34)
+   self.load_global_tops()
   elif screen=="online":
    self.panel(55,100,945,600,"#1b2340","#786df0")
    c.create_text(85,132,text="CENTRAL ONLINE",anchor="w",font=("Arial",20,"bold"),fill="#edf3ff")
@@ -811,7 +850,7 @@ class Game:
   try:self.settings_path.write_text(json.dumps(self.settings,ensure_ascii=False,indent=2),encoding="utf8")
   except Exception as e:print("Settings save:",e)
  def init_controller(self):
-  self.xinput=None;self.pad_actions=set();self.pad_buttons=0;self.pad_move=(0.0,0.0);self.pad_name="Nenhum controle conectado"
+  self.xinput=None;self.pad_actions=set();self.pad_buttons=0;self.pad_move=(0.0,0.0);self.pad_sprint_toggle=False;self.pad_name="Nenhum controle conectado"
   class Gamepad(ctypes.Structure):
    _fields_=[("buttons",ctypes.c_ushort),("left_trigger",ctypes.c_ubyte),("right_trigger",ctypes.c_ubyte),("lx",ctypes.c_short),("ly",ctypes.c_short),("rx",ctypes.c_short),("ry",ctypes.c_short)]
   class State(ctypes.Structure):
@@ -826,7 +865,7 @@ class Game:
   if not self.xinput:return
   state=self._XState()
   if self.xinput(0,ctypes.byref(state))!=0:
-   self.pad_actions.clear();self.pad_buttons=0;self.pad_move=(0.0,0.0);self.pad_name="Nenhum controle conectado";return
+   self.pad_actions.clear();self.pad_buttons=0;self.pad_move=(0.0,0.0);self.pad_sprint_toggle=False;self.pad_name="Nenhum controle conectado";return
   g=state.gamepad;b=int(g.buttons);old=self.pad_buttons;self.pad_buttons=b
   self.pad_name="Controle conectado (XInput)"
   # Deadzone radial: preserva a direcao diagonal e a intensidade real do analógico.
@@ -842,7 +881,8 @@ class Game:
   if b&0x0001:my=-1.
   elif b&0x0002:my=1.
   self.pad_move=(mx,my)
-  self.pad_actions={"sprint"} if b&0x0040 else set()  # L3 pressionado
+  if pressed(0x0040):self.pad_sprint_toggle=not getattr(self,"pad_sprint_toggle",False)
+  self.pad_actions={"sprint"} if self.pad_sprint_toggle else set()  # L3 alterna corrida a cada clique
   # Analógico direito mira com zona morta independente.
   rx=g.rx/32767.;ry=-g.ry/32767.;rmag=math.hypot(rx,ry)
   if rmag>.18:
@@ -886,7 +926,7 @@ class Game:
   x,y=getattr(self,"pad_move",(0.,0.));return x,y,min(1.,math.hypot(x,y))
  def key_down(self,action):
   key=self.keybinds.get(action,{"up":"w","down":"s","left":"a","right":"d"}.get(action,action))
-  if action=="sprint":return bool({"shift_l","shift_r"}&self.keys) or "sprint" in self.pad_actions
+  if action=="sprint":return bool(getattr(self,"sprint_toggle",False)) or "sprint" in self.pad_actions
   return key in self.keys or action in self.pad_actions
  def start_music(self):
   if not winsound or not self.settings.get("music_enabled",True) or not self.music_path.exists():return
@@ -1371,7 +1411,7 @@ class Game:
    for r,(x,y) in enumerate(spots[t]):self.ps.append(Player(t,x,y,r))
   self.is_goalkeeper=getattr(self,"play_role",None) is not None and self.play_role.get()=="Goleiro"
   self.active=0 if self.is_goalkeeper else 3
-  self.gk_action_t=0.;self.gk_action="";self.emote_t=0.;self.sprint_toggle=False;self.setpiece_t=0.;self.setpiece_kind=""
+  self.gk_action_t=0.;self.gk_action="";self.emote_t=0.;self.sprint_toggle=False;self.pad_sprint_toggle=False;self.playtime_save_t=0.;self.setpiece_t=0.;self.setpiece_kind=""
   for q in self.ps:q.leap_t=0.;q.dive_dir=(0.,0.)
   self.ball={"x":474.,"y":245.,"vx":0.,"vy":0.,"o":self.ps[3]};self.lasttouch=self.ps[3];self.lastpass=None;self.running=True;self.paused=False;self.last=time.perf_counter();self.setpiece_t=0.;self.setpiece_kind=""
  def key_release(self,e):
@@ -1628,7 +1668,9 @@ class Game:
    self.lasttouch=kickoff;self.lastpass=None
    self.toast="SAÍDA!"
    self.toast_t=.8
-  self.clock-=dt;self.anim_t+=dt;self.tackle_cd=max(0.,self.tackle_cd-dt);self.dribble_cd=max(0.,self.dribble_cd-dt);self.slide_t=max(0.,self.slide_t-dt);self.dribble_t=max(0.,self.dribble_t-dt);self.gk_action_t=max(0.,getattr(self,"gk_action_t",0.)-dt);self.emote_t=max(0.,getattr(self,"emote_t",0.)-dt)
+  self.clock-=dt;self.anim_t+=dt;self.playtime_save_t=getattr(self,"playtime_save_t",0.)+dt;self.stats()["playtime_seconds"]=self.stats().get("playtime_seconds",0.)+dt
+  if self.playtime_save_t>=15.:self.playtime_save_t=0.;self.save()
+  self.tackle_cd=max(0.,self.tackle_cd-dt);self.dribble_cd=max(0.,self.dribble_cd-dt);self.slide_t=max(0.,self.slide_t-dt);self.dribble_t=max(0.,self.dribble_t-dt);self.gk_action_t=max(0.,getattr(self,"gk_action_t",0.)-dt);self.emote_t=max(0.,getattr(self,"emote_t",0.)-dt)
   for actor in self.ps:
    actor.ai_tackle_t=max(0.,actor.ai_tackle_t-dt);actor.ai_tackle_cd=max(0.,actor.ai_tackle_cd-dt);actor.ai_dribble_t=max(0.,actor.ai_dribble_t-dt);actor.ai_dribble_cd=max(0.,actor.ai_dribble_cd-dt);actor.dribble_guard=max(0.,actor.dribble_guard-dt);actor.leap_t=max(0.,getattr(actor,"leap_t",0.)-dt)
   if self.clock<=0:
@@ -1679,9 +1721,12 @@ class Game:
      q=min(near,key=lambda q:math.hypot(q.x-b["x"],q.y-b["y"]));b.update(o=q,vx=0,vy=0)
      if q is not self.lasttouch and q.t==self.lasttouch.t:self.lastpass=self.lasttouch
      self.lasttouch=q
-  if b["x"]<65 and abs(b["y"]-325)<78:self.goal(1)
-  elif b["x"]>935 and abs(b["y"]-325)<78:self.goal(0)
-  elif b["x"]<65 or b["x"]>935:
+  # Gol s? vale quando a bola inteira cruza a linha entre as traves.
+  ball_radius=9.
+  goal_y_min=286.+ball_radius;goal_y_max=364.-ball_radius
+  if b["x"]<25. and goal_y_min<=b["y"]<=goal_y_max:self.goal(1)
+  elif b["x"]>975. and goal_y_min<=b["y"]<=goal_y_max:self.goal(0)
+  elif b["x"]<25. or b["x"]>975.:
    attacking=1 if b["x"]<65 else 0
    defender=1-attacking
    if self.lasttouch is not None and self.lasttouch.t==defender:

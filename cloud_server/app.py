@@ -174,7 +174,7 @@ def profile(username:str,authorization:Optional[str]=Header(None)):
 @app.put("/profile")
 def update_profile(data:ProfileUpdate,authorization:Optional[str]=Header(None)):
     u=current_user(authorization)
-    allowed={"id","goals","assists","saves","matches","wins","coins","rubies","xp","level","inventory","owned_dribbles","hair","shirt","accessory","dribble","badges","owned_celebrations","celebration","dribbles_done"}
+    allowed={"id","goals","assists","saves","matches","wins","coins","rubies","xp","level","inventory","owned_dribbles","hair","shirt","accessory","dribble","badges","owned_celebrations","celebration","dribbles_done","playtime_seconds"}
     clean={k:v for k,v in data.profile.items() if k in allowed}
     if len(str(clean))>20000:raise HTTPException(413,"Perfil muito grande")
     with db() as c:
@@ -206,6 +206,20 @@ def leaderboard(authorization:Optional[str]=Header(None)):
     with db() as c:
         rows=c.execute("SELECT username,player_id,rank_points,likes,profile FROM players ORDER BY rank_points DESC,likes DESC LIMIT 100").fetchall()
     return [{"username":r["username"],"player_id":r["player_id"],"likes":r["likes"],"rank":rank_for(r["rank_points"]),"badges":r["profile"].get("badges",[])} for r in rows]
+@app.get("/leaderboard/stats")
+def leaderboard_stats(authorization:Optional[str]=Header(None)):
+    current_user(authorization)
+    columns={"goals":"Gols","assists":"Assistencias","saves":"Defesas","dribbles_done":"Dribles","playtime_seconds":"Tempo jogado","wins":"Vitorias"}
+    result={}
+    with db() as c:
+        for key,label in columns.items():
+            rows=c.execute("""SELECT username, COALESCE(NULLIF(profile->>%s,''),'0') AS value
+                FROM players
+                WHERE COALESCE(NULLIF(profile->>%s,''),'0') ~ '^[0-9]+([.][0-9]+)?$'
+                ORDER BY COALESCE(NULLIF(profile->>%s,''),'0')::double precision DESC, username ASC
+                LIMIT 5""",(key,key,key)).fetchall()
+            result[key]=[{"username":r["username"],"value":float(r["value"])} for r in rows]
+    return result
 @app.get("/players/search")
 def players_search(q:str,authorization:Optional[str]=Header(None)):
     u=current_user(authorization)
