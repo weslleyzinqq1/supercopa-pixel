@@ -9,6 +9,10 @@ Cliente Android separado da versao Windows. O app usa Kivy/SDL2, orientacao hori
 - Rankings globais de gols, assistencias, defesas, dribles, tempo jogado e vitorias.
 - Perfil sincronizado com a nuvem, XP, moedas, inventario e compra/equipamento de cosmeticos.
 - Partida mobile 5v5 contra IA, goleiros, stamina, particulas, placar, cronometro e comemoracao.
+- Reinicios corretos de tiro de meta: a bola fica com o goleiro, os jogadores param e o goleiro controlado pode repor a bola.
+- Faltas com cobranca livre, penalti quando a infracao acontece dentro da area, escanteio e tiro de meta conforme o ultimo toque.
+- A IA tambem pode cometer faltas; o jogo congela durante a cobranca e mostra o tipo de reinicio.
+- Efeito sonoro de apito para faltas, penaltis e reinicios.
 - Configuracao de musica, efeitos, vibracao, acessibilidade e limite de FPS.
 - Tela cheia imersiva e orientacao horizontal no Android.
 
@@ -28,6 +32,9 @@ Tambem e possivel compilar localmente em Linux com Buildozer 1.5.0:
     cd mobile
     pip install "Cython==0.29.36" "buildozer==1.5.0"
     buildozer android debug
+
+## Atualizacao 1.0.1
+Corrige a reposicao em tiros de meta, impede movimentacao durante faltas e reinicios, adiciona faltas, penaltis, escanteios e reposicao de goleiro para os dois lados.
 
 ## Observacoes da primeira versao
 O cliente Android e um port nativo independente e ainda nao substitui todas as telas e sistemas exclusivos do executavel Windows. A fila ranqueada e a consulta de status estao conectadas; a partida ranqueada sincronizada em tempo real, acessorios 3D completos, editor de avatar completo e equivalencia de todas as telas do PC precisam de uma etapa adicional. Nao instale APK de fontes desconhecidas; use o artefato produzido pelo workflow do repositorio.

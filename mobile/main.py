@@ -89,6 +89,7 @@ class Match:
         self.last_save=0.
         self.last_touch=3
         self.last_pass=-1
+        self.setpiece_t=0.;self.setpiece_kind="";self.setpiece_team=0;self.ai_foul_cd=0.
         self.aim_point=None;self.emote=0.
         self.paused=False
         self.new_game()
@@ -102,10 +103,25 @@ class Match:
         self.score=[0,0];self.remaining=180.;self.goal_pause=0.;self.active=0 if getattr(self.app,"play_role","Jogador de linha")=="Goleiro" else 3
         self.last_touch=3;self.last_pass=-1;self.cooldowns={"tackle":0.,"dribble":0.}
         self.sprint=False;self.charge=0.;self.charging=False
+        self.setpiece_t=0.;self.setpiece_kind="";self.setpiece_team=0;self.ai_foul_cd=0.
     def kick(self, dx,dy,power):
         p=self.players[self.active];n=math.hypot(dx,dy) or 1.;dx/=n;dy/=n
         self.ball=[p["x"]+dx*24,p["y"]+dy*24,dx*power,dy*power,-1]
         self.last_touch=self.active
+    def restart_set_piece(self,kind,team,x,y):
+        if kind=="TIRO DE META":kicker=team*5
+        elif kind=="PENALTI":kicker=team*5+3
+        else:
+            options=[i for i,q in enumerate(self.players) if q["team"]==team and q["role"]!=0]
+            kicker=min(options,key=lambda i:math.hypot(self.players[i]["x"]-x,self.players[i]["y"]-y)) if options else team*5+3
+        for q in self.players:q["vx"]=q["vy"]=0.
+        player=self.players[kicker];player["x"]=float(x);player["y"]=float(y)
+        self.ball=[float(x),float(y),0.,0.,kicker]
+        self.last_touch=kicker;self.last_pass=-1
+        self.setpiece_t=1.5;self.setpiece_kind=kind;self.setpiece_team=team
+        self.move=[0.,0.];self.sprint=False
+        if team==0:self.active=kicker
+        self.app.play_sfx("whistle");self.app.vibrate(65)
     def shoot(self):
         p=self.players[self.active]
         if self.ball[4]!=self.active and math.hypot(p["x"]-self.ball[0],p["y"]-self.ball[1])>65:return
@@ -144,8 +160,14 @@ class Match:
                 opponents=[(i,q) for i,q in enumerate(self.players) if q["team"]!=p["team"] and q["role"]!=0]
                 if opponents:
                     i,q=min(opponents,key=lambda z:math.hypot(z[1]["x"]-p["x"],z[1]["y"]-p["y"]))
-                    if math.hypot(q["x"]-p["x"],q["y"]-p["y"])<65:
-                        self.ball=[q["x"],q["y"],(q["x"]-p["x"])*5,(q["y"]-p["y"])*5,-1]
+                    dist=math.hypot(q["x"]-p["x"],q["y"]-p["y"])
+                    if dist<65:
+                        if self.ball[4]==i and dist<46 and random.random()<.18:
+                            attacker=q["team"];defender=p["team"];bx,by=self.ball[0],self.ball[1]
+                            in_box=(defender==0 and bx<180) or (defender==1 and bx>820)
+                            if in_box:self.restart_set_piece("PENALTI",attacker,900 if attacker==0 else 100,325)
+                            else:self.restart_set_piece("FALTA",attacker,max(90,min(910,bx)),max(100,min(550,by)))
+                        else:self.ball=[q["x"],q["y"],(q["x"]-p["x"])*5,(q["y"]-p["y"])*5,-1]
             self.cooldowns["tackle"]=1.0;self.app.play_sfx("tackle");self.app.vibrate(45)
         elif name=="switch":
             options=[i for i,q in enumerate(self.players) if q["team"]==0 and i!=self.active and q["role"]!=0]
@@ -163,7 +185,7 @@ class Match:
             if self.last_touch<5:p["goals"]=p.get("goals",0)+1
             if self.last_pass>=0 and self.last_pass!=self.last_touch:p["assists"]=p.get("assists",0)+1
             p["xp"]=p.get("xp",0)+60;p["coins"]=p.get("coins",0)+35;p["level"]=p["xp"]//100+1
-            self.app.save_profile()
+            self.app.update_badges();self.app.save_profile()
         self.particles=[(500,325,random.uniform(-260,260),random.uniform(-240,240),1.2) for _ in range(90)] if self.app.settings.get("particles",True) and not self.app.settings.get("reduce_motion",False) else []
         self.app.play_sfx("goal");self.app.vibrate(180)
         self.ball=[500.,325.,0.,0.,-1]
@@ -174,9 +196,17 @@ class Match:
     def update(self,dt):
         if self.paused:return
         self.elapsed+=dt;self.emote=max(0.,self.emote-dt)
+        if self.setpiece_t>0:
+            self.setpiece_t=max(0.,self.setpiece_t-dt)
+            return
         if self.goal_pause>0:
             self.goal_pause-=dt
-            if self.goal_pause<=0:self.ball=[474.,245.,0.,0.,3]
+            if self.goal_pause<=0:
+                kickoff=8 if self.score[0]>self.score[1] else 3
+                self.ball=[500.,325.,0.,0.,kickoff];self.players[kickoff]["x"]=500.;self.players[kickoff]["y"]=325.
+                if self.app.play_role=="Goleiro":self.active=0
+                else:self.active=3
+                self.last_touch=kickoff;self.last_pass=-1
             return
         self.remaining=max(0.,self.remaining-dt)
         self.cooldowns={k:max(0.,v-dt) for k,v in self.cooldowns.items()}
@@ -210,10 +240,25 @@ class Match:
             target=190 if q["team"]==1 else 165
             q["vx"]+=(vx/dist*target-q["vx"])*min(1,dt*4);q["vy"]+=(vy/dist*target-q["vy"])*min(1,dt*4)
             q["x"]=max(25,min(975,q["x"]+q["vx"]*dt));q["y"]=max(90,min(560,q["y"]+q["vy"]*dt))
+        self.ai_foul_cd=max(0.,self.ai_foul_cd-dt)
+        owner=self.ball[4]
+        if owner>=0 and self.players[owner]["team"]==0 and self.ai_foul_cd<=0:
+            carrier=self.players[owner]
+            defenders=[q for q in self.players if q["team"]==1 and q["role"]!=0]
+            if defenders:
+                nearest=min(defenders,key=lambda q:math.hypot(q["x"]-carrier["x"],q["y"]-carrier["y"]))
+                if math.hypot(nearest["x"]-carrier["x"],nearest["y"]-carrier["y"])<34 and random.random()<.10:
+                    bx,by=self.ball[0],self.ball[1];self.ai_foul_cd=2.0
+                    if bx>820:self.restart_set_piece("PENALTI",0,900,325)
+                    else:self.restart_set_piece("FALTA",0,max(90,min(910,bx)),max(100,min(550,by)))
+                    return
         bx,by,bvx,bvy,owner=self.ball
         if owner>=0:
             carrier=self.players[owner]
-            if owner!=self.active and carrier["role"]!=0 and ((carrier["team"]==0 and carrier["x"]>600) or (carrier["team"]==1 and carrier["x"]<400)):
+            if owner!=self.active and carrier["role"]==0 and carrier["team"]==1:
+                self.ball=[carrier["x"]-22,carrier["y"],-455.,random.uniform(-75,75),-1]
+                self.last_touch=owner
+            elif owner!=self.active and carrier["role"]!=0 and ((carrier["team"]==0 and carrier["x"]>600) or (carrier["team"]==1 and carrier["x"]<400)):
                 direction=1 if carrier["team"]==0 else -1
                 self.ball=[carrier["x"]+direction*22,carrier["y"],direction*470,random.uniform(-85,85),-1]
                 self.last_touch=owner
@@ -236,7 +281,11 @@ class Match:
         if bx<8 and 294<=by<=356:self.goal(1)
         elif bx>992 and 294<=by<=356:self.goal(0)
         elif bx<2 or bx>998:
-            self.ball[0]=max(2,min(998,bx));self.ball[2]*=-.55
+            defender=0 if bx<2 else 1;attacker=1-defender
+            if self.last_touch//5==defender:
+                self.restart_set_piece("ESCANTEIO",attacker,900 if attacker==0 else 100,95 if by<325 else 555)
+            else:
+                self.restart_set_piece("TIRO DE META",defender,105 if defender==0 else 895,325)
         if self.remaining<=0:
             self.app.finish_match(self.score[:])
         self.particles=[(x+vx*dt,y+vy*dt,vx,vy,t-dt) for x,y,vx,vy,t in self.particles if t>dt]
@@ -303,6 +352,10 @@ class Pitch(Widget):
             from kivy.core.text import Label as CoreLabel
             self._text(f"{self.app.blue_team}   {m.score[0]}  -  {m.score[1]}   {self.app.red_team}",500,625,22,(1,1,1,1))
             self._text(f"{int(m.remaining//60):02d}:{int(m.remaining%60):02d}"+(f"    {self.app.fps_now:.0f} FPS" if self.app.settings.get("show_fps",True) else ""),500,596,13,(.55,1,.78,1))
+            if m.setpiece_t>0:
+                Color(.01,.03,.07,.72);Rectangle(pos=(170,265),size=(660,115))
+                self._text(m.setpiece_kind,500,330,29,(1,.9,.45,1))
+                self._text("Cobranca em "+str(max(0,int(m.setpiece_t)+1))+"s",500,292,17,(1,1,1,1))
             if m.goal_pause>0:
                 Color(.01,.03,.07,.72);Rectangle(pos=(160,255),size=(680,140))
                 self._text("GOOOOOOL!",500,335,36,(.9,1,.5,1))
@@ -324,6 +377,7 @@ class Pitch(Widget):
         if not self.collide_point(*touch.pos) or not self.match:return super().on_touch_down(touch)
         gx,gy=self.to_game(*touch.pos);m=self.match
         if self.app.settings.get("left_handed",False):gx=1000-gx
+        if m.setpiece_t>0:return True
         if gx<250 and gy>430:
             self.joy_origin=(gx,gy);self.joy=(0.,0.);touch.grab(self);return True
         if gx>810 and gy>440:
@@ -411,7 +465,7 @@ class MobileApp(App):
             profile=dict(self.profile)
             self.api.async_request("PUT","/profile",{"profile":profile},lambda r,e:None)
     def load_sfx(self):
-        for name in ("kick","pass","tackle","goal"):
+        for name in ("kick","pass","tackle","goal","whistle"):
             try:
                 snd=SoundLoader.load(str(ASSETS/"sfx"/(name+".wav")))
                 if snd:self.sfx[name]=snd

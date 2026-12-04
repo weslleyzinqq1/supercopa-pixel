@@ -1410,7 +1410,9 @@ class Game:
   for t in (0,1):
    for r,(x,y) in enumerate(spots[t]):self.ps.append(Player(t,x,y,r))
   self.is_goalkeeper=getattr(self,"play_role",None) is not None and self.play_role.get()=="Goleiro"
+  self.user_is_goalkeeper=self.is_goalkeeper;self.temporary_goalkeeper=False
   self.active=0 if self.is_goalkeeper else 3
+  self.setpiece_return_active=self.active
   self.gk_action_t=0.;self.gk_action="";self.emote_t=0.;self.sprint_toggle=False;self.pad_sprint_toggle=False;self.playtime_save_t=0.;self.setpiece_t=0.;self.setpiece_kind=""
   for q in self.ps:q.leap_t=0.;q.dive_dir=(0.,0.)
   self.ball={"x":474.,"y":245.,"vx":0.,"vy":0.,"o":self.ps[3]};self.lasttouch=self.ps[3];self.lastpass=None;self.running=True;self.paused=False;self.last=time.perf_counter();self.setpiece_t=0.;self.setpiece_kind=""
@@ -1439,7 +1441,7 @@ class Game:
   if self.ball["o"] is not p:return
   x,y=self.aim(p);mates=[q for q in self.ps if q.t==p.t and q is not p and not q.gk]
   if mates:
-   q=max(mates,key=lambda z:(z.x-p.x)*x+(z.y-p.y)*y);self.lastpass=p;self.kick(p,q.x-p.x,q.y-p.y,450)
+   q=max(mates,key=lambda z:(z.x-p.x)*x+(z.y-p.y)*y);self.lastpass=p;self.kick(p,q.x-p.x,q.y-p.y,450);self.finish_temporary_goal_kick()
  def down(self,e):
   k=e.keysym.lower();was_down=k in self.keys;self.keys.add(k)
   if getattr(self,"ranked_game",False):
@@ -1503,7 +1505,10 @@ class Game:
  def shoot(self):
   p=self.ps[self.active]
   if self.ball["o"] is p:
-   x,y=self.aim(p);self.kick(p,x,y,500+min(780,self.charge*650))
+   x,y=self.aim(p);self.kick(p,x,y,500+min(780,self.charge*650));self.finish_temporary_goal_kick()
+ def finish_temporary_goal_kick(self):
+  if getattr(self,"temporary_goalkeeper",False):
+   self.active=getattr(self,"setpiece_return_active",3);self.is_goalkeeper=False;self.temporary_goalkeeper=False
  def switch(self):
   if getattr(self,"is_goalkeeper",False):return
   opts=[p for p in self.ps if p.t==0 and not p.gk];self.active=self.ps.index(min(opts,key=lambda p:math.hypot(p.x-self.ball["x"],p.y-self.ball["y"])))
@@ -1579,9 +1584,12 @@ class Game:
       p.steal+=dt
       if p.steal>=0.20:
        p.steal=0.;p.steal_cd=2.4;p.ai_tackle_cd=2.4
-       if o is self.ps[self.active] and random.random()<0.05:
-        self.ball.update(x=o.x,y=o.y,o=o,vx=0.,vy=0.);self.lasttouch=o;self.lastpass=None
-        self.setpiece_t=1.6;self.setpiece_kind="FALTA";self.toast="FALTA! COBRANÇA LIVRE PARA VOCÊ";self.toast_t=1.6
+       if o is self.ps[self.active] and random.random()<0.12:
+        self.lasttouch=o;self.lastpass=None
+        attacker=o.t;defender=p.t;fx=self.ball["x"];fy=self.ball["y"]
+        in_box=(defender==0 and fx<190) or (defender==1 and fx>810)
+        if in_box:self.restart_set_piece("PENALTI",attacker,900 if attacker==0 else 100,325)
+        else:self.restart_set_piece("FALTA",attacker,max(90,min(910,fx)),max(100,min(550,fy)))
        else:
         p.ai_tackle_t=.42;p.slide_dir=((o.x-p.x)/(dist or 1),(o.y-p.y)/(dist or 1));p.vx+=p.slide_dir[0]*235;p.vy+=p.slide_dir[1]*235
         if random.random()>=0.55:
@@ -1601,7 +1609,8 @@ class Game:
     tx,ty=self.home(p);tx+=65 if p.t==0 else -65;ty+=(o.y-325)*.25;speed=165
    self.steer(p,tx,ty,speed,dt)
  def restart_set_piece(self,kind,team,x,y):
-  candidates=[q for q in self.ps if q.t==team and (q.gk if kind=="TIRO DE META" else not q.gk)]
+  if kind=="TIRO DE META":candidates=[q for q in self.ps if q.t==team and q.gk]
+  else:candidates=[q for q in self.ps if q.t==team and not q.gk]
   if not candidates:candidates=[q for q in self.ps if q.t==team]
   kicker=min(candidates,key=lambda q:math.hypot(q.x-x,q.y-y))
   for actor in self.ps:actor.vx=0.;actor.vy=0.
@@ -1609,7 +1618,10 @@ class Game:
   self.ball.update(x=x,y=y,o=kicker,vx=0.,vy=0.)
   self.lasttouch=kicker;self.lastpass=None
   self.setpiece_t=1.35;self.setpiece_kind=kind
-  if team==0 and not kicker.gk:self.active=self.ps.index(kicker)
+  if team==0:
+   self.setpiece_return_active=self.active
+   self.temporary_goalkeeper=(kind=="TIRO DE META" and not getattr(self,"user_is_goalkeeper",False))
+   self.active=self.ps.index(kicker);self.is_goalkeeper=bool(kicker.gk)
   self.toast=kind+(" PARA VOCÊ!" if team==0 else "!");self.toast_t=1.35
  def goal(self,t):
   self.score[t]+=1
@@ -1662,6 +1674,8 @@ class Game:
    for actor in self.ps:
     actor.x,actor.y=spots[actor.t][actor.r];actor.vx=0.;actor.vy=0.
    kickoff=self.ps[8] if self.goal_team==0 else self.ps[3]
+   self.active=0 if getattr(self,"user_is_goalkeeper",False) else 3
+   self.is_goalkeeper=bool(getattr(self,"user_is_goalkeeper",False));self.temporary_goalkeeper=False
    kickoff.x=500.;kickoff.y=325.
    for actor in self.ps:actor.vx=0.;actor.vy=0.
    self.ball.update(x=500.,y=325.,vx=0.,vy=0.,o=kickoff)
@@ -1687,6 +1701,7 @@ class Game:
   blend=1.-math.exp(-11.*dt)
   p.vx+=(target_x-p.vx)*blend;p.vy+=(target_y-p.vy)*blend
   self.ai(dt)
+  if self.setpiece_t>0:return
   for q in self.ps:
    q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.86**(dt*60);q.vy*=.86**(dt*60);q.cd=max(0,q.cd-dt);q.steal_cd=max(0.,q.steal_cd-dt);q.x=max(83,min(917,q.x));q.y=max(93,min(557,q.y))
   for i,a in enumerate(self.ps):
