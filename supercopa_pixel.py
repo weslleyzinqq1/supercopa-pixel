@@ -1,5 +1,5 @@
 import tkinter as tk, math, random, json, time, hashlib, os, uuid, urllib.request, urllib.error, urllib.parse, threading
-from tkinter import simpledialog, messagebox
+from tkinter import simpledialog, messagebox, ttk
 from pathlib import Path
 BASE=Path(__file__).parent; AS=BASE/"assets"; SAVE=Path.home()/"supercopa_pixel_career.json"
 W,H=1000,650
@@ -20,8 +20,17 @@ class Game:
   self.root=root;root.title("SUPER COPA PIXEL FOOTBALL");root.geometry("1000x650");root.resizable(True,True);root.configure(bg="#101426")
   self.c=tk.Canvas(root,width=W,height=H,highlightthickness=0,bg="#101426");self.c.pack(expand=True)
   self.keys=set();self.mouse=(850,325);self.running=False;self.paused=False;self.last=time.perf_counter();self.fps=0.0;self.fps_frames=0;self.fps_stamp=self.last;self.ping_ms=None;self.display_mode="window";self.user="";self.profiles={};self.cloud_token=None;self.cloud_sync_lock=threading.Lock();self.cloud_config_path=BASE/"cloud_config.json"
+  DEFAULT_API_URL="https://supercopa-pixel-api.onrender.com"
   try:self.cloud_url=json.loads(self.cloud_config_path.read_text(encoding="utf8")).get("api_url","").strip().rstrip("/")
   except:self.cloud_url=""
+  if not self.cloud_url:
+   self.cloud_url=DEFAULT_API_URL
+   try:self.cloud_config_path.write_text(json.dumps({"api_url":self.cloud_url},indent=2),encoding="utf8")
+   except Exception as e:print("Cloud config:",e)
+  self.settings_path=Path.home()/"supercopa_pixel_settings.json"
+  self.settings={"theme":"Neon","ui_scale":100,"show_fps":True,"music_enabled":True,"music_volume":65,"sfx_volume":80,"graphics_quality":"Alta","target_fps":"60","particles":True,"camera_shake":True,"camera_zoom":100,"auto_reconnect":True,"aim_assist":False,"colorblind_mode":"Desativado","reduce_motion":False,"large_text":False}
+  try:self.settings.update(json.loads(self.settings_path.read_text(encoding="utf8")))
+  except Exception:pass
   self.load()
   try:
    from discord_presence import DiscordPresence
@@ -66,7 +75,7 @@ class Game:
   root.bind("<KeyPress>",self.down);root.bind("<KeyRelease>",lambda e:self.keys.discard(e.keysym.lower()))
   root.bind("<F11>",lambda e:self.set_display_mode("fullscreen"))
   root.bind("<F10>",lambda e:self.set_display_mode("bordered"))
-  self.menu("login");self.tick()
+  self.menu("login");self.check_cloud_health();self.tick()
  def set_display_mode(self,mode):
   self.display_mode=mode
   try:
@@ -513,7 +522,8 @@ class Game:
   c.create_rectangle(0,0,W,78,fill="#202849",outline="#8b7dff",width=2)
   c.create_text(28,38,text="SUPER COPA",anchor="w",font=("Arial",25,"bold"),fill="#7ce7ff")
   if self.img.get("brand"):c.create_image(500,39,image=self.img["brand"])
-  c.create_text(970,38,text=screen.upper()+"  /  PIXEL FOOTBALL",anchor="e",font=("Arial",10,"bold"),fill="#c2cdeb")
+  c.create_text(865,38,text=screen.upper()+"  /  PIXEL FOOTBALL",anchor="e",font=("Arial",10,"bold"),fill="#c2cdeb")
+  c.create_window(940,38,window=self.btn("⚙",self.open_settings),width=42,height=32)
   if screen=="login":
    self.panel(285,105,715,590,"#101c17","#7ce7ff")
    c.create_text(500,153,text="CRIE SUA CONTA OU ENTRE",font=("Arial",19,"bold"),fill="#e9f7d1")
@@ -527,10 +537,9 @@ class Game:
    c.create_window(500,356,window=self.pass_entry,width=300,height=38)
    c.create_window(500,420,window=self.btn("ENTRAR NA CONTA",lambda:self.login_account(False)),width=240,height=42)
    c.create_window(500,470,window=self.btn("＋ CRIAR CONTA",lambda:self.login_account(True)),width=240,height=42)
-   c.create_window(500,505,window=self.btn("☁ CONFIGURAR SERVIDOR ONLINE",self.configure_cloud),width=240,height=30)
-   cloud_note="Nuvem configurada: "+self.cloud_url[:38] if self.cloud_url else "Sem servidor: contas ficam salvas neste PC"
-   self.auth_msg=tk.Label(self.root,text=cloud_note,bg="#101c17",fg="#9eafd8",font=("Arial",8))
-   c.create_window(500,540,window=self.auth_msg)
+   c.create_text(500,520,text="☁ SERVIDOR ONLINE AUTOMÁTICO",font=("Arial",10,"bold"),fill="#7ce7ff")
+   self.auth_msg=tk.Label(self.root,text="Conectando ao servidor...",bg="#101c17",fg="#9eafd8",font=("Arial",8))
+   c.create_window(500,545,window=self.auth_msg)
    c.create_text(500,570,text="Conta na nuvem: senha com 6+ caracteres",font=("Arial",8,"bold"),fill="#cbd8f4")
    self.name_entry.focus_set()
   elif screen=="lobby":
@@ -733,6 +742,108 @@ class Game:
   if not hasattr(self,"blue_badge"):return
   self.c.itemconfigure(self.blue_badge,image=self.team_imgs.get(self.blue.get(),""))
   self.c.itemconfigure(self.red_badge,image=self.team_imgs.get(self.red.get(),""))
+ def save_settings(self):
+  try:self.settings_path.write_text(json.dumps(self.settings,ensure_ascii=False,indent=2),encoding="utf8")
+  except Exception as e:print("Settings save:",e)
+ def check_cloud_health(self):
+  def worker():
+   try:
+    req=urllib.request.Request(self.cloud_url+"/health",headers={"User-Agent":"SupercopaPixel"})
+    with urllib.request.urlopen(req,timeout=8) as r: data=json.loads(r.read().decode("utf8"))
+    msg="● SERVIDOR ONLINE • conexão automática ativa"
+    color="#9ef2b0"
+   except Exception as e:
+    msg="● SERVIDOR INDISPONÍVEL • tentando novamente"
+    color="#ffb18e"
+   def finish():
+    if getattr(self,"auth_msg",None) and self.auth_msg.winfo_exists():
+     try:self.auth_msg.config(text=msg,fg=color)
+     except Exception:pass
+    if not getattr(self,"cloud_health_ok",False):
+     self.cloud_health_ok=(color=="#9ef2b0")
+    if not self.cloud_health_ok:
+     self.root.after(15000,self.check_cloud_health)
+   try:self.root.after(0,finish)
+   except Exception:pass
+  threading.Thread(target=worker,daemon=True).start()
+ def open_settings(self):
+  win=tk.Toplevel(self.root);win.title("Supercopa Pixel • Configurações");win.geometry("760x570");win.minsize(680,500);win.configure(bg="#101426");win.transient(self.root)
+  head=tk.Frame(win,bg="#202849",height=62);head.pack(fill="x")
+  tk.Label(head,text="⚙ CENTRAL DE CONFIGURAÇÕES",bg="#202849",fg="#7ce7ff",font=("Arial",17,"bold")).pack(side="left",padx=18,pady=16)
+  tk.Label(head,text="Suas preferências ficam salvas neste PC",bg="#202849",fg="#c2cdeb",font=("Arial",9)).pack(side="right",padx=18)
+  style=ttk.Style(win);style.theme_use("clam");style.configure("TNotebook",background="#101426",borderwidth=0);style.configure("TNotebook.Tab",background="#252e50",foreground="#eaf1ff",padding=(13,9),font=("Arial",9,"bold"));style.map("TNotebook.Tab",background=[("selected","#6258bd")],foreground=[("selected","white")])
+  book=ttk.Notebook(win);book.pack(fill="both",expand=True,padx=14,pady=12)
+  pages={}
+  for key,title in [("interface","Interface"),("audio","Música / Áudio"),("graphics","Gráficos"),("vision","Visão"),("updates","Atualizações"),("gameplay","Jogabilidade"),("network","Online"),("accessibility","Acessibilidade")]:
+   frame=tk.Frame(book,bg="#171f38");book.add(frame,text=title);pages[key]=frame
+  def section(frame,title,desc):
+   tk.Label(frame,text=title,bg="#171f38",fg="#7ce7ff",font=("Arial",14,"bold")).pack(anchor="w",padx=22,pady=(18,3))
+   tk.Label(frame,text=desc,bg="#171f38",fg="#b8c6e8",font=("Arial",9),wraplength=650,justify="left").pack(anchor="w",padx=22,pady=(0,12))
+  def choice(frame,label,key,values):
+   row=tk.Frame(frame,bg="#171f38");row.pack(fill="x",padx=24,pady=7)
+   tk.Label(row,text=label,bg="#171f38",fg="white",font=("Arial",10,"bold")).pack(side="left")
+   v=tk.StringVar(value=str(self.settings.get(key,values[0])))
+   cb=ttk.Combobox(row,textvariable=v,values=values,state="readonly",width=22);cb.pack(side="right")
+   v.trace_add("write",lambda *_ ,k=key,var=v:self.settings.__setitem__(k,var.get()))
+   return v
+  def check(frame,label,key):
+   v=tk.BooleanVar(value=bool(self.settings.get(key,False)))
+   w=tk.Checkbutton(frame,text=label,variable=v,command=lambda k=key,var=v:self.settings.__setitem__(k,var.get()),bg="#171f38",fg="white",selectcolor="#252e50",activebackground="#171f38",activeforeground="#7ce7ff",font=("Arial",10),anchor="w")
+   w.pack(fill="x",padx=24,pady=6);return v
+  def slider(frame,label,key,lo,hi):
+   row=tk.Frame(frame,bg="#171f38");row.pack(fill="x",padx=24,pady=6)
+   tk.Label(row,text=label,bg="#171f38",fg="white",font=("Arial",10,"bold")).pack(anchor="w")
+   v=tk.IntVar(value=int(self.settings.get(key,lo)))
+   sc=tk.Scale(row,from_=lo,to=hi,orient="horizontal",variable=v,bg="#171f38",fg="white",troughcolor="#35436d",highlightthickness=0,command=lambda x,k=key,var=v:self.settings.__setitem__(k,int(float(x))))
+   sc.pack(fill="x");return v
+  section(pages["interface"],"Aparência do jogo","Personalize a identidade visual e a apresentação dos menus.")
+  choice(pages["interface"],"Tema da interface","theme",["Neon","Escuro","Claro"])
+  slider(pages["interface"],"Escala da interface (%)","ui_scale",80,130)
+  check(pages["interface"],"Exibir informações de desempenho (FPS)","show_fps")
+  section(pages["audio"],"Som e música","Ajustes preparados para o sistema de áudio. Esta versão ainda não inclui faixas de música nos arquivos do jogo.")
+  check(pages["audio"],"Ativar música de fundo quando disponível","music_enabled")
+  slider(pages["audio"],"Volume da música (%)","music_volume",0,100)
+  slider(pages["audio"],"Volume dos efeitos (%)","sfx_volume",0,100)
+  section(pages["graphics"],"Qualidade gráfica","Ajuste o limite de atualização e os efeitos visuais.")
+  choice(pages["graphics"],"Qualidade","graphics_quality",["Baixa","Média","Alta","Máxima"])
+  choice(pages["graphics"],"Limite de FPS","target_fps",["30","60","90","120","Ilimitado"])
+  check(pages["graphics"],"Ativar partículas e efeitos (quando disponíveis)","particles")
+  section(pages["vision"],"Câmera e visualização","Preferências de câmera e janela.")
+  choice(pages["vision"],"Modo de tela","display_mode",["Janela","Maximizada","Tela cheia"])
+  slider(pages["vision"],"Zoom da câmera (%)","camera_zoom",80,130)
+  check(pages["vision"],"Reduzir tremor de câmera","reduce_camera_shake")
+  section(pages["updates"],"Atualizações","Verifique se a API online está respondendo. O jogo não instala atualizações sem sua confirmação.")
+  update_status=tk.Label(pages["updates"],text="Pronto para verificar.",bg="#171f38",fg="#c2cdeb",font=("Arial",11));update_status.pack(anchor="w",padx=24,pady=10)
+  def verify_update():
+   update_status.config(text="Verificando servidor online...",fg="#ffe58a")
+   def task():
+    try:
+     req=urllib.request.Request(self.cloud_url+"/health",headers={"User-Agent":"SupercopaPixel"})
+     with urllib.request.urlopen(req,timeout=8) as r: payload=json.loads(r.read().decode("utf8"))
+     msg="Servidor online e respondendo. API: "+self.cloud_url
+     color="#9ef2b0"
+    except Exception as e:msg="Não foi possível conectar: "+str(e)[:100];color="#ffb18e"
+    try:win.after(0,lambda:update_status.config(text=msg,fg=color))
+    except Exception:pass
+   threading.Thread(target=task,daemon=True).start()
+  tk.Button(pages["updates"],text="↻ VERIFICAR CONEXÃO / ATUALIZAÇÃO",command=verify_update,bg="#7ce7ff",fg="#11182d",relief="flat",font=("Arial",10,"bold"),padx=14,pady=9).pack(anchor="w",padx=24,pady=10)
+  section(pages["gameplay"],"Controles e partida","Preferências extras de jogabilidade.")
+  check(pages["gameplay"],"Assistência de mira (experimental)","aim_assist")
+  check(pages["gameplay"],"Reconectar automaticamente se a conexão cair","auto_reconnect")
+  tk.Label(pages["gameplay"],text="Movimento: WASD / setas   •   Chute: clique   •   Passe: botão direito",bg="#171f38",fg="#c2cdeb",font=("Arial",9)).pack(anchor="w",padx=24,pady=12)
+  section(pages["network"],"Conexão online automática","O endereço da API é configurado automaticamente. Entre na sua conta para acessar perfil, amigos e ranqueada.")
+  tk.Label(pages["network"],text=self.cloud_url,bg="#252e50",fg="#9ef2b0",font=("Consolas",10),padx=10,pady=10).pack(fill="x",padx=24,pady=8)
+  tk.Label(pages["network"],text="Status: verificação automática ao iniciar o jogo",bg="#171f38",fg="#c2cdeb",font=("Arial",9)).pack(anchor="w",padx=24,pady=4)
+  section(pages["accessibility"],"Acessibilidade","Opções para deixar a experiência mais confortável.")
+  choice(pages["accessibility"],"Filtro de cores","colorblind_mode",["Desativado","Protanopia","Deuteranopia","Tritanopia"])
+  check(pages["accessibility"],"Reduzir animações","reduce_motion")
+  check(pages["accessibility"],"Textos maiores","large_text")
+  footer=tk.Frame(win,bg="#101426");footer.pack(fill="x",padx=14,pady=(0,12))
+  tk.Button(footer,text="RESTAURAR PADRÕES",command=lambda:(self.settings.update({"theme":"Neon","ui_scale":100,"show_fps":True,"music_enabled":True,"music_volume":65,"sfx_volume":80,"graphics_quality":"Alta","target_fps":"60","particles":True,"camera_shake":True,"camera_zoom":100,"auto_reconnect":True,"aim_assist":False,"colorblind_mode":"Desativado","reduce_motion":False,"large_text":False}),win.destroy(),self.open_settings()),bg="#303b5f",fg="white",relief="flat",padx=12,pady=9).pack(side="left")
+  tk.Button(footer,text="SALVAR CONFIGURAÇÕES",command=lambda:(self.save_settings(),self.apply_settings(),win.destroy()),bg="#7ce7ff",fg="#11182d",font=("Arial",10,"bold"),relief="flat",padx=16,pady=9).pack(side="right")
+ def apply_settings(self):
+  mode=self.settings.get("display_mode","Janela")
+  self.set_display_mode({"Janela":"window","Maximizada":"bordered","Tela cheia":"fullscreen"}.get(mode,"window"))
  def btn(self,t,fn):return tk.Button(self.root,text=t,command=fn,font=("Arial",11,"bold"),bg="#7ce7ff",fg="#11182d",activebackground="#c5f6ff",relief="flat",cursor="hand2")
  def enter(self):
   self.login_account(False)
@@ -1501,7 +1612,9 @@ class Game:
   elif self.running and not self.paused:self.update(dt)
   if self.running and not getattr(self,"ranked_game",False):self.draw()
   self.update_discord_presence()
-  self.root.after(1,self.tick)
+  limit=str(self.settings.get("target_fps","60"))
+  delay=1 if limit=="Ilimitado" else max(1,int(1000/max(30,int(limit))))
+  self.root.after(delay,self.tick)
 if __name__=="__main__":
  root=tk.Tk();Game(root);root.mainloop()
 
