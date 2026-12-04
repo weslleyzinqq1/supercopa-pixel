@@ -283,7 +283,7 @@ class Game:
    def finish():
     if getattr(self,"screen","")!="online":return
     if err:
-     self.c.itemconfigure(self.online_status,text="Falha ao consultar servidor: "+str(err)[:100]);self.c.itemconfigure(self.online_rank,text="SEM CONEXÃƒÆ’O");return
+     self.c.itemconfigure(self.online_status,text="Falha ao consultar servidor: "+str(err)[:100]);self.c.itemconfigure(self.online_rank,text="SEM CONEXÃO");return
     sn=squad.get("squad",{}).get("name","sem squad") if squad.get("squad") else "sem squad"
     self.c.itemconfigure(self.online_status,text=f"🟢 {len(online)} jogadores online • {len(friends)} amigos • Squad: {sn} • Convites: {len(invites)} • Pedidos: {len(requests)}")
     r=me.get("rank",{});self.c.itemconfigure(self.online_rank,text=self.rank_label(r).upper()+f" • {r.get('points',0)} PONTOS")
