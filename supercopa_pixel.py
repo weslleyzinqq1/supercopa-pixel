@@ -867,6 +867,8 @@ class Game:
   if self.xinput(0,ctypes.byref(state))!=0:
    self.pad_actions.clear();self.pad_buttons=0;self.pad_move=(0.0,0.0);self.pad_sprint_toggle=False;self.pad_name="Nenhum controle conectado";return
   g=state.gamepad;b=int(g.buttons);old=self.pad_buttons;self.pad_buttons=b
+  pressed=lambda mask: bool(b&mask) and not bool(old&mask)
+  released=lambda mask: bool(old&mask) and not bool(b&mask)
   self.pad_name="Controle conectado (XInput)"
   # Deadzone radial: preserva a direcao diagonal e a intensidade real do analógico.
   raw_x=max(-1.,min(1.,g.lx/32767.));raw_y=max(-1.,min(1.,-g.ly/32767.))
@@ -888,8 +890,6 @@ class Game:
   if rmag>.18:
    scale=min(1.,(rmag-.18)/.82);rx=rx/rmag*scale;ry=ry/rmag*scale
    self.mouse=(max(0,min(W,int(500+rx*470))),max(0,min(H,int(325-ry*285))))
-  pressed=lambda mask: bool(b&mask) and not bool(old&mask)
-  released=lambda mask: bool(old&mask) and not bool(b&mask)
   rt_pressed=g.right_trigger>40 and not getattr(self,"pad_rt_pressed",False)
   self.pad_rt_pressed=g.right_trigger>40
   # X: chutar (segurar carrega, soltar finaliza).
