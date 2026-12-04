@@ -68,7 +68,7 @@ def seed_owner():
     if not username or not password:
         return
     if not username.isalnum() or len(username)<3 or len(username)>16 or len(password)<6:
-        raise RuntimeError("OWNER_USERNAME/OWNER_PASSWORD inv?lidos")
+        raise RuntimeError("OWNER_USERNAME/OWNER_PASSWORD inválidos")
     salt=secrets.token_hex(16)
     hashed=pw_hash(password,salt)
     pid="SC-"+secrets.token_hex(4).upper()
@@ -298,7 +298,7 @@ def ranked_join(authorization:Optional[str]=Header(None)):
         c.execute("INSERT INTO ranked_queue(username,rank_points,queued_at) VALUES(%s,%s,%s) ON CONFLICT(username) DO UPDATE SET rank_points=EXCLUDED.rank_points,queued_at=EXCLUDED.queued_at",(u,me["rank_points"],time.time()))
         opponent=c.execute("SELECT q.username,q.rank_points FROM ranked_queue q WHERE q.username<>%s AND ABS(q.rank_points-%s)<=250 ORDER BY ABS(q.rank_points-%s),q.queued_at LIMIT 1 FOR UPDATE SKIP LOCKED",(u,me["rank_points"],me["rank_points"])).fetchone()
         if not opponent:
-            return {"queued":True,"rank":rank_for(me["rank_points"]),"match_found":False,"message":"Na fila 1v1 ? esperando outro jogador (sem bots)."}
+            return {"queued":True,"rank":rank_for(me["rank_points"]),"match_found":False,"message":"Na fila 1v1 • esperando outro jogador (sem bots)."}
         mid=secrets.token_hex(12)
         c.execute("DELETE FROM ranked_queue WHERE username IN (%s,%s)",(u,opponent["username"]))
         initial={"a":{"x":180,"y":325},"b":{"x":820,"y":325},"ball":{"x":500,"y":325},"score":[0,0],"time":180,"last_update":time.time()}
@@ -319,7 +319,7 @@ def ranked_state_get(match_id:str,authorization:Optional[str]=Header(None)):
     u=current_user(authorization)
     with db() as c:
         m=c.execute("SELECT player_a,player_b,status,state FROM ranked_matches WHERE id=%s",(match_id,)).fetchone()
-    if not m or u not in (m["player_a"],m["player_b"]):raise HTTPException(404,"Partida n?o encontrada")
+    if not m or u not in (m["player_a"],m["player_b"]):raise HTTPException(404,"Partida não encontrada")
     return {"status":m["status"],"side":"a" if u==m["player_a"] else "b","state":m["state"]}
 
 @app.post("/ranked/state/{match_id}")
@@ -327,7 +327,7 @@ def ranked_state_put(match_id:str,data:RankedStateUpdate,authorization:Optional[
     u=current_user(authorization)
     with db() as c:
         m=c.execute("SELECT player_a,player_b,status,state FROM ranked_matches WHERE id=%s FOR UPDATE",(match_id,)).fetchone()
-        if not m or u not in (m["player_a"],m["player_b"]):raise HTTPException(404,"Partida n?o encontrada")
+        if not m or u not in (m["player_a"],m["player_b"]):raise HTTPException(404,"Partida não encontrada")
         if m["status"]!="playing":raise HTTPException(409,"Partida encerrada")
         side="a" if u==m["player_a"] else "b"
         patch={side:{"x":data.x,"y":data.y,"updated":time.time()}}
@@ -347,7 +347,7 @@ def ranked_finish(match_id:str,authorization:Optional[str]=Header(None)):
         m=c.execute("SELECT player_a,player_b,status,state FROM ranked_matches WHERE id=%s FOR UPDATE",(match_id,)).fetchone()
         if not m or u!=m["player_a"]:raise HTTPException(403,"Somente o servidor da partida pode finalizar")
         if m["status"]=="completed":return {"completed":True,"already_finished":True}
-        if m["status"]!="playing":raise HTTPException(409,"Partida n?o est? ativa")
+        if m["status"]!="playing":raise HTTPException(409,"Partida não está ativa")
         state=m["state"] or {};score=state.get("score",[0,0]);a,b=int(score[0]),int(score[1])
         if a>b:da,dbp=25,-15
         elif b>a:da,dbp=-15,25

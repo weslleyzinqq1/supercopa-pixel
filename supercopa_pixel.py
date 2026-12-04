@@ -145,20 +145,20 @@ class Game:
  def pass_rewards(self):
   return ["Boné Neon","Óculos Pixel","Bandana Vermelha","Orelhas de Gato","Luvas Douradas","Aura de Raios","Máscara Ninja","Fone Gamer","Coroa Esmeralda","Mochila Foguete","Asas de Anjo","Capuz Sombrio","Pet Mini Slime","Katana Neon","Capa Real","Chifres de Gelo","Óculos Estrela","Aura Cósmica","Mochila Dragão","Máscara Oni","Asas Cyber","Coroa Safira","Pet Mini Dragão","Rastro de Estrelas","Capa Galáctica","Coroa Rubi","Máscara de Dragão","Partículas Douradas","Asas Demoníacas","Coroa Dourada"]
  BADGE_INFO={
-  "10G":("ARTILHEIRO","10 gols","gold"),"25G":("MATADOR","25 gols","gold"),"50G":("LENDÃRIO","50 gols","gold"),"100G":("GOLEADOR","100 gols","gold"),
-  "10A":("GARÃ‡OM","10 assistÃªncias","blue"),"25A":("MAESTRO","25 assistÃªncias","blue"),"50A":("PLAYMAKER","50 assistÃªncias","blue"),
-  "10S":("MURALHA","10 defesas","cyan"),"25S":("PAREDÃƒO","25 defesas","cyan"),"50S":("GOLEIRO DE AÃ‡O","50 defesas","cyan"),
-  "10T":("DEDICADO","10 partidas","purple"),"25T":("VETERANO","25 partidas","purple"),"50T":("IMPARÃVEL","50 partidas","purple"),
-  "10D":("DRIBLADOR","10 dribles","pink"),"25D":("MÃGICO","25 dribles","pink"),"50D":("REI DO DRIBLE","50 dribles","pink"),
-  "1W":("PRIMEIRA VITÃ“RIA","venÃ§a 1 partida","green"),"10W":("CAMPEÃƒO","10 vitÃ³rias","green"),"25W":("DOMINANTE","25 vitÃ³rias","green"),
+  "10G":("ARTILHEIRO","10 gols","gold"),"25G":("MATADOR","25 gols","gold"),"50G":("LENDÁRIO","50 gols","gold"),"100G":("GOLEADOR","100 gols","gold"),
+  "10A":("GARÇOM","10 assistÃªncias","blue"),"25A":("MAESTRO","25 assistÃªncias","blue"),"50A":("PLAYMAKER","50 assistÃªncias","blue"),
+  "10S":("MURALHA","10 defesas","cyan"),"25S":("PAREDÃO","25 defesas","cyan"),"50S":("GOLEIRO DE AÇO","50 defesas","cyan"),
+  "10T":("DEDICADO","10 partidas","purple"),"25T":("VETERANO","25 partidas","purple"),"50T":("IMPARÁVEL","50 partidas","purple"),
+  "10D":("DRIBLADOR","10 dribles","pink"),"25D":("MÁGICO","25 dribles","pink"),"50D":("REI DO DRIBLE","50 dribles","pink"),
+  "1W":("PRIMEIRA VITÓRIA","venÃ§a 1 partida","green"),"10W":("CAMPEÃO","10 vitÃ³rias","green"),"25W":("DOMINANTE","25 vitÃ³rias","green"),
   "OWNER":("OWNER","criador do projeto","owner")}
  BADGE_INFO={
-  "10G":("ARTILHEIRO","10 gols","gold"),"25G":("MATADOR","25 gols","gold"),"50G":("LENDÃRIO","50 gols","gold"),"100G":("GOLEADOR","100 gols","gold"),
-  "10A":("GARÃ‡OM","10 assistÃªncias","blue"),"25A":("MAESTRO","25 assistÃªncias","blue"),"50A":("PLAYMAKER","50 assistÃªncias","blue"),
-  "10S":("MURALHA","10 defesas","cyan"),"25S":("PAREDÃƒO","25 defesas","cyan"),"50S":("GOLEIRO DE AÃ‡O","50 defesas","cyan"),
-  "10T":("DEDICADO","10 partidas","purple"),"25T":("VETERANO","25 partidas","purple"),"50T":("IMPARÃVEL","50 partidas","purple"),
-  "10D":("DRIBLADOR","10 dribles","pink"),"25D":("MÃGICO","25 dribles","pink"),"50D":("REI DO DRIBLE","50 dribles","pink"),
-  "1W":("PRIMEIRA VITÃ“RIA","venÃ§a 1 partida","green"),"10W":("CAMPEÃƒO","10 vitÃ³rias","green"),"25W":("DOMINANTE","25 vitÃ³rias","green"),
+  "10G":("ARTILHEIRO","10 gols","gold"),"25G":("MATADOR","25 gols","gold"),"50G":("LENDÁRIO","50 gols","gold"),"100G":("GOLEADOR","100 gols","gold"),
+  "10A":("GARÇOM","10 assistÃªncias","blue"),"25A":("MAESTRO","25 assistÃªncias","blue"),"50A":("PLAYMAKER","50 assistÃªncias","blue"),
+  "10S":("MURALHA","10 defesas","cyan"),"25S":("PAREDÃO","25 defesas","cyan"),"50S":("GOLEIRO DE AÇO","50 defesas","cyan"),
+  "10T":("DEDICADO","10 partidas","purple"),"25T":("VETERANO","25 partidas","purple"),"50T":("IMPARÁVEL","50 partidas","purple"),
+  "10D":("DRIBLADOR","10 dribles","pink"),"25D":("MÁGICO","25 dribles","pink"),"50D":("REI DO DRIBLE","50 dribles","pink"),
+  "1W":("PRIMEIRA VITÓRIA","venÃ§a 1 partida","green"),"10W":("CAMPEÃO","10 vitÃ³rias","green"),"25W":("DOMINANTE","25 vitÃ³rias","green"),
   "OWNER":("OWNER","criador do projeto","owner")}
  def update_badges(self):
   p=self.default_profile()
@@ -315,7 +315,7 @@ class Game:
     self.root.after(2500,self.ranked_poll);return
    if r.get("match_found"):self.start_ranked_match(r)
    elif r.get("queued"):
-    self.c.itemconfigure(self.online_status,text="Na fila ranqueada 1v1 ? aguardando jogador...")
+    self.c.itemconfigure(self.online_status,text="Na fila ranqueada 1v1 • aguardando jogador...")
     self.root.after(1800,self.ranked_poll)
    else:self.ranked_searching=False;self.c.itemconfigure(self.online_status,text="Voce saiu da fila.")
   self.cloud_async("GET","/ranked/status",callback=done)
@@ -358,7 +358,7 @@ class Game:
        self.ranked_last_kick=float(kick["at"]);q=self.ps[1]
        self.ball.update(x=q.x,y=q.y,vx=float(kick.get("dx",0))*float(kick.get("power",430)),vy=float(kick.get("dy",0))*float(kick.get("power",430)),o=None)
      if state.get("status")=="completed":
-      self.ranked_done=True;self.ranked_status="RESULTADO SALVO ? ESC PARA VOLTAR"
+      self.ranked_done=True;self.ranked_status="RESULTADO SALVO • ESC PARA VOLTAR"
    try:self.root.after(0,finish)
    except Exception:pass
   threading.Thread(target=worker,daemon=True).start()
@@ -406,8 +406,8 @@ class Game:
   b=self.ball;c.create_oval(b["x"]-9,b["y"]-9,b["x"]+9,b["y"]+9,fill="#fff4d0",outline="#1b2434",width=2)
   c.create_rectangle(350,12,650,66,fill="#101426",outline="#7ce7ff",width=2)
   c.create_text(500,27,text=f"{self.score[0]}  x  {self.score[1]}",font=("Arial",22,"bold"),fill="white")
-  c.create_text(500,51,text=f"{int(self.clock//60):02d}:{int(self.clock%60):02d}   ?   RANQUEADA 1V1",font=("Arial",9,"bold"),fill="#ffe17b")
-  c.create_text(500,615,text="WASD/SETAS MOVER  ?  CLIQUE CHUTAR  ?  E DESARMAR  ?  ESC SAIR",font=("Arial",10,"bold"),fill="white")
+  c.create_text(500,51,text=f"{int(self.clock//60):02d}:{int(self.clock%60):02d}   •   RANQUEADA 1V1",font=("Arial",9,"bold"),fill="#ffe17b")
+  c.create_text(500,615,text="WASD/SETAS MOVER  •  CLIQUE CHUTAR  •  E DESARMAR  •  ESC SAIR",font=("Arial",10,"bold"),fill="white")
   c.create_text(500,590,text=self.ranked_status,font=("Arial",10,"bold"),fill="#7ce7ff")
  def ranked_leave(self):
   self.ranked_searching=False
@@ -695,7 +695,7 @@ class Game:
    p=self.default_profile();self.panel(110,105,890,600,"#1b2340","#786df0")
    c.create_text(500,145,text="🎰 ROLETA DA SORTE",font=("Arial",22,"bold"),fill="#edf3ff")
    c.create_text(500,185,text="Gire e tente ganhar acessórios raros, épicos e lendários!",font=("Arial",11),fill="#b8c6e8")
-   c.create_text(500,265,text="✦  ?  ✦",font=("Arial",58,"bold"),fill="#f5df7a")
+   c.create_text(500,265,text="✦  •  ✦",font=("Arial",58,"bold"),fill="#f5df7a")
    self.roulette_result=c.create_text(500,350,text="Sua próxima recompensa pode ser lendária...",font=("Arial",13,"bold"),fill="#7ce7ff")
    c.create_text(500,405,text=f"Saldo: {p['coins']} moedas  |  {p['rubies']} rubis",font=("Arial",11,"bold"),fill="white")
    c.create_window(390,470,window=self.btn("GIRAR • 250 MOEDAS",lambda:self.spin_roulette("coins")),width=220,height=42)
@@ -706,16 +706,16 @@ class Game:
    self.panel(62,82,938,612,"#151d36","#786df0")
    c.create_text(92,111,text="PERFIL DO JOGADOR",anchor="w",font=("Arial",19,"bold"),fill="#edf3ff")
    c.create_text(92,151,text=self.user.upper(),anchor="w",font=("Arial",21,"bold"),fill="#ffffff")
-   c.create_text(92,180,text=f"ID {p['id']}   â€¢   NÃVEL {p['level']}   â€¢   {p['xp']} XP",anchor="w",font=("Arial",10,"bold"),fill="#7ce7ff")
+   c.create_text(92,180,text=f"ID {p['id']}   •   NÍVEL {p['level']}   •   {p['xp']} XP",anchor="w",font=("Arial",10,"bold"),fill="#7ce7ff")
    if "OWNER" in badges:
     c.create_rectangle(760,126,900,163,fill="#542c82",outline="#ffe38b",width=2)
     self.draw_badge(780,144,"OWNER",True);c.create_text(846,145,text="OWNER",font=("Arial",10,"bold"),fill="#fff1b8")
    c.create_rectangle(88,204,912,260,fill="#202b4c",outline="#394b78",width=1)
-   stats=[(p["goals"],"GOLS"),(p["assists"],"ASSIST."),(p["saves"],"DEFESAS"),(p["matches"],"JOGOS"),(p.get("wins",0),"VITÃ“RIAS"),(p.get("dribbles_done",0),"DRIBLES")]
+   stats=[(p["goals"],"GOLS"),(p["assists"],"ASSIST."),(p["saves"],"DEFESAS"),(p["matches"],"JOGOS"),(p.get("wins",0),"VITÓRIAS"),(p.get("dribbles_done",0),"DRIBLES")]
    for i,(val,label) in enumerate(stats):
     xx=112+i*135;c.create_text(xx,222,text=str(val),font=("Arial",13,"bold"),fill="#ffffff")
     c.create_text(xx,243,text=label,font=("Arial",8,"bold"),fill="#91a8d8")
-   c.create_text(92,290,text=f"VITRINE DE INSÃGNIAS  â€¢  {len(badges)} DESBLOQUEADAS",anchor="w",font=("Arial",13,"bold"),fill="#7ce7ff")
+   c.create_text(92,290,text=f"VITRINE DE INSÍGNIAS  •  {len(badges)} DESBLOQUEADAS",anchor="w",font=("Arial",13,"bold"),fill="#7ce7ff")
    c.create_line(90,305,910,305,fill="#3c4b75",width=2)
    if badges:
     for i,code in enumerate(badges):
@@ -725,9 +725,9 @@ class Game:
      c.create_text(xx,yy+34,text=title,font=("Arial",7,"bold"),fill="#e9efff",width=100)
      c.create_text(xx,yy+46,text=desc,font=("Arial",6),fill="#9eafd8",width=100)
    else:
-    c.create_text(500,390,text="AINDA NÃƒO HÃ INSÃGNIAS",font=("Arial",14,"bold"),fill="#b8c6e8")
+    c.create_text(500,390,text="AINDA NÃO HÁ INSÍGNIAS",font=("Arial",14,"bold"),fill="#b8c6e8")
     c.create_text(500,418,text="FaÃ§a gols, dÃª assistÃªncias, venÃ§a partidas e desbloqueie medalhas!",font=("Arial",9),fill="#91a8d8")
-   c.create_text(92,548,text=f"INVENTÃRIO  {len(p['inventory'])} ITENS     â€¢     DRIBLES  {len(p['owned_dribbles'])}",anchor="w",font=("Arial",10,"bold"),fill="#c5d4f3")
+   c.create_text(92,548,text=f"INVENTÁRIO  {len(p['inventory'])} ITENS     •     DRIBLES  {len(p['owned_dribbles'])}",anchor="w",font=("Arial",10,"bold"),fill="#c5d4f3")
    c.create_window(500,584,window=self.btn("VOLTAR AO LOBBY",lambda:self.menu("lobby")),width=220,height=34)
  def update_team_badges(self):
   if not hasattr(self,"blue_badge"):return
@@ -1469,7 +1469,7 @@ class Game:
    if icon:c.create_image(303,113,image=icon)
    c.create_text(500,114,text=("DE "+self.goal_scorer.upper()) if self.goal_team==0 else ("GOL DO "+team.upper()),font=("Arial",10,"bold"),fill="white")
    c.create_text(690,114,text=f"{self.score[0]} x {self.score[1]}",font=("Arial",11,"bold"),fill="#7ce7ff")
-  if self.paused:c.create_rectangle(0,0,W,H,fill="#07110d",stipple="gray50",outline="");c.create_text(500,300,text="PAUSADO  â€¢  ESC PARA VOLTAR",font=("Arial",25,"bold"),fill="#e5f5a0")
+  if self.paused:c.create_rectangle(0,0,W,H,fill="#07110d",stipple="gray50",outline="");c.create_text(500,300,text="PAUSADO  •  ESC PARA VOLTAR",font=("Arial",25,"bold"),fill="#e5f5a0")
   if self.toast_t and self.goal_t<=0:c.create_text(500,110,text=self.toast,font=("Arial",25,"bold"),fill="#f4ffb5")
  def update_discord_presence(self):
   rpc=getattr(self,"discord_presence",None)
