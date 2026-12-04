@@ -1,0 +1,14 @@
+﻿SUPERCOPA PIXEL - WINDOWS
+
+Extraia o ZIP inteiro antes de abrir SupercopaPixel.exe.
+Nao mova o EXE para fora da pasta.
+
+RANQUEADA 1V1 ONLINE:
+1. Entre com sua conta online.
+2. Abra Minha Ranqueada e clique em Buscar Ranqueada.
+3. Um segundo jogador precisa entrar na fila.
+4. Sao somente dois jogadores reais, sem bots.
+
+Controles: WASD ou setas para mover; clique para chutar; E para desarmar; ESC para voltar.
+
+A conexao depende do servidor online. O executavel nao possui assinatura digital; o Windows pode exibir o aviso do SmartScreen.
