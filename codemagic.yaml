@@ -1,0 +1,40 @@
+workflows:
+  supercopa-pixel-android:
+    name: Supercopa Pixel - APK Android
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+    environment:
+      vars:
+        BUILDOZER_WARN_ON_ROOT: "0"
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+          source: true
+    scripts:
+      - name: Install Android build dependencies
+        script: |
+          brew update
+          brew install python@3.11 openjdk@17 autoconf automake libtool pkg-config cmake
+      - name: Configure Java and Python
+        script: |
+          export JAVA_HOME="$(brew --prefix openjdk@17)/libexec/openjdk.jdk/Contents/Home"
+          export PATH="$(brew --prefix python@3.11)/bin:$JAVA_HOME/bin:$PATH"
+          java -version
+          python3.11 --version
+          python3.11 -m venv "$CM_BUILD_DIR/.buildozer-venv"
+          source "$CM_BUILD_DIR/.buildozer-venv/bin/activate"
+          python -m pip install --upgrade pip setuptools wheel
+          python -m pip install "Cython==0.29.36" "buildozer==1.5.0"
+      - name: Build Supercopa Pixel APK
+        script: |
+          export JAVA_HOME="$(brew --prefix openjdk@17)/libexec/openjdk.jdk/Contents/Home"
+          export PATH="$(brew --prefix python@3.11)/bin:$JAVA_HOME/bin:$CM_BUILD_DIR/.buildozer-venv/bin:$PATH"
+          cd "$CM_BUILD_DIR/mobile"
+          yes | buildozer -v android debug
+    artifacts:
+      - mobile/bin/*.apk
+      - mobile/.buildozer/android/platform/build-*/dists/**/*.apk
+      - mobile/.buildozer/android/platform/build-*/dists/**/*.log
