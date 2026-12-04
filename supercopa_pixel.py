@@ -1,5 +1,6 @@
 import tkinter as tk, math, random, json, time, hashlib, os, uuid, urllib.request, urllib.error, urllib.parse, threading, ctypes
 from tkinter import simpledialog, messagebox, ttk
+from PIL import Image, ImageDraw, ImageTk
 try:
  import winsound
  import wave, array
@@ -88,7 +89,42 @@ class Game:
   root.bind("<KeyPress>",self.down);root.bind("<KeyRelease>",self.key_release)
   root.bind("<F11>",lambda e:self.set_display_mode("fullscreen"))
   root.bind("<F10>",lambda e:self.set_display_mode("bordered"))
+  self.crowd_img=self.build_crowd_image()
   self.menu("login");self.check_cloud_health();self.tick()
+ def build_crowd_image(self):
+  # Renderiza a arquibancada uma vez em alta resolução e reutiliza como um único sprite.
+  scale=2
+  img=Image.new("RGBA",(W*scale,H*scale),(0,0,0,0))
+  d=ImageDraw.Draw(img)
+  palette=["#f3f4f6","#168bd2","#d83c4c","#f0c34d","#43a66b","#9b70d0","#f47b36","#46c5bd"]
+  skins=["#f2c6a0","#d89a70","#a96848","#f0b98b","#80513c"]
+  for side in (0,1):
+   x0=4 if side==0 else 920
+   x1=80 if side==0 else 996
+   d.rectangle((x0*scale,70*scale,x1*scale,580*scale),fill="#17232c",outline="#52616d",width=2*scale)
+   for row in range(10):
+    y=82+row*49
+    d.rectangle((x0*scale,(y+25)*scale,x1*scale,(y+31)*scale),fill="#344653")
+    for col in range(4):
+     x=x0+8+col*17+(row%2)*3
+     shirt=palette[(row*7+col*3+side*2)%len(palette)]
+     skin=skins[(row*3+col+side)%len(skins)]
+     # Assento, braços, camisa, rosto e cabelo em blocos pixelados.
+     d.rectangle(((x-5)*scale,(y+14)*scale,(x+7)*scale,(y+25)*scale),fill="#263b49")
+     d.rectangle(((x-5)*scale,(y+2)*scale,(x-2)*scale,(y+13)*scale),fill=skin)
+     d.rectangle(((x+4)*scale,(y+2)*scale,(x+7)*scale,(y+13)*scale),fill=skin)
+     d.rectangle(((x-3)*scale,(y+3)*scale,(x+5)*scale,(y+17)*scale),fill=shirt,outline="#101c28")
+     d.rectangle(((x-2)*scale,(y-6)*scale,(x+4)*scale,(y+2)*scale),fill=skin)
+     d.rectangle(((x-2)*scale,(y-8)*scale,(x+4)*scale,(y-6)*scale),fill="#30252a")
+     d.point(((x+2)*scale,(y-2)*scale),fill="#17202b")
+     if (row+col+side)%7==0:
+      flag="#f5d34e" if (row+col)%2 else "#70dcff"
+      d.rectangle(((x-7)*scale,(y-19)*scale,(x+8)*scale,(y-12)*scale),fill=flag,outline="#17202b")
+      d.line((x*scale,(y-12)*scale,x*scale,(y+1)*scale),fill="#d7e2ec",width=scale)
+   d.rectangle((x0*scale,70*scale,x1*scale,76*scale),fill="#71808b")
+   d.rectangle((x0*scale,574*scale,x1*scale,580*scale),fill="#71808b")
+  img=img.resize((W,H),Image.Resampling.LANCZOS)
+  return ImageTk.PhotoImage(img)
  def set_display_mode(self,mode):
   self.display_mode=mode
   try:
@@ -127,10 +163,8 @@ class Game:
   if token:headers["Authorization"]="Bearer "+token
   req=urllib.request.Request(self.cloud_url+path,data=body,headers=headers,method=method)
   try:
-   started=time.perf_counter()
    with urllib.request.urlopen(req,timeout=8) as response:
     result=json.loads(response.read().decode("utf8"))
-   self.ping_ms=(time.perf_counter()-started)*1000
    return result
   except urllib.error.HTTPError as e:
    try:message=json.loads(e.read().decode("utf8")).get("detail",str(e))
@@ -379,8 +413,10 @@ class Game:
   if pending_kick:payload.update({"kick_dx":pending_kick[0],"kick_dy":pending_kick[1],"kick_power":pending_kick[2]})
   def worker():
    try:
-    self.cloud_request("POST","/ranked/state/"+mid,payload,token)
-    state=self.cloud_request("GET","/ranked/state/"+mid,token=token);err=None
+    started=time.perf_counter()
+    state=self.cloud_request("POST","/ranked/state/"+mid,payload,token)
+    self.ping_ms=(time.perf_counter()-started)*1000
+    err=None
    except Exception as e:state=None;err=e
    def finish():
     self.ranked_sync_busy=False
@@ -440,7 +476,7 @@ class Game:
   else:
    b["x"]=max(35,min(965,b["x"]))
   now=time.perf_counter()
-  if now-self.ranked_last_sync>.18:self.ranked_last_sync=now;self.ranked_sync()
+  if now-self.ranked_last_sync>.28:self.ranked_last_sync=now;self.ranked_sync()
  def draw_ranked(self):
   c=self.c;c.delete("all")
   if "pitch" in self.img:c.create_image(0,0,image=self.img["pitch"],anchor="nw")
@@ -453,6 +489,7 @@ class Game:
   b=self.ball;c.create_oval(b["x"]-9,b["y"]-9,b["x"]+9,b["y"]+9,fill="#fff4d0",outline="#1b2434",width=2)
   c.create_rectangle(350,12,650,66,fill="#101426",outline="#7ce7ff",width=2)
   c.create_text(500,27,text=f"{self.score[0]}  x  {self.score[1]}",font=("Arial",22,"bold"),fill="white")
+  c.create_text(500,8,text=f"PING {self.ping_ms:.0f} ms" if self.ping_ms is not None else "PING --",font=("Arial",8,"bold"),fill="#9fffd0")
   c.create_text(500,51,text=f"{int(self.clock//60):02d}:{int(self.clock%60):02d}   •   RANQUEADA 1V1",font=("Arial",9,"bold"),fill="#ffe17b")
   c.create_text(500,615,text="WASD/SETAS MOVER  •  CLIQUE CHUTAR  •  E DESARMAR  •  ESC SAIR",font=("Arial",10,"bold"),fill="white")
   c.create_text(500,590,text=self.ranked_status,font=("Arial",10,"bold"),fill="#7ce7ff")
@@ -951,11 +988,13 @@ class Game:
   else:self.stop_music()
  def spawn_particles(self,x,y,count=48):
   if not self.settings.get("particles",True) or self.settings.get("reduce_motion",False):return
+  # Evita picos: gols antigos pediam até 500 partículas de uma só vez.
+  count=max(0,min(48,int(count)))
   colors=["#7ce7ff","#fff49a","#ff70d6","#9eff9a","#ffffff","#ff9c65"]
   for _ in range(count):
    a=random.random()*math.tau;speed=random.uniform(45,260);life=random.uniform(.45,1.35)
    self.particles.append([x,y,math.cos(a)*speed,math.sin(a)*speed,life,life,random.choice(colors),random.randint(2,5)])
-  self.particles=self.particles[-120:]
+  self.particles=self.particles[-70:]
  def update_particles(self,dt):
   alive=[]
   for q in self.particles:
@@ -1771,16 +1810,8 @@ class Game:
   # Arquibancadas laterais com torcedores em movimento, fora das quatro linhas.
   c.create_rectangle(0,70,80,580,fill="#17232c",outline="#394b58",width=2)
   c.create_rectangle(920,70,1000,580,fill="#17232c",outline="#394b58",width=2)
-  # Torcida em estilo pixel: desenho simplificado para reduzir chamadas do Canvas.
-  crowd_palette=["#e9edf2","#268bd2","#d83c4c","#f0c34d","#45a56c","#9c70c8"]
-  for side in (0,1):
-   base_x=8 if side==0 else 928
-   for row in range(12):
-    for col in range(4):
-     fx=base_x+col*17+((row%2)*5);fy=88+row*39
-     color=crowd_palette[(row*5+col*3+side)%len(crowd_palette)]
-     c.create_rectangle(fx-3,fy-7,fx+4,fy+3,fill=color,outline="")
-     c.create_rectangle(fx-2,fy-12,fx+3,fy-8,fill="#d5a17c",outline="")
+  # Torcida pixel-art pré-renderizada: um único sprite, sem dezenas de itens por frame.
+  if getattr(self,"crowd_img",None):c.create_image(0,0,image=self.crowd_img,anchor="nw")
   # The supplied usar3 texture already contains the complete pitch markings.
   c.create_rectangle(8,286,34,364,fill="#eee9d5",outline="#f5f0dc",width=2);c.create_rectangle(966,286,992,364,fill="#eee9d5",outline="#f5f0dc",width=2)
   for q in sorted(self.ps,key=lambda a:a.y):

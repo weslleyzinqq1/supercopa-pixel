@@ -352,7 +352,7 @@ def ranked_state_put(match_id:str,data:RankedStateUpdate,authorization:Optional[
             patch["kick"]={"dx":data.kick_dx or 0.0,"dy":data.kick_dy or 0.0,"power":data.kick_power,"at":time.time()}
         state={**(m["state"] or {}),**patch}
         c.execute("UPDATE ranked_matches SET state=%s::jsonb,updated_at=NOW() WHERE id=%s",(json.dumps(state),match_id))
-    return {"saved":True,"side":side}
+    return {"saved":True,"side":side,"status":m["status"],"state":state}
 
 @app.post("/ranked/finish/{match_id}")
 def ranked_finish(match_id:str,authorization:Optional[str]=Header(None)):
