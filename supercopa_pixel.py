@@ -34,7 +34,7 @@ class Game:
    except Exception as e:print("Cloud config:",e)
   self.settings_path=Path.home()/"supercopa_pixel_settings.json"
   self.login_store_path=Path.home()/".supercopa_pixel_login.json"
-  self.settings={"theme":"Neon","ui_scale":100,"show_fps":True,"music_enabled":True,"music_volume":45,"sfx_volume":75,"graphics_quality":"Alta","target_fps":"60","particles":True,"camera_shake":True,"camera_zoom":100,"auto_reconnect":True,"aim_assist":False,"colorblind_mode":"Desativado","reduce_motion":False,"large_text":False,"keybinds":{"up":"w","down":"s","left":"a","right":"d","shoot":"f","pass":"v","tackle":"e","dribble":"q","celebrate":"x","request":"c","switch":"tab","sprint":"shift_l"}}
+  self.settings={"theme":"Neon","ui_scale":100,"show_fps":True,"music_enabled":True,"music_volume":45,"sfx_volume":75,"graphics_quality":"Alta","target_fps":"Ilimitado","particles":True,"camera_shake":True,"camera_zoom":100,"auto_reconnect":True,"aim_assist":False,"colorblind_mode":"Desativado","reduce_motion":False,"large_text":False,"keybinds":{"up":"w","down":"s","left":"a","right":"d","shoot":"f","pass":"v","tackle":"e","dribble":"q","celebrate":"x","request":"c","switch":"tab","sprint":"shift_l"}}
   try:self.settings.update(json.loads(self.settings_path.read_text(encoding="utf8")))
   except Exception:pass
   self.load()
@@ -955,7 +955,7 @@ class Game:
   for _ in range(count):
    a=random.random()*math.tau;speed=random.uniform(45,260);life=random.uniform(.45,1.35)
    self.particles.append([x,y,math.cos(a)*speed,math.sin(a)*speed,life,life,random.choice(colors),random.randint(2,5)])
-  self.particles=self.particles[-350:]
+  self.particles=self.particles[-120:]
  def update_particles(self,dt):
   alive=[]
   for q in self.particles:
@@ -1085,7 +1085,7 @@ class Game:
   choice(pages["access"],"Filtro de cores","colorblind_mode",["Desativado","Protanopia","Deuteranopia","Tritanopia"])
   check(pages["access"],"Reduzir animacoes","reduce_motion")
   footer=tk.Frame(win,bg="#101426");footer.pack(fill="x",padx=14,pady=(0,12))
-  tk.Button(footer,text="RESTAURAR PADROES",command=lambda:(self.settings.update({"theme":"Neon","ui_scale":100,"show_fps":True,"music_enabled":True,"music_volume":45,"sfx_volume":75,"graphics_quality":"Alta","target_fps":"60","particles":True,"display_mode":"Janela","reduce_motion":False}),self.keybinds.update({"up":"w","down":"s","left":"a","right":"d","shoot":"f","pass":"v","tackle":"e","dribble":"q","celebrate":"x","request":"c","switch":"tab","sprint":"shift_l"}),win.destroy(),self.open_settings()),bg="#303b5f",fg="white",relief="flat",padx=12,pady=9).pack(side="left")
+  tk.Button(footer,text="RESTAURAR PADROES",command=lambda:(self.settings.update({"theme":"Neon","ui_scale":100,"show_fps":True,"music_enabled":True,"music_volume":45,"sfx_volume":75,"graphics_quality":"Alta","target_fps":"Ilimitado","particles":True,"display_mode":"Janela","reduce_motion":False}),self.keybinds.update({"up":"w","down":"s","left":"a","right":"d","shoot":"f","pass":"v","tackle":"e","dribble":"q","celebrate":"x","request":"c","switch":"tab","sprint":"shift_l"}),win.destroy(),self.open_settings()),bg="#303b5f",fg="white",relief="flat",padx=12,pady=9).pack(side="left")
   tk.Button(footer,text="SALVAR E APLICAR",command=lambda:(self.save_settings(),self.apply_settings(),self.apply_audio(),win.destroy()),bg="#7ce7ff",fg="#11182d",font=("Arial",10,"bold"),relief="flat",padx=16,pady=9).pack(side="right")
  def apply_settings(self):
   mode=self.settings.get("display_mode","Janela")
@@ -1771,17 +1771,16 @@ class Game:
   # Arquibancadas laterais com torcedores em movimento, fora das quatro linhas.
   c.create_rectangle(0,70,80,580,fill="#17232c",outline="#394b58",width=2)
   c.create_rectangle(920,70,1000,580,fill="#17232c",outline="#394b58",width=2)
+  # Torcida em estilo pixel: desenho simplificado para reduzir chamadas do Canvas.
   crowd_palette=["#e9edf2","#268bd2","#d83c4c","#f0c34d","#45a56c","#9c70c8"]
   for side in (0,1):
    base_x=8 if side==0 else 928
    for row in range(12):
     for col in range(4):
      fx=base_x+col*17+((row%2)*5);fy=88+row*39
-     bob=math.sin(self.anim_t*3.2+row*.7+col*.9+side)*2.2
      color=crowd_palette[(row*5+col*3+side)%len(crowd_palette)]
-     c.create_oval(fx-4,fy-3+bob,fx+5,fy+4+bob,fill="#0c151b",outline="")
-     c.create_oval(fx-3,fy-10+bob,fx+4,fy-2+bob,fill=color,outline="")
-     c.create_oval(fx-2,fy-15+bob,fx+3,fy-10+bob,fill="#d5a17c",outline="")
+     c.create_rectangle(fx-3,fy-7,fx+4,fy+3,fill=color,outline="")
+     c.create_rectangle(fx-2,fy-12,fx+3,fy-8,fill="#d5a17c",outline="")
   # The supplied usar3 texture already contains the complete pitch markings.
   c.create_rectangle(8,286,34,364,fill="#eee9d5",outline="#f5f0dc",width=2);c.create_rectangle(966,286,992,364,fill="#eee9d5",outline="#f5f0dc",width=2)
   for q in sorted(self.ps,key=lambda a:a.y):
@@ -1845,7 +1844,6 @@ class Game:
   if balls:c.create_image(b["x"],b["y"],image=balls[int(self.anim_t*13)%4] if math.hypot(b["vx"],b["vy"])>25 else balls[0])
   elif "ball" in self.img:c.create_image(b["x"],b["y"],image=self.img["ball"])
   else:c.create_oval(b["x"]-9,b["y"]-9,b["x"]+9,b["y"]+9,fill="white")
-  self.draw_particles()
   self.draw_particles()
   c.create_rectangle(0,0,W,67,fill="#101a17",outline="#b1ce77",width=2)
   if self.team_imgs.get(self.blue.get()):c.create_image(24,32,image=self.team_imgs[self.blue.get()])
