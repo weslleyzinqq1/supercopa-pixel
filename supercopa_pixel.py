@@ -696,8 +696,16 @@ class Game:
     self.start_presence()
     cloud_me=self.cloud_request("GET","/me",token=self.cloud_token)
     local_profile=self.profiles.get(name,{})
-    cloud_profile=cloud_me.get("profile") or {}
-    self.profiles[name]=local_profile if create and local_profile else cloud_profile
+    cloud_profile=dict(cloud_me.get("profile") or {})
+    # Recupera resgates antigos que ficaram apenas no arquivo local quando a API ignorava claimed_pass.
+    try:
+     merged_claims={int(t) for t in cloud_profile.get("claimed_pass",[])+local_profile.get("claimed_pass",[]) if 1<=int(t)<=30}
+     cloud_profile["claimed_pass"]=sorted(merged_claims)
+    except (TypeError,ValueError):cloud_profile["claimed_pass"]=[]
+    if create and local_profile:
+     local_profile=dict(local_profile);local_profile["claimed_pass"]=cloud_profile["claimed_pass"]
+     self.profiles[name]=local_profile
+    else:self.profiles[name]=cloud_profile
     # Use the server-issued immutable player ID, not a PC-local random ID.
     self.profiles[name]["id"]=cloud_me.get("player_id",result.get("player_id",self.profiles[name].get("id","--")))
     if cloud_me.get("role")=="owner":
