@@ -1,6 +1,6 @@
-import tkinter as tk, math, random, json, time, hashlib, os, uuid, urllib.request, urllib.error, urllib.parse, threading, ctypes, base64, io
+import tkinter as tk, math, random, json, time, hashlib, os, uuid, urllib.request, urllib.error, urllib.parse, threading, ctypes, base64, io, socket
 from tkinter import simpledialog, messagebox, ttk, filedialog
-from PIL import Image, ImageDraw, ImageTk
+from PIL import Image, ImageDraw, ImageTk, ImageOps
 try:
  import winsound
  import wave, array
@@ -301,7 +301,7 @@ class Game:
    avatar=None
    try:
     raw=v.get("avatar","")
-    if raw:avatar=ImageTk.PhotoImage(Image.open(io.BytesIO(base64.b64decode(raw.split(",",1)[-1]))).convert("RGB").resize((76,76)))
+    if raw:avatar=ImageTk.PhotoImage(ImageOps.fit(Image.open(io.BytesIO(base64.b64decode(raw.split(",",1)[-1]))).convert("RGB"),(76,76),method=Image.Resampling.LANCZOS))
    except Exception:pass
    if avatar:
     pic=tk.Label(win,image=avatar,bg="#151d36");pic.image=avatar;pic.pack(pady=8)
@@ -311,7 +311,7 @@ class Game:
    banner=None
    try:
     raw=v.get("banner","")
-    if raw:banner=ImageTk.PhotoImage(Image.open(io.BytesIO(base64.b64decode(raw.split(",",1)[-1]))).convert("RGB").resize((480,105)))
+    if raw:banner=ImageTk.PhotoImage(ImageOps.fit(Image.open(io.BytesIO(base64.b64decode(raw.split(",",1)[-1]))).convert("RGB"),(480,105),method=Image.Resampling.LANCZOS))
    except Exception:pass
    if banner:
     pic=tk.Label(win,image=banner,bg="#151d36");pic.image=banner;pic.pack(pady=5)
@@ -905,15 +905,49 @@ class Game:
    return ImageTk.PhotoImage(im)
   except Exception:return None
  def choose_profile_image(self,key):
-  path=filedialog.askopenfilename(parent=self.root,title="Escolher imagem",filetypes=[("Imagens","*.png *.jpg *.jpeg *.webp")])
+  path=filedialog.askopenfilename(parent=self.root,title="Escolher imagem",filetypes=[("Imagens","*.png *.jpg *.jpeg *.webp *.bmp")])
   if not path:return
   try:
-   im=Image.open(path).convert("RGB")
-   im.thumbnail((420,210) if key=="banner" else (256,256),Image.Resampling.LANCZOS)
-   out=io.BytesIO();im.save(out,format="JPEG",quality=78,optimize=True)
-   self.default_profile()[key]="data:image/jpeg;base64,"+base64.b64encode(out.getvalue()).decode("ascii")
-   self.save();self.menu("profile")
-  except Exception as e:messagebox.showerror("Imagem","Não foi possível usar essa imagem: "+str(e)[:120],parent=self.root)
+   source=Image.open(path).convert("RGB")
+   target=(512,512) if key=="avatar" else (1600,212)
+   ratio=target[0]/target[1]
+   base_w,base_h=source.size
+   if base_w/base_h>ratio:base_w=int(base_h*ratio)
+   else:base_h=int(base_w/ratio)
+   editor=tk.Toplevel(self.root);editor.title("Editar foto de perfil" if key=="avatar" else "Editar banner")
+   editor.configure(bg="#172326");editor.resizable(False,False);editor.transient(self.root);editor.grab_set()
+   preview_size=(360,360) if key=="avatar" else (480,64)
+   tk.Label(editor,text="AJUSTE O ENQUADRAMENTO",bg="#172326",fg="#b8d96b",font=("Arial",13,"bold")).pack(pady=(14,8))
+   canvas=tk.Canvas(editor,width=preview_size[0],height=preview_size[1],bg="#10191d",highlightthickness=1,highlightbackground="#55777a")
+   canvas.pack(padx=18,pady=8)
+   controls=tk.Frame(editor,bg="#172326");controls.pack(fill="x",padx=20)
+   vals={"zoom":tk.DoubleVar(value=1.0),"x":tk.DoubleVar(value=.5),"y":tk.DoubleVar(value=.5)}
+   photo=[None]
+   def render(*_):
+    z=vals["zoom"].get()
+    cw=max(1,int(base_w/z));ch=max(1,int(base_h/z))
+    cx=vals["x"].get()*source.width;cy=vals["y"].get()*source.height
+    left=max(0,min(source.width-cw,int(cx-cw/2)));top=max(0,min(source.height-ch,int(cy-ch/2)))
+    crop=source.crop((left,top,left+cw,top+ch)).resize(preview_size,Image.Resampling.LANCZOS)
+    photo[0]=ImageTk.PhotoImage(crop);canvas.delete("all");canvas.create_image(0,0,image=photo[0],anchor="nw")
+   def slider(label,key,frm,to,res):
+    row=tk.Frame(controls,bg="#172326");row.pack(fill="x",pady=2)
+    tk.Label(row,text=label,bg="#172326",fg="#e8f0ed",width=12,anchor="w").pack(side="left")
+    tk.Scale(row,from_=frm,to=to,resolution=res,orient="horizontal",variable=vals[key],command=render,bg="#172326",fg="#e8f0ed",troughcolor="#55777a",highlightthickness=0,length=320).pack(side="left",fill="x",expand=True)
+   slider("Zoom","zoom",1,3,.05);slider("Horizontal","x",0,1,.01);slider("Vertical","y",0,1,.01)
+   render()
+   buttons=tk.Frame(editor,bg="#172326");buttons.pack(pady=14)
+   def save_image():
+    z=vals["zoom"].get();cw=max(1,int(base_w/z));ch=max(1,int(base_h/z))
+    cx=vals["x"].get()*source.width;cy=vals["y"].get()*source.height
+    left=max(0,min(source.width-cw,int(cx-cw/2)));top=max(0,min(source.height-ch,int(cy-ch/2)))
+    final=source.crop((left,top,left+cw,top+ch)).resize(target,Image.Resampling.LANCZOS)
+    out=io.BytesIO();final.save(out,format="JPEG",quality=86,optimize=True)
+    self.default_profile()[key]="data:image/jpeg;base64,"+base64.b64encode(out.getvalue()).decode("ascii")
+    self.save();editor.destroy();self.menu("profile")
+   tk.Button(buttons,text="CANCELAR",command=editor.destroy,bg="#334448",fg="white",relief="flat",padx=18,pady=9).pack(side="left",padx=6)
+   tk.Button(buttons,text="SALVAR IMAGEM",command=save_image,bg="#b8d96b",fg="#10191d",font=("Arial",10,"bold"),relief="flat",padx=18,pady=9).pack(side="left",padx=6)
+  except Exception as e:messagebox.showerror("Imagem","Não foi possível abrir essa imagem: "+str(e)[:120],parent=self.root)
  def edit_profile(self):
   p=self.default_profile()
   bio=simpledialog.askstring("Sua bio","Escreva uma bio (até 180 caracteres):",initialvalue=p.get("bio",""),parent=self.root)
@@ -930,7 +964,7 @@ class Game:
   else:
    try:
     raw=p.get("banner","")
-    if raw:banner=ImageTk.PhotoImage(Image.open(io.BytesIO(base64.b64decode(raw.split(",",1)[-1]))).convert("RGB").resize((880,118)))
+    if raw:banner=ImageTk.PhotoImage(ImageOps.fit(Image.open(io.BytesIO(base64.b64decode(raw.split(",",1)[-1]))).convert("RGB"),(890,118),method=Image.Resampling.LANCZOS))
    except Exception:banner=None
   if banner:
    self.profile_banner_ref=banner;c.create_image(500,157,image=banner)
@@ -944,7 +978,7 @@ class Game:
   else:
    try:
     raw=p.get("avatar","")
-    if raw:avatar=ImageTk.PhotoImage(Image.open(io.BytesIO(base64.b64decode(raw.split(",",1)[-1]))).convert("RGB").resize((92,92)))
+    if raw:avatar=ImageTk.PhotoImage(ImageOps.fit(Image.open(io.BytesIO(base64.b64decode(raw.split(",",1)[-1]))).convert("RGB"),(92,92),method=Image.Resampling.LANCZOS))
    except Exception:avatar=None
   if avatar:
    self.profile_avatar_ref=avatar;c.create_image(112,235,image=avatar)
@@ -988,20 +1022,21 @@ class Game:
   self.cloud_async("POST","/friends/add",{"username":name},lambda r,e:messagebox.showinfo("Amizade","Pedido enviado!" if not e else str(e),parent=self.root))
  def lobby_ping_refresh(self):
   if getattr(self,"screen","")!="lobby" or not self.cloud_url:return
-  started=time.perf_counter()
   def worker():
    try:
-    req=urllib.request.Request(self.cloud_url+"/health?ping="+str(time.time_ns()),headers={"Cache-Control":"no-cache","User-Agent":"SuperCopaPixel"})
-    with urllib.request.urlopen(req,timeout=20) as r:
-     data=json.loads(r.read().decode("utf8"))
-     if not data.get("ok"):raise RuntimeError("API sem resposta")
-    ms=(time.perf_counter()-started)*1000;label=f"PING SERVIDOR: {ms:.0f} ms";color="#9eff9a" if ms<120 else "#ffe17b" if ms<260 else "#ff9b83"
+    host=urllib.parse.urlparse(self.cloud_url).hostname
+    if not host:raise RuntimeError("URL inválida")
+    started=time.perf_counter()
+    with socket.create_connection((host,443),timeout=5):pass
+    ms=(time.perf_counter()-started)*1000
+    label=f"PING REDE: {ms:.0f} ms"
+    color="#9eff9a" if ms<100 else "#ffe17b" if ms<220 else "#ff9b83"
    except Exception:
     ms=None;label="SERVIDOR: SEM RESPOSTA";color="#ff9b83"
    def done():
     if getattr(self,"screen","")=="lobby" and hasattr(self,"lobby_ping"):
      self.ping_ms=ms;self.c.itemconfigure(self.lobby_ping,text=label,fill=color)
-     self.root.after(15000,self.lobby_ping_refresh)
+     self.root.after(10000,self.lobby_ping_refresh)
    try:self.root.after(0,done)
    except Exception:pass
   threading.Thread(target=worker,daemon=True,name="LobbyPing").start()
