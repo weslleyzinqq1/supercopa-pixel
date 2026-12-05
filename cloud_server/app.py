@@ -229,7 +229,7 @@ class SquadJoinAccept(BaseModel):
     username:str=Field(min_length=3,max_length=16)
 
 @app.get("/health")
-def health(): return {"ok":True,"service":"Supercopa Pixel Cloud","version":"1.10.2","game_version":"4.4.4","ranks":RANKS}
+def health(): return {"ok":True,"service":"Supercopa Pixel Cloud","version":"1.10.3","game_version":"4.4.5","ranks":RANKS}
 @app.post("/register")
 def register(data:Credentials):
     salt=secrets.token_hex(16); hashed=pw_hash(data.password,salt); pid="SC-"+secrets.token_hex(4).upper()
@@ -748,6 +748,8 @@ def ranked_state_put(match_id:str,data:RankedStateUpdate,authorization:Optional[
                 patch["last_touch_side"]="b"
             if data.kick_power is not None:
                 patch["kick"]={"dx":data.kick_dx or 0.0,"dy":data.kick_dy or 0.0,"power":data.kick_power,"at":now}
+                patch["ball"]={"x":data.ball_x,"y":data.ball_y,"vx":data.ball_vx,"vy":data.ball_vy}
+                patch["ball_owner_side"]=None
                 patch["last_touch_side"]="b"
         cached["state"].update(patch)
         state_snapshot=copy.deepcopy(cached["state"])
