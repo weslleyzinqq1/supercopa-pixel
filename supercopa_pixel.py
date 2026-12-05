@@ -199,6 +199,9 @@ class Game:
   p=self.profile()
   p.setdefault("id","SC-"+uuid.uuid4().hex[:8].upper())
   for k,v in {"goals":0,"assists":0,"saves":0,"matches":0,"wins":0,"playtime_seconds":0,"coins":500,"rubies":0,"xp":0,"level":1,"claimed_pass":[],"inventory":["Sem acessório"],"owned_dribbles":["Pedalada"],"hair":"Curto Preto","shirt":"Padrão","accessory":"Sem acessório","dribble":"Pedalada","badges":[],"owned_celebrations":["Clássica"],"celebration":"Clássica"}.items():p.setdefault(k,v)
+  # Normaliza os níveis resgatados para evitar duplicidade entre perfil local e nuvem.
+  try:p["claimed_pass"]=sorted({int(t) for t in p.get("claimed_pass",[]) if 1<=int(t)<=30})
+  except (TypeError,ValueError):p["claimed_pass"]=[]
   if str(self.user).strip().lower()=="weslley":p["badges"]=list(self.BADGE_INFO.keys())
   self.save()
   return p
