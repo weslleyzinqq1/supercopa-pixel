@@ -19,11 +19,26 @@ TEAM_COLORS={
  "Ceará":("#111111","#ffffff"),"Vitória":("#d71920","#111111"),"Athletico-PR":("#111111","#d71920"),
  "Bragantino":("#ffffff","#d71920"),"Goiás":("#087a45","#ffffff")}
 TEAM_ABBR={"Flamengo":"FLA","Palmeiras":"PAL","São Paulo":"SPFC","Corinthians":"SCCP","Santos":"SAN","Vasco":"VAS","Botafogo":"BOT","Fluminense":"FLU","Grêmio":"GRE","Internacional":"INT","Atlético-MG":"CAM","Cruzeiro":"CRU","Bahia":"BAH","Fortaleza":"FOR","Sport":"SPT","Ceará":"CEA","Vitória":"VIT","Athletico-PR":"CAP","Bragantino":"RBB","Goiás":"GOI"}
+
+GAME_VERSION = '3.2.0'
+UPDATE_HISTORY = [('aaa3278', '2026-12-03', 'Primeira versão jogável do Supercopa Pixel'), ('f0e606c', '2026-12-03', 'Preparação do projeto e estrutura para hospedagem'), ('e324b38', '2026-12-03', 'Banco de dados PostgreSQL na nuvem'), ('2ada376', '2026-12-03', 'Configuração de hospedagem no Render'), ('9034d93', '2026-12-03', 'Conta proprietária e indicador de ping'), ('de76746', '2026-12-03', 'Primeiro pacote executável para Windows'), ('436811a', '2026-12-03', 'Lobby online e patente Bronze I'), ('8e1b323', '2026-12-03', 'Versão portátil para Windows'), ('bf45eb1', '2026-12-03', 'Modo ranqueado online 1v1'), ('74d3420', '2026-12-03', 'Melhorias na fila e na tela ranqueada'), ('83920b0', '2026-12-03', 'Sincronização dos chutes entre adversários'), ('6055fa6', '2026-12-03', 'Build Windows com modo ranqueado'), ('f870be7', '2026-12-03', 'Correções de acentuação e textos'), ('a3dcd5f', '2026-12-03', 'Conexão automática e central de configurações'), ('708f6b2', '2026-12-03', 'Trilha original, partículas e editor de controles'), ('767f1d3', '2026-12-03', 'Suporte a controles XInput'), ('95cfa6a', '2026-12-03', 'Ajustes dos analógicos e do gamepad'), ('37d6d24', '2026-12-03', 'Login salvo e correções de codificação'), ('70f2bee', '2026-12-03', 'Correção do último texto corrompido'), ('edec73f', '2026-12-03', 'Executável atualizado com login salvo'), ('690389f', '2026-12-03', 'Correção de símbolos e textos'), ('a8dca1c', '2026-12-03', 'Correção de caracteres e máscara de senha'), ('ec1f26e', '2026-12-03', 'Rankings globais e melhorias na corrida e nos gols'), ('2fef3df', '2026-12-03', 'Criação da versão Android'), ('a49d151', '2026-12-03', 'Correções nos tiros de meta e pênaltis'), ('52794c6', '2026-12-03', 'Compilação do APK Android'), ('69324b4', '2026-12-04', 'Correção das ferramentas de compilação Android'), ('f6253bf', '2026-12-04', 'Reinícios do goleiro e torcida animada'), ('bf911fd', '2026-12-04', 'Build Windows com goleiro e torcida'), ('69bfb81', '2026-12-04', 'Automação da compilação do APK no Codemagic'), ('821e24b', '2026-12-04', 'Primeira compilação Android pelo Codemagic'), ('786ab79', '2026-12-04', 'Otimização do render e FPS máximo como padrão'), ('4758f77', '2026-12-04', 'Correção da leitura do controle no ciclo de frames'), ('b5b8eef', '2026-12-04', 'Torcida otimizada e redução de picos de latência'), ('306522a', '2026-12-04', 'Verificação da nuvem e inicialização silenciosa no Discord'), ('2cb678b', '2026-12-04', 'Perfis sociais e ping no lobby'), ('aba7d69', '2026-12-04', 'Redesign do lobby e correção da carteira'), ('1285f7e', '2026-12-04', 'Acabamento da interface e insígnias da conta proprietária'), ('8d6995b', '2026-12-04', 'Editor de corte de avatar e medição de ping'), ('66d226f', '2026-12-04', 'Ajuste automático das imagens, gols restaurados e otimização'), ('ba267d1', '2026-12-04', 'Restauração dos gols e limpeza visual da torcida'), ('d824005', '2026-12-04', 'Área dos gols livre e traves redesenhadas'), ('a8eab27', '2026-12-04', 'Gols ampliados, cosméticos, comemorações e insígnias'), ('11ca534', '2026-12-04', 'Corredor dos gols ampliado na arquibancada'), ('f91e68a', '2026-12-04', 'Menu de pausa renovado para partidas online e offline'), ('dca0c85', '2026-12-05', 'Recompensas do passe salvas na nuvem'), ('04a609f', '2026-12-05', 'Pacotes Windows atualizados para o passe'), ('8b36f32', '2026-12-05', 'Recuperação das recompensas locais ao entrar'), ('76d138a', '2026-12-05', 'Builds Windows com recuperação do passe'), ('ab5a89c', '2026-12-05', 'Melhoria na cadência dos frames e redução do custo de renderização'), ('6932a48', '2026-12-05', 'Builds Windows após otimização de desempenho'), ('70a27c0', '2026-12-05', 'Organização de arquivos antigos de desenvolvimento'), ('1aaf377', '2026-12-05', 'Central social, lojas com rolagem e desafio de goleiro'), ('42a1b49', '2026-12-05', 'Pacotes Windows da super atualização social'), ('5757d05', '2026-12-05', 'Chat ranqueado e de squad com loja de reações'), ('58fe407', '2026-12-05', 'Reações com emojis exibidas sobre os jogadores')]
+
+def calculate_frame_schedule(limit,frame_start,frame_end,previous_deadline=0.0,previous_mode=None):
+ normalized=str(limit).strip().lower()
+ if normalized in ("ilimitado","maximo","máximo","unlimited","max"):
+  return 0,0.0,"max"
+ try:target=max(15,min(360,int(normalized)))
+ except (TypeError,ValueError):target=60
+ if previous_mode!=target:previous_deadline=0.0
+ interval=1.0/target
+ deadline=(previous_deadline if previous_deadline>0 else frame_start)+interval
+ if deadline<=frame_end:deadline=frame_end+interval
+ return max(0,int((deadline-frame_end)*1000.0)),deadline,target
 class Player:
  def __init__(self,t,x,y,r): self.t=t;self.x=x;self.y=y;self.vx=0.;self.vy=0.;self.r=r;self.gk=r==0;self.cd=0.;self.st=1.;self.steal=0.;self.steal_cd=0.;self.ai_tackle_t=0.;self.ai_tackle_cd=0.;self.ai_dribble_t=0.;self.ai_dribble_cd=0.;self.dribble_guard=0.;self.ai_style="Pedalada";self.slide_dir=(1.,0.)
 class Game:
  def __init__(self,root):
-  self.root=root;root.title("SUPER COPA PIXEL FOOTBALL");root.geometry("1000x650");root.resizable(True,True);root.configure(bg="#101426")
+  self.root=root;root.title("SUPER COPA PIXEL FOOTBALL • v3.2.0");root.geometry("1000x650");root.resizable(True,True);root.configure(bg="#101426")
   self.timer_resolution_active=False
   if os.name=="nt":
    try:
@@ -877,6 +892,7 @@ class Game:
   c.create_rectangle(350,12,650,66,fill="#101426",outline="#7ce7ff",width=2)
   c.create_text(500,27,text=f"{self.score[0]}  x  {self.score[1]}",font=("Arial",22,"bold"),fill="white")
   c.create_text(500,8,text=f"PING {self.ping_ms:.0f} ms" if self.ping_ms is not None else "PING --",font=("Arial",8,"bold"),fill="#9fffd0")
+  if self.settings.get("show_fps",True):c.create_text(78,50,text=f"FPS {self.fps:.0f}",font=("Arial",9,"bold"),fill="#9fffd0")
   c.create_text(500,51,text=f"{int(self.clock//60):02d}:{int(self.clock%60):02d}   •   RANQUEADA 1V1",font=("Arial",9,"bold"),fill="#ffe17b")
   c.create_text(500,615,text="WASD/SETAS MOVER  •  CLIQUE CHUTAR  •  E DESARMAR  •  ESC SAIR",font=("Arial",10,"bold"),fill="white")
   c.create_text(500,590,text=self.ranked_status,font=("Arial",10,"bold"),fill="#7ce7ff")
@@ -1127,11 +1143,11 @@ class Game:
    c.create_text(410,305,text="SEU CLUBE  \u2022  SUA SKIN  \u2022  SUA HIST\u00d3RIA",anchor="w",font=("Arial",8,"bold"),fill="#a8c5c3")
    # Navega\u00e7\u00e3o em cart\u00f5es
    c.create_text(30,350,text="CENTRAL DO JOGADOR",anchor="w",font=("Arial",14,"bold"),fill="#edf5f1")
-   buttons=[("\u25b6  JOGAR PARTIDA",self.choose_match),("PERSONALIZAR",lambda:self.menu("customize")),("PASSE DA TEMPORADA",lambda:self.menu("pass")),("ROLETA DA SORTE",lambda:self.menu("roulette")),("LOJA DE DRIBLES",lambda:self.menu("shop")),("COMEMORA\u00c7\u00d5ES",lambda:self.menu("celebrations")),("MEU PERFIL",lambda:self.menu("profile")),("JOGADORES / AMIGOS",lambda:self.menu("online")),("MINHA RANQUEADA",lambda:self.menu("ranked")),("TOPS GLOBAIS",lambda:self.menu("tops")),("LOJA DE EMOJIS",lambda:self.menu("emojis")),("CHAT DO SQUAD",self.open_squad_chat)]
+   buttons=[("\u25b6  JOGAR PARTIDA",self.choose_match),("PERSONALIZAR",lambda:self.menu("customize")),("PASSE DA TEMPORADA",lambda:self.menu("pass")),("ROLETA DA SORTE",lambda:self.menu("roulette")),("LOJA DE DRIBLES",lambda:self.menu("shop")),("COMEMORA\u00c7\u00d5ES",lambda:self.menu("celebrations")),("MEU PERFIL",lambda:self.menu("profile")),("JOGADORES / AMIGOS",lambda:self.menu("online")),("MINHA RANQUEADA",lambda:self.menu("ranked")),("TOPS GLOBAIS",lambda:self.menu("tops")),("LOJA DE EMOJIS",lambda:self.menu("emojis")),("CHAT DO SQUAD",self.open_squad_chat),("VER ATUALIZAÇÕES",self.open_update_history)]
    for i,(label,fn) in enumerate(buttons):
     col=i%5;row=i//5;x=120+col*190;y=415+row*72
     c.create_window(x,y,window=self.btn(label,fn),width=178,height=46)
-   c.create_window(880,590,window=self.btn("SAIR DA CONTA",self.logout),width=180,height=30)
+   c.create_window(880,620,window=self.btn("SAIR DA CONTA",self.logout),width=180,height=30)
    self.root.after(250,self.lobby_ping_refresh)
   elif screen=="emojis":
    p=self.default_profile();owned=p.setdefault("owned_emojis",list(self.EMOJI_STARTER));equipped=p.setdefault("equipped_emojis",list(self.EMOJI_STARTER))
@@ -1585,7 +1601,7 @@ class Game:
    for attempt in range(2):
     try:
      separator="&" if "?" in self.cloud_url else "?"
-     req=urllib.request.Request(self.cloud_url+"/health"+separator+"check="+str(int(time.time())),headers={"User-Agent":"SupercopaPixel/3.1","Cache-Control":"no-cache"})
+     req=urllib.request.Request(self.cloud_url+"/health"+separator+"check="+str(int(time.time())),headers={"User-Agent":"SupercopaPixel/"+GAME_VERSION,"Cache-Control":"no-cache"})
      with urllib.request.urlopen(req,timeout=18) as r:
       data=json.loads(r.read().decode("utf8"))
       if r.status==200 and data.get("ok") is True:
@@ -1619,7 +1635,7 @@ class Game:
   style=ttk.Style(win);style.theme_use("clam");style.configure("TNotebook",background="#101426",borderwidth=0);style.configure("TNotebook.Tab",background="#252e50",foreground="#eaf1ff",padding=(12,9),font=("Arial",9,"bold"));style.map("TNotebook.Tab",background=[("selected","#6258bd")],foreground=[("selected","white")])
   book=ttk.Notebook(win);book.pack(fill="both",expand=True,padx=14,pady=12)
   pages={}
-  for key,title in [("interface","Interface"),("audio","Música"),("graphics","Gráficos"),("vision","Visão"),("controls","Controles"),("updates","Atualizações"),("gameplay","Gameplay"),("online","Online"),("access","Acessibilidade")]:
+  for key,title in [("interface","Interface"),("audio","Música"),("graphics","Gráficos"),("vision","Visão"),("controls","Controles"),("updates","Atualizações"),("online","Online"),("access","Acessibilidade")]:
    f=tk.Frame(book,bg="#171f38");book.add(f,text=title);pages[key]=f
   def section(f,title,desc):
    tk.Label(f,text=title,bg="#171f38",fg="#7ce7ff",font=("Arial",14,"bold")).pack(anchor="w",padx=22,pady=(16,3))
@@ -1641,15 +1657,12 @@ class Game:
    v=tk.IntVar(value=int(self.settings.get(key,lo)))
    tk.Scale(row,from_=lo,to=hi,orient="horizontal",variable=v,bg="#171f38",fg="white",troughcolor="#35436d",highlightthickness=0,command=lambda x,k=key,var=v:self.settings.__setitem__(k,int(float(x)))).pack(fill="x")
    return v
-  section(pages["interface"],"Aparencia","Escolha como o Supercopa Pixel aparece.")
-  choice(pages["interface"],"Tema","theme",["Neon","Escuro","Claro"])
-  slider(pages["interface"],"Escala da interface (%)","ui_scale",80,130)
+  section(pages["interface"],"Interface da partida","Indicadores que aparecem durante o jogo.")
   check(pages["interface"],"Mostrar FPS durante a partida","show_fps")
-  check(pages["interface"],"Textos maiores","large_text")
+  tk.Label(pages["interface"],text="O indicador de FPS aparece no placar da partida e na ranqueada.",bg="#171f38",fg="#b8c6e8",font=("Arial",9),wraplength=680,justify="left").pack(anchor="w",padx=24,pady=6)
   section(pages["audio"],"Trilha sonora original","Musica chiptune criada para o Supercopa Pixel, sem samples ou melodias comerciais.")
   check(pages["audio"],"Tocar musica de fundo","music_enabled")
   slider(pages["audio"],"Volume da musica (%)","music_volume",0,100)
-  slider(pages["audio"],"Volume dos efeitos (%)","sfx_volume",0,100)
   def test_music():
    self.apply_audio()
    audio_msg.config(text="Trilha original tocando." if self.music_playing else "Musica pausada ou indisponivel.")
@@ -1657,13 +1670,11 @@ class Game:
   audio_msg=tk.Label(pages["audio"],text="Arquivo: supercopa_original.wav",bg="#171f38",fg="#c2cdeb");audio_msg.pack(anchor="w",padx=24)
   section(pages["graphics"],"Desempenho e efeitos","Particulas, qualidade e limite de quadros.")
   choice(pages["graphics"],"Qualidade grafica","graphics_quality",["Baixa","Media","Alta","Maxima"])
-  choice(pages["graphics"],"Limite de FPS","target_fps",["30","60","90","120","Ilimitado"])
+  choice(pages["graphics"],"Limite de FPS","target_fps",["30","60","90","120","144","165","240","Ilimitado"])
   check(pages["graphics"],"Particulas e efeitos visuais","particles")
-  check(pages["graphics"],"Reduzir efeitos para melhorar desempenho","reduce_motion")
-  section(pages["vision"],"Tela e camera","Personalize a apresentacao da partida.")
+  tk.Label(pages["graphics"],text="Ilimitado usa o máximo que o PC conseguir renderizar. O limite escolhido é aplicado no próximo frame.",bg="#171f38",fg="#b8c6e8",font=("Arial",9),wraplength=680,justify="left").pack(anchor="w",padx=24,pady=6)
+  section(pages["vision"],"Tela","Escolha como a janela do jogo será exibida.")
   choice(pages["vision"],"Modo de tela","display_mode",["Janela","Maximizada","Tela cheia"])
-  slider(pages["vision"],"Zoom da camera (%)","camera_zoom",80,130)
-  check(pages["vision"],"Reduzir tremor de camera","reduce_camera_shake")
   section(pages["controls"],"Editor de controles","Teclado configuravel + controle USB/Bluetooth compativel com XInput.")
   pad_info=tk.Label(pages["controls"],text="CONTROLE: analógico esquerdo move suavemente | clique no analógico esquerdo (L3) corre | X chuta (segure para carregar) | A passe | Y drible | B troca jogador | RT carrinho/defesa | LB pede bola | RB comemora | START pausa | analógico direito mira",bg="#202b49",fg="#b8eaff",font=("Arial",9,"bold"),wraplength=720,justify="left",padx=10,pady=8)
   pad_info.pack(fill="x",padx=22,pady=(5,8))
@@ -1673,7 +1684,8 @@ class Game:
    button.config(text="Pressione uma tecla...")
    def got(event):
     key=event.keysym.lower()
-    if key in ("escape","tab","return"):return "break"
+    if key in ("escape","tab","return"):
+     button.config(text="Alterar");win.unbind("<KeyPress>");return "break"
     self.keybinds[action]=key;bind_labels[action].config(text=key.upper())
     button.config(text="Alterar")
     win.unbind("<KeyPress>")
@@ -1686,30 +1698,72 @@ class Game:
    bind_labels[action]=tk.Label(row,text=self.keybinds.get(action,"?").upper(),bg="#252e50",fg="#7ce7ff",width=10);bind_labels[action].pack(side="right",padx=8)
    b=tk.Button(row,text="Alterar",command=lambda a=action: capture(a,bind_buttons[a]),bg="#35436d",fg="white",relief="flat",width=12)
    b.pack(side="right");bind_buttons[action]=b
-  section(pages["updates"],"Atualizacoes e verificacao","Confira se o servico online esta respondendo.")
-  update_status=tk.Label(pages["updates"],text="Pronto para verificar.",bg="#171f38",fg="#c2cdeb",font=("Arial",10));update_status.pack(anchor="w",padx=24,pady=10)
+  section(pages["updates"],"Histórico oficial de atualizações","Todas as mudanças registradas no projeto, desde o primeiro commit.")
+  version_card=tk.Frame(pages["updates"],bg="#202b49",highlightbackground="#70dfff",highlightthickness=1)
+  version_card.pack(fill="x",padx=22,pady=8)
+  tk.Label(version_card,text="SUPER UPDATE  •  VERSÃO "+GAME_VERSION,bg="#202b49",fg="#7ce7ff",font=("Arial",15,"bold")).pack(anchor="w",padx=14,pady=(10,3))
+  tk.Label(version_card,text="FPS com limite real • configurações revisadas • histórico completo e navegável",bg="#202b49",fg="#e8efff",font=("Arial",9),wraplength=650,justify="left").pack(anchor="w",padx=14,pady=(0,10))
+  tk.Label(pages["updates"],text=f"{len(UPDATE_HISTORY)} registros anteriores + esta versão",bg="#171f38",fg="#b8c6e8",font=("Arial",9,"bold")).pack(anchor="w",padx=24,pady=5)
+  tk.Button(pages["updates"],text="ABRIR HISTÓRICO COMPLETO",command=self.open_update_history,bg="#7ce7ff",fg="#101426",relief="flat",font=("Arial",10,"bold"),padx=14,pady=9).pack(anchor="w",padx=24,pady=8)
+  update_status=tk.Label(pages["updates"],text="Servidor: pronto para verificar.",bg="#171f38",fg="#c2cdeb",font=("Arial",9));update_status.pack(anchor="w",padx=24,pady=5)
   def verify():
-   update_status.config(text="Verificando...",fg="#ffe58a")
+   update_status.config(text="Verificando servidor...",fg="#ffe58a")
    def task():
     try:
-     with urllib.request.urlopen(self.cloud_url+"/health",timeout=20) as r:r.read()
-     msg="API online e respondendo.";color="#9ef2b0"
-    except Exception as e:msg="Falha na conexao: "+str(e)[:100];color="#ffb18e"
+     req=urllib.request.Request(self.cloud_url+"/health",headers={"User-Agent":"SupercopaPixel/"+GAME_VERSION})
+     with urllib.request.urlopen(req,timeout=20) as r:
+      data=json.loads(r.read().decode("utf-8"))
+      msg="Servidor online e respondendo." if r.status==200 and data.get("ok") else "Servidor respondeu, mas não confirmou saúde."
+      color="#9ef2b0" if r.status==200 and data.get("ok") else "#ffcf83"
+    except Exception as e:msg="Falha na conexão: "+str(e)[:100];color="#ffb18e"
     try:win.after(0,lambda:update_status.config(text=msg,fg=color))
     except Exception:pass
    threading.Thread(target=task,daemon=True).start()
-  tk.Button(pages["updates"],text="VERIFICAR AGORA",command=verify,bg="#7ce7ff",fg="#101426",relief="flat",padx=12,pady=8).pack(anchor="w",padx=24)
-  section(pages["gameplay"],"Jogabilidade","Preferencias extras.")
-  check(pages["gameplay"],"Reconectar automaticamente","auto_reconnect")
-  check(pages["gameplay"],"Assistencia de mira experimental","aim_assist")
+  tk.Button(pages["updates"],text="TESTAR CONEXÃO DO SERVIDOR",command=verify,bg="#35436d",fg="white",relief="flat",padx=12,pady=8).pack(anchor="w",padx=24,pady=5)
   section(pages["online"],"Conexao automatica","O jogo conecta ao servidor oficial ao iniciar.")
   tk.Label(pages["online"],text=self.cloud_url,bg="#252e50",fg="#9ef2b0",font=("Consolas",10),padx=10,pady=10).pack(fill="x",padx=24,pady=8)
-  section(pages["access"],"Acessibilidade","Ajustes de conforto visual.")
-  choice(pages["access"],"Filtro de cores","colorblind_mode",["Desativado","Protanopia","Deuteranopia","Tritanopia"])
-  check(pages["access"],"Reduzir animacoes","reduce_motion")
+  section(pages["access"],"Acessibilidade","Reduza os efeitos visuais animados para uma experiência mais confortável.")
+  check(pages["access"],"Reduzir animações e partículas","reduce_motion")
   footer=tk.Frame(win,bg="#101426");footer.pack(fill="x",padx=14,pady=(0,12))
-  tk.Button(footer,text="RESTAURAR PADROES",command=lambda:(self.settings.update({"theme":"Neon","ui_scale":100,"show_fps":True,"music_enabled":True,"music_volume":45,"sfx_volume":75,"graphics_quality":"Alta","target_fps":"Ilimitado","particles":True,"display_mode":"Janela","reduce_motion":False}),self.keybinds.update({"up":"w","down":"s","left":"a","right":"d","shoot":"f","pass":"v","tackle":"e","dribble":"q","celebrate":"x","request":"c","switch":"tab","sprint":"shift_l"}),win.destroy(),self.open_settings()),bg="#303b5f",fg="white",relief="flat",padx=12,pady=9).pack(side="left")
+  tk.Button(footer,text="RESTAURAR PADRÕES",command=lambda:self.reset_settings(win),bg="#303b5f",fg="white",relief="flat",padx=12,pady=9).pack(side="left")
   tk.Button(footer,text="SALVAR E APLICAR",command=lambda:(self.save_settings(),self.apply_settings(),self.apply_audio(),win.destroy()),bg="#7ce7ff",fg="#11182d",font=("Arial",10,"bold"),relief="flat",padx=16,pady=9).pack(side="right")
+ def reset_settings(self,win=None):
+  defaults={"show_fps":True,"music_enabled":True,"music_volume":45,"graphics_quality":"Alta","target_fps":"Ilimitado","particles":True,"reduce_motion":False,"display_mode":"Janela"}
+  self.settings.update(defaults)
+  self.keybinds={"up":"w","down":"s","left":"a","right":"d","shoot":"f","pass":"v","tackle":"e","dribble":"q","celebrate":"x","request":"c","switch":"tab","sprint":"shift_l"}
+  self.save_settings();self.apply_settings();self.apply_audio()
+  if win is not None:
+   try:win.destroy()
+   except Exception:pass
+   self.open_settings()
+ def open_update_history(self):
+  win=tk.Toplevel(self.root);win.title("Supercopa Pixel • Histórico de atualizações");win.geometry("780x650");win.minsize(650,500);win.configure(bg="#101426");win.transient(self.root)
+  header=tk.Frame(win,bg="#182746",highlightbackground="#70dfff",highlightthickness=1);header.pack(fill="x",padx=14,pady=(14,9))
+  tk.Label(header,text="SUPER COPA PIXEL",bg="#182746",fg="#8feaff",font=("Arial",10,"bold")).pack(anchor="w",padx=18,pady=(12,2))
+  tk.Label(header,text="HISTÓRICO DE UPDATES",bg="#182746",fg="white",font=("Arial",21,"bold")).pack(anchor="w",padx=18)
+  tk.Label(header,text=f"VERSÃO ATUAL {GAME_VERSION}   •   {len(UPDATE_HISTORY)+1} REGISTROS   •   DESDE O PRIMEIRO COMMIT",bg="#182746",fg="#b8c6e8",font=("Arial",9,"bold")).pack(anchor="w",padx=18,pady=(4,12))
+  shell=tk.Frame(win,bg="#101426");shell.pack(fill="both",expand=True,padx=14,pady=(0,14))
+  cv=tk.Canvas(shell,bg="#101426",highlightthickness=0);bar=tk.Scrollbar(shell,orient="vertical",command=cv.yview)
+  inner=tk.Frame(cv,bg="#101426");window=cv.create_window((0,0),window=inner,anchor="nw")
+  inner.bind("<Configure>",lambda e:cv.configure(scrollregion=cv.bbox("all")))
+  cv.bind("<Configure>",lambda e:cv.itemconfigure(window,width=e.width))
+  cv.configure(yscrollcommand=bar.set);cv.pack(side="left",fill="both",expand=True);bar.pack(side="right",fill="y")
+  current=tk.Frame(inner,bg="#202b49",highlightbackground="#70dfff",highlightthickness=2,padx=14,pady=12)
+  current.pack(fill="x",padx=5,pady=(4,10))
+  tk.Label(current,text="● VERSÃO ATUAL  •  "+GAME_VERSION,bg="#202b49",fg="#8feaff",font=("Arial",12,"bold")).pack(anchor="w")
+  tk.Label(current,text="SUPER UPDATE: FPS 30/60/90/120/144/165/240 e modo máximo sem limite artificial; menu de configurações revisado; histórico completo dentro do jogo.",bg="#202b49",fg="#f0f4ff",font=("Arial",10),wraplength=650,justify="left").pack(anchor="w",pady=(6,0))
+  for index,(commit,date,title) in enumerate(reversed(UPDATE_HISTORY)):
+   card=tk.Frame(inner,bg="#18213a",highlightbackground="#354b79",highlightthickness=1,padx=12,pady=9)
+   card.pack(fill="x",padx=5,pady=4)
+   top=tk.Frame(card,bg="#18213a");top.pack(fill="x")
+   tk.Label(top,text=date,bg="#18213a",fg="#8feaff",font=("Arial",8,"bold")).pack(side="left")
+   tk.Label(top,text=commit,bg="#18213a",fg="#8292b7",font=("Consolas",8)).pack(side="right")
+   tk.Label(card,text=title,bg="#18213a",fg="#f1f5ff",font=("Arial",10,"bold"),wraplength=660,justify="left").pack(anchor="w",pady=(4,0))
+  def wheel(event):
+   try:cv.yview_scroll(int(-1*(event.delta/120)),"units")
+   except Exception:pass
+  cv.bind("<MouseWheel>",wheel);inner.bind("<MouseWheel>",wheel)
+  tk.Button(win,text="FECHAR",command=win.destroy,bg="#35436d",fg="white",relief="flat",padx=18,pady=8).pack(pady=(0,12))
  def apply_settings(self):
   mode=self.settings.get("display_mode","Janela")
   self.set_display_mode({"Janela":"window","Maximizada":"bordered","Tela cheia":"fullscreen"}.get(mode,"window"))
@@ -2505,7 +2559,10 @@ class Game:
   c.create_text(54,25,text=self.blue.get().upper(),anchor="w",font=("Arial",12,"bold"),fill="#70c4ff")
   c.create_text(500,25,text=f"{self.score[0]}  -  {self.score[1]}",font=("Arial",23,"bold"),fill="white")
   c.create_text(946,25,text=self.red.get().upper(),anchor="e",font=("Arial",12,"bold"),fill="#ff8585")
-  c.create_text(500,10,text=f"FPS {self.fps:.0f}  |  PING {self.ping_ms:.0f} ms" if self.ping_ms is not None else f"FPS {self.fps:.0f}  |  PING --",font=("Arial",8,"bold"),fill="#9fffd0")
+  if self.settings.get("show_fps",True):
+   c.create_text(500,10,text=f"FPS {self.fps:.0f}  |  PING {self.ping_ms:.0f} ms" if self.ping_ms is not None else f"FPS {self.fps:.0f}  |  PING --",font=("Arial",8,"bold"),fill="#9fffd0")
+  else:
+   c.create_text(500,10,text=f"PING {self.ping_ms:.0f} ms" if self.ping_ms is not None else "PING --",font=("Arial",8,"bold"),fill="#9fffd0")
   if self.team_imgs.get(self.red.get()):c.create_image(976,32,image=self.team_imgs[self.red.get()])
   c.create_text(500,52,text=f"{int(self.clock//60):02d}:{int(self.clock%60):02d}",font=("Arial",11,"bold"),fill="#e1f2bf")
   stamina=self.ps[self.active].st
@@ -2554,6 +2611,10 @@ class Game:
    self.discord_last_activity=activity
    rpc.set_activity(details,state)
  def tick(self):
+  deadline=getattr(self,"_next_frame_at",0.0)
+  if deadline>0:
+   remaining=deadline-time.perf_counter()
+   if remaining>0:time.sleep(remaining)
   now=time.perf_counter();raw_dt=max(0.000001,now-self.last);dt=min(.04,raw_dt);self.last=now
   try:self.controller_poll()
   except Exception as e:print("Controller input:",e)
@@ -2576,14 +2637,11 @@ class Game:
   elif self.running and not self.paused:self.update(dt)
   if self.running and not getattr(self,"ranked_game",False):self.draw()
   self.update_discord_presence()
-  limit=str(self.settings.get("target_fps","60"))
-  if limit=="Ilimitado":limit="60"
-  target_fps=max(30,min(60,int(limit)))
-  # Compensa o tempo gasto no update/render. Antes, o jogo esperava 16 ms DEPOIS
-  # de desenhar, somando renderizacao + espera e derrubando 60 FPS para ~40.
-  frame_budget=1000.0/target_fps
-  frame_work_ms=(time.perf_counter()-now)*1000.0
-  delay=max(1,int(frame_budget-frame_work_ms))
+  limit=self.settings.get("target_fps","Ilimitado")
+  finished=time.perf_counter()
+  delay,self._next_frame_at,self._scheduled_fps=calculate_frame_schedule(
+   limit,now,finished,getattr(self,"_next_frame_at",0.0),getattr(self,"_scheduled_fps",None))
+  # O deadline é conferido no início do próximo tick para compensar a precisão do after do Windows.
   self.root.after(delay,self.tick)
 if __name__=="__main__":
  root=tk.Tk();game=Game(root)
