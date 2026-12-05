@@ -578,6 +578,10 @@ class Game:
    c.create_oval(q.x-18,q.y-25,q.x+18,q.y+25,outline="#f3ff83" if i==self.active else "#ffffff",width=2)
    c.create_text(q.x,q.y-36,text=self.user if i==self.active else self.ranked_opponent,font=("Arial",9,"bold"),fill="white")
   b=self.ball;c.create_oval(b["x"]-9,b["y"]-9,b["x"]+9,b["y"]+9,fill="#fff4d0",outline="#1b2434",width=2)
+  c.create_rectangle(0,0,W,67,fill="#101a2b",outline="#6fe8ff",width=2)
+  c.create_text(500,24,text=f"RANQUEADA  •  {self.score[0]} x {self.score[1]}  •  {int(self.clock//60):02d}:{int(self.clock%60):02d}",font=("Arial",15,"bold"),fill="white")
+  c.create_text(500,48,text=f"VOCÊ: {self.user}     ADVERSÁRIO: {self.ranked_opponent}     ESC: MENU",font=("Arial",9,"bold"),fill="#a9d9ef")
+  if self.paused:self.draw_pause_menu()
   c.create_rectangle(350,12,650,66,fill="#101426",outline="#7ce7ff",width=2)
   c.create_text(500,27,text=f"{self.score[0]}  x  {self.score[1]}",font=("Arial",22,"bold"),fill="white")
   c.create_text(500,8,text=f"PING {self.ping_ms:.0f} ms" if self.ping_ms is not None else "PING --",font=("Arial",8,"bold"),fill="#9fffd0")
@@ -1705,6 +1709,7 @@ class Game:
   c.create_window(500,465,window=self.btn("▶ COMEÇAR PARTIDA",self.start),width=260,height=48)
   c.create_window(500,515,window=self.btn("VOLTAR AO LOBBY",lambda:self.menu("lobby")),width=220,height=38)
  def start(self):
+  self.ranked_game=False;self.pause_origin="offline";self.keys.clear()
   self.clear_widgets();self.c.delete("all");self.score=[0,0];self.clock=180.;self.charge=0.;self.charging=False;self.toast="";self.toast_t=0;self.tackle_cd=0.;self.dribble_cd=0.;self.slide_t=0.;self.dribble_t=0.;self.slide_dir=(1.,0.);self.anim_t=0.;self.goal_t=0.;self.goal_team=0;self.goal_scorer=""
   self.ps=[];spots=[[(105,325),(280,205),(280,445),(455,245),(455,405)],[(895,325),(720,205),(720,445),(545,245),(545,405)]]
   for t in (0,1):
@@ -1716,6 +1721,40 @@ class Game:
   self.gk_action_t=0.;self.gk_action="";self.emote_t=0.;self.sprint_toggle=False;self.pad_sprint_toggle=False;self.playtime_save_t=0.;self.setpiece_t=0.;self.setpiece_kind=""
   for q in self.ps:q.leap_t=0.;q.dive_dir=(0.,0.)
   self.ball={"x":474.,"y":245.,"vx":0.,"vy":0.,"o":self.ps[3]};self.lasttouch=self.ps[3];self.lastpass=None;self.running=True;self.paused=False;self.last=time.perf_counter();self.setpiece_t=0.;self.setpiece_kind=""
+ def pause_action(self,action):
+  if action=="resume":
+   self.paused=False;self.last=time.perf_counter();self.keys.clear();return
+  if action=="restart":
+   if getattr(self,"ranked_game",False):return
+   self.paused=False;self.keys.clear();self.start();return
+  if action=="settings":
+   self.open_settings();return
+  if action=="lobby":
+   self.paused=False;self.running=False;self.ranked_game=False;self.keys.clear();self.menu("lobby");return
+  if action=="exit":
+   self.paused=False;self.running=False;self.ranked_game=False;self.keys.clear();self.menu("ranked");return
+ def draw_pause_menu(self):
+  c=self.c
+  c.create_rectangle(0,0,W,H,fill="#050b16",stipple="gray50",outline="")
+  c.create_rectangle(286,105,714,555,fill="#101a2b",outline="#6fe8ff",width=3)
+  c.create_rectangle(296,115,704,545,outline="#344b6d",width=2)
+  c.create_text(500,150,text="JOGO PAUSADO",font=("Arial",25,"bold"),fill="#f1f7ff")
+  c.create_text(500,180,text="Supercopa Pixel  •  ESC para continuar",font=("Arial",10,"bold"),fill="#8da9c8")
+  actions=[("CONTINUAR","resume","#1d7890"),]
+  if not getattr(self,"ranked_game",False):
+   actions.append(("RECOMEÇAR PARTIDA","restart","#9b6b28"))
+  actions += [("CONFIGURAÇÕES","settings","#394f83")]
+  if getattr(self,"ranked_game",False):
+   actions += [("SAIR DA PARTIDA","exit","#873f55")]
+  actions += [("VOLTAR AO LOBBY","lobby","#286d56")]
+  start_y=235
+  for i,(label,action,color) in enumerate(actions):
+   y=start_y+i*66
+   tag="pause_"+action
+   c.create_rectangle(355,y,645,y+48,fill=color,outline="#d8f5ff",width=2,tags=(tag,))
+   c.create_rectangle(361,y+5,639,y+43,outline="#ffffff",width=1,tags=(tag,))
+   c.create_text(500,y+24,text=label,font=("Arial",12,"bold"),fill="white",tags=(tag,))
+   c.tag_bind(tag,"<Button-1>",lambda e,a=action:self.pause_action(a))
  def key_release(self,e):
   k=e.keysym.lower();self.keys.discard(k)
   if k==self.keybinds.get("shoot","f") and self.running and self.charging and not self.paused:
@@ -1745,8 +1784,9 @@ class Game:
  def down(self,e):
   k=e.keysym.lower();was_down=k in self.keys;self.keys.add(k)
   if getattr(self,"ranked_game",False):
-   if k=="escape":
-    self.ranked_game=False;self.running=False;self.menu("ranked");return
+   if k=="escape" and self.running:
+    self.paused=not self.paused;self.last=time.perf_counter();self.keys.clear()
+    return
    if k=="e":
     p=self.ps[self.active];other=self.ps[1-self.active]
     if math.hypot(p.x-other.x,p.y-other.y)<55 and math.hypot(p.x-self.ball["x"],p.y-self.ball["y"])>24:
@@ -1760,7 +1800,8 @@ class Game:
    self.toast="CORRIDA LIGADA" if self.sprint_toggle else "CORRIDA DESLIGADA";self.toast_t=.65
   if k=="f11":self.set_display_mode("fullscreen");return
   if k=="f10":self.set_display_mode("bordered" if self.display_mode!="bordered" else "window");return
-  if k=="escape" and self.running:self.paused=not self.paused;self.last=time.perf_counter()
+  if k=="escape" and self.running:
+   self.paused=not self.paused;self.last=time.perf_counter();self.keys.clear()
   elif k==self.keybinds.get("switch","tab") and self.running:self.switch()
   elif k==self.keybinds.get("tackle","e") and self.running and not self.paused:
    self.goalkeeper_action("dive") if self.is_goalkeeper else self.tackle()
@@ -2182,7 +2223,7 @@ class Game:
    if icon:c.create_image(303,113,image=icon)
    c.create_text(500,114,text=("DE "+self.goal_scorer.upper()) if self.goal_team==0 else ("GOL DO "+team.upper()),font=("Arial",10,"bold"),fill="white")
    c.create_text(690,114,text=f"{self.score[0]} x {self.score[1]}",font=("Arial",11,"bold"),fill="#7ce7ff")
-  if self.paused:c.create_rectangle(0,0,W,H,fill="#07110d",stipple="gray50",outline="");c.create_text(500,300,text="PAUSADO  •  ESC PARA VOLTAR",font=("Arial",25,"bold"),fill="#e5f5a0")
+  if self.paused:self.draw_pause_menu()
   if self.toast_t and self.goal_t<=0:c.create_text(500,110,text=self.toast,font=("Arial",25,"bold"),fill="#f4ffb5")
  def update_discord_presence(self):
   rpc=getattr(self,"discord_presence",None)
