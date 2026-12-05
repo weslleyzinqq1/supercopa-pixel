@@ -1,3 +1,11 @@
+## Versao 4.7.1
+
+- Corrigidos textos quebrados e raridades das cartas no cliente e na API.
+- Cartas redesenhadas com moldura metalica, retrato do jogador, selo de overall, faixa de raridade e paineis de gols, assistencias e defesas.
+- Inventario agora mostra um provador visual do personagem com cabelo, camisa e acessorio equipado.
+- Arraste o boneco ou use os controles de giro para conferir frente e costas.
+- API 1.13.3.
+
 ## Versao 4.7.0
 
 - Corrigido o empacotamento do Pillow (PIL) no executavel Windows.

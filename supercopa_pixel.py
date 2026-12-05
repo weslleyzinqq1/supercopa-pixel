@@ -26,8 +26,19 @@ TEAM_COLORS={
  "Bragantino":("#ffffff","#d71920"),"Goiás":("#087a45","#ffffff")}
 TEAM_ABBR={"Flamengo":"FLA","Palmeiras":"PAL","São Paulo":"SPFC","Corinthians":"SCCP","Santos":"SAN","Vasco":"VAS","Botafogo":"BOT","Fluminense":"FLU","Grêmio":"GRE","Internacional":"INT","Atlético-MG":"CAM","Cruzeiro":"CRU","Bahia":"BAH","Fortaleza":"FOR","Sport":"SPT","Ceará":"CEA","Vitória":"VIT","Athletico-PR":"CAP","Bragantino":"RBB","Goiás":"GOI"}
 
-GAME_VERSION = '4.7.0'
-UPDATE_HISTORY = [('v4.7.0', '2026-12-05', 'Inventario redesenhado, Card Market com 120 cartas e carta OWNER; correcao do Pillow no build'), ('v4.6.1', '2026-12-05', 'Loja rotativa: precos e raridades definidos pela API, categorias estaveis e pacotes de rubis preparados'), ('v4.6.0', '2026-12-05', 'Loja rotativa com 100 cosméticos, vitrine a cada 2h e compras validadas na nuvem'),('v4.5.0', '2026-12-05', 'Super Update: fila humana com presenca ativa, saida central sincronizada e goleiros presos a area'), ('v4.4.8', '2026-12-05', 'Matchmaking somente com adversario ativo, cronometro sincronizado e goleiros mais lentos'), ('v4.4.7', '2026-12-05', 'Corrige crash da posse inicial da bola quando nao existe ultimo toque'), ('v4.4.6', '2026-12-05', 'Fila exige jogador procurando ativamente e bola local nao sofre rollback de snapshots'), ('v4.4.5', '2026-12-05', 'Fila ranqueada valida jogadores humanos online e corrige sincronizacao da bola'), ('v4.4.4', '2026-12-05', 'Ranked sem contas bot e sincronizacao da posse da bola nos dois lados'), ('v4.4.3', '2026-12-05', 'Revisao final dos textos e acentos da interface'), ('v4.4.2', '2026-12-05', 'Fila ranqueada sincronizada, prote??o contra partida duplicada, FPS vis?vel e textos corrigidos'), ('v4.4.1', '2026-12-05', 'Fly.io como servidor principal, seletor Fly/Render e conexao ranqueada persistente'), ('v4.4.0', '2026-12-05', 'Ranqueada com motor normal, dois humanos e apenas goleiros IA'), ('v4.3.7', '2026-12-05', 'Corre??o de valida??o do nome de usu?rio no login da nuvem'), ('v4.3.6', '2026-12-05', 'Estado da ranqueada em memoria no servidor, snapshots no banco em segundo plano e sincronizacao mais frequente'), ('v4.3.5', '2026-12-05', 'Conex?es HTTPS persistentes para reduzir handshake TLS em cada pacote da ranqueada'), ('v4.3.4', '2026-12-05', 'Fila OWNER com advers?rio humano ?nico e diagn?stico separado de ping de rede e sincroniza??o'), ('v4.3.3', '2026-12-05', 'Ranqueada com goleiros automáticos, escanteios, torcida e sincronização mais leve'), ('v4.3.2', '2026-12-05', 'Atualizador automático e otimização da medição de ping na ranqueada'), ('v4.3.1', '2026-12-05', 'Atualizador automático: verifica novas versões no GitHub e instala sem baixar ZIP manualmente'), ('v4.3.0', '2026-12-05', 'Discord Rich Presence com patente, pontos e progresso; identidade visual Supercopa Pixel 2'), ('aaa3278', '2026-12-03', 'Primeira versão jogável do Supercopa Pixel'), ('f0e606c', '2026-12-03', 'Preparação do projeto e estrutura para hospedagem'), ('e324b38', '2026-12-03', 'Banco de dados PostgreSQL na nuvem'), ('2ada376', '2026-12-03', 'Configuração de hospedagem no Render'), ('9034d93', '2026-12-03', 'Conta proprietária e indicador de ping'), ('de76746', '2026-12-03', 'Primeiro pacote executável para Windows'), ('436811a', '2026-12-03', 'Lobby online e patente Bronze I'), ('8e1b323', '2026-12-03', 'Versão portátil para Windows'), ('bf45eb1', '2026-12-03', 'Modo ranqueado online 1v1'), ('74d3420', '2026-12-03', 'Melhorias na fila e na tela ranqueada'), ('83920b0', '2026-12-03', 'Sincronização dos chutes entre adversários'), ('6055fa6', '2026-12-03', 'Build Windows com modo ranqueado'), ('f870be7', '2026-12-03', 'Correções de acentuação e textos'), ('a3dcd5f', '2026-12-03', 'Conexão automática e central de configurações'), ('708f6b2', '2026-12-03', 'Trilha original, partículas e editor de controles'), ('767f1d3', '2026-12-03', 'Suporte a controles XInput'), ('95cfa6a', '2026-12-03', 'Ajustes dos analógicos e do gamepad'), ('37d6d24', '2026-12-03', 'Login salvo e correções de codificação'), ('70f2bee', '2026-12-03', 'Correção do último texto corrompido'), ('edec73f', '2026-12-03', 'Executável atualizado com login salvo'), ('690389f', '2026-12-03', 'Correção de símbolos e textos'), ('a8dca1c', '2026-12-03', 'Correção de caracteres e máscara de senha'), ('ec1f26e', '2026-12-03', 'Rankings globais e melhorias na corrida e nos gols'), ('2fef3df', '2026-12-03', 'Criação da versão Android'), ('a49d151', '2026-12-03', 'Correções nos tiros de meta e pênaltis'), ('52794c6', '2026-12-03', 'Compilação do APK Android'), ('69324b4', '2026-12-04', 'Correção das ferramentas de compilação Android'), ('f6253bf', '2026-12-04', 'Reinícios do goleiro e torcida animada'), ('bf911fd', '2026-12-04', 'Build Windows com goleiro e torcida'), ('69bfb81', '2026-12-04', 'Automação da compilação do APK no Codemagic'), ('821e24b', '2026-12-04', 'Primeira compilação Android pelo Codemagic'), ('786ab79', '2026-12-04', 'Otimização do render e FPS máximo como padrão'), ('4758f77', '2026-12-04', 'Correção da leitura do controle no ciclo de frames'), ('b5b8eef', '2026-12-04', 'Torcida otimizada e redução de picos de latência'), ('306522a', '2026-12-04', 'Verificação da nuvem e inicialização silenciosa no Discord'), ('2cb678b', '2026-12-04', 'Perfis sociais e ping no lobby'), ('aba7d69', '2026-12-04', 'Redesign do lobby e correção da carteira'), ('1285f7e', '2026-12-04', 'Acabamento da interface e insígnias da conta proprietária'), ('8d6995b', '2026-12-04', 'Editor de corte de avatar e medição de ping'), ('66d226f', '2026-12-04', 'Ajuste automático das imagens, gols restaurados e otimização'), ('ba267d1', '2026-12-04', 'Restauração dos gols e limpeza visual da torcida'), ('d824005', '2026-12-04', 'Área dos gols livre e traves redesenhadas'), ('a8eab27', '2026-12-04', 'Gols ampliados, cosméticos, comemorações e insígnias'), ('11ca534', '2026-12-04', 'Corredor dos gols ampliado na arquibancada'), ('f91e68a', '2026-12-04', 'Menu de pausa renovado para partidas online e offline'), ('dca0c85', '2026-12-05', 'Recompensas do passe salvas na nuvem'), ('04a609f', '2026-12-05', 'Pacotes Windows atualizados para o passe'), ('8b36f32', '2026-12-05', 'Recuperação das recompensas locais ao entrar'), ('76d138a', '2026-12-05', 'Builds Windows com recuperação do passe'), ('ab5a89c', '2026-12-05', 'Melhoria na cadência dos frames e redução do custo de renderização'), ('6932a48', '2026-12-05', 'Builds Windows após otimização de desempenho'), ('70a27c0', '2026-12-05', 'Organização de arquivos antigos de desenvolvimento'), ('1aaf377', '2026-12-05', 'Central social, lojas com rolagem e desafio de goleiro'), ('42a1b49', '2026-12-05', 'Pacotes Windows da super atualização social'), ('5757d05', '2026-12-05', 'Chat ranqueado e de squad com loja de reações'), ('58fe407', '2026-12-05', 'Reações com emojis exibidas sobre os jogadores'), ('60664c9', '2026-12-05', 'Correção do limitador de FPS e ações de configurações'), ('players340', '2026-12-05', 'Diretório global de jogadores, filtros online/ranqueados e perfis públicos protegidos'), ('gifts350', '2026-12-05', 'Central OWNER de presentes com moedas, rubis, cosméticos, emotes e reações'), ('v4.0.0', '2026-12-05', 'Super Update 4.0: gramado procedural, sombras dinâmicas e acabamento visual'), ('v4.1.0', '2026-12-05', 'Mercy Rule, tela de resultado, revanche direta e correções de entrada e encerramento das partidas'), ('v4.1.1', '2026-12-05', 'Correção do travamento ao atingir Mercy Rule e exibição do resultado nos dois modos')]
+GAME_VERSION = '4.7.1'
+UPDATE_HISTORY = [
+ ('v4.7.1','2026-12-05','Textos corrigidos, carta redesenhada e provador de personagem girat?rio'),
+ ('v4.7.0','2026-12-05','Invent?rio por categorias, Card Market com 120 cartas e carta OWNER'),
+ ('v4.6.1','2026-12-05','Loja rotativa com pre?os e raridades definidos pela API'),
+ ('v4.6.0','2026-12-05','Loja rotativa com 100 cosm?ticos e vitrine renovada a cada 2 horas'),
+ ('v4.5.0','2026-12-05','Fila ranqueada humana, sa?da central sincronizada e goleiros na ?rea'),
+ ('v4.4.8','2026-12-05','Corre??es de matchmaking, cron?metro e goleiros'),
+ ('v4.4.0','2026-12-05','Partidas ranqueadas 1v1 com dois jogadores e goleiros autom?ticos'),
+ ('v4.3.0','2026-12-05','Perfis, patentes e presen?a no Discord'),
+ ('v4.1.0','2026-12-05','Mercy Rule, resultado da partida e revanche direta'),
+ ('v4.0.0','2026-12-05','Gramado procedural, sombras din?micas e melhorias visuais'),
+]
 
 def calculate_frame_schedule(limit,frame_start,frame_end,previous_deadline=0.0,previous_mode=None):
  normalized=str(limit).strip().lower()
@@ -799,37 +810,93 @@ class Game:
   self._social_button(body,"FECHAR",win.destroy).pack(anchor="e",pady=(8,0))
 
  def _draw_card_face(self,cv,card,stats=None,owner=False):
-  stats=stats or self.stats();w=196;h=292;palette={"Raro":("#536b91","#d7e8ff"),"?pico":("#63328f","#f1c5ff"),"Lend?rio":("#a87920","#fff0a8"),"OWNER":("#a51e45","#ffe8b0")};bg,edge=palette.get("OWNER" if owner else card.get("rarity","Raro"),palette["Raro"])
-  cv.create_rectangle(5,5,w+5,h+5,fill="#080c18",outline="");cv.create_rectangle(1,1,w,h,fill=bg,outline=edge,width=4);cv.create_rectangle(9,9,w-8,h-8,outline="#ffffff")
-  cv.create_text(w/2,22,text="SUPERCOPA PIXEL ? "+("OWNER" if owner else card.get("edition","CARD").upper()),fill=edge,font=("Arial",8,"bold"));cv.create_text(w/2,72,text=card.get("name",self.user).upper(),fill="white",font=("Arial",14,"bold"),width=170);cv.create_text(w/2,104,text=card.get("group","PLAYER"),fill=edge,font=("Arial",10,"bold"));cv.create_text(w/2,157,text=str(card.get("overall",99 if owner else 80)),fill="white",font=("Arial",34,"bold"));cv.create_text(w/2,184,text=("OWNER EXCLUSIVE" if owner else card.get("rarity","Raro").upper()),fill=edge,font=("Arial",9,"bold"))
-  for i,(label,key) in enumerate((("GOLS","goals"),("AST","assists"),("SAV","saves"))):
-   xx=34+i*65;cv.create_text(xx,247,text=str(stats.get(key,0)),fill="white",font=("Arial",13,"bold"));cv.create_text(xx,267,text=label,fill=edge,font=("Arial",8,"bold"))
+  stats=stats or self.stats();w=196;h=292;rarity="OWNER" if owner else card.get("rarity","Raro")
+  palette={"Raro":("#243c63","#b8d9ff","#5fa9e8"),"Épico":("#40205f","#edc5ff","#a45be0"),"Lendário":("#5a3b12","#fff0a8","#f4bd45"),"OWNER":("#55162e","#ffe7a2","#ff426f")}
+  bg,edge,accent=palette.get(rarity,palette["Raro"]);cv.delete("all")
+  cv.create_rectangle(7,8,w+7,h+8,fill="#050914",outline="#050914",width=2);cv.create_rectangle(2,2,w,h,fill=bg,outline=edge,width=4);cv.create_rectangle(8,8,w-6,h-6,outline=accent,width=2)
+  cv.create_polygon(10,10,184,10,105,120,10,168,fill=accent,outline="");cv.create_polygon(10,10,65,10,10,82,fill="#ffffff",outline="")
+  for x in (18,178):
+   for y in (30,48,66):cv.create_oval(x-2,y-2,x+2,y+2,fill=edge,outline="")
+  cv.create_text(w/2,20,text="\\u2726  SUPERCOPA PIXEL  \\u2726",fill="#101426",font=("Arial",8,"bold"));cv.create_text(w/2,37,text="OWNER EDITION" if owner else str(card.get("edition","CARD")).upper(),fill=edge,font=("Arial",8,"bold"))
+  cv.create_oval(39,48,157,166,fill="#0c1425",outline=edge,width=4);cv.create_oval(45,54,151,160,fill="#172d4a",outline="#ffffff",width=1)
+  cv.create_polygon(48,145,60,112,83,101,113,101,137,112,149,145,fill=accent,outline="");cv.create_oval(76,68,120,112,fill="#d89b72",outline="#ffe2c1",width=2);cv.create_arc(74,63,122,105,start=180,extent=180,style="pieslice",fill="#20202b",outline="#11131c");cv.create_rectangle(92,104,104,121,fill="#bd805f",outline="")
+  team=str(card.get("name",self.user))
+  kits={
+   "flamengo":("#c8102e","#111111"),"palmeiras":("#087a45","#ffffff"),"corinthians":("#f5f5f5","#111111"),"santos":("#ffffff","#111111"),"sao paulo":("#ffffff","#d71920"),"vasco":("#111111","#ffffff"),"botafogo":("#111111","#ffffff"),"fluminense":("#7a1530","#16834a"),"gremio":("#1595d3","#111111"),"internacional":("#d71920","#ffffff"),"atletico-mg":("#111111","#ffffff"),"cruzeiro":("#0755a5","#ffffff"),"bahia":("#0755a5","#d71920"),"fortaleza":("#0755a5","#d71920"),"sport":("#d71920","#111111"),"ceara":("#111111","#ffffff"),"vitoria":("#d71920","#111111"),"athletico-pr":("#111111","#d71920"),"bragantino":("#d71920","#ffffff"),"goias":("#087a45","#ffffff"),
+   "brasil":("#168a50","#f4d13d"),"argentina":("#79c9ef","#ffffff"),"portugal":("#087b46","#d51f37"),"franca":("#17418b","#ffffff"),"espanha":("#d71920","#f4c542"),"alemanha":("#111111","#d71920"),"italia":("#168a50","#ffffff"),"inglaterra":("#ffffff","#d71920"),"uruguai":("#79c9ef","#ffffff"),"colombia":("#f4d13d","#17418b"),"marrocos":("#c51e35","#087b46"),"japao":("#ffffff","#d71920"),"coreia do sul":("#ffffff","#d71920"),"mexico":("#087b46","#ffffff"),"estados unidos":("#17418b","#d71920"),"holanda":("#d71920","#ffffff"),"croacia":("#ffffff","#d71920"),"senegal":("#087b46","#f4d13d"),"cabo verde":("#17418b","#ffffff"),"nigeria":("#087b46","#ffffff")}
+  normalized_team=unicodedata.normalize("NFKD",team).encode("ascii","ignore").decode("ascii").lower()
+  kit,trim=kits.get(normalized_team,(accent,"#ffffff"))
+  cv.create_polygon(58,143,78,119,98,130,120,119,140,143,fill=kit,outline=edge,width=2);cv.create_polygon(83,125,98,130,113,125,108,149,98,157,88,149,fill=trim,outline="");cv.create_oval(88,132,108,152,fill="#101426",outline=edge,width=2);cv.create_text(98,142,text="SC" if owner else team[:3].upper(),fill="white" if kit!="#ffffff" else "#101426",font=("Arial",7,"bold"));cv.create_text(w/2,178,text=team.upper()[:22],fill="white",font=("Arial",12,"bold"));cv.create_text(w/2,194,text=str(card.get("group","PLAYER")).upper(),fill=edge,font=("Arial",8,"bold"))
+  cv.create_oval(12,204,66,258,fill="#101a2d",outline=edge,width=3);cv.create_text(39,220,text="OVR",fill=edge,font=("Arial",7,"bold"));cv.create_text(39,240,text=str(card.get("overall",99 if owner else 80)),fill="white",font=("Arial",18,"bold"));cv.create_polygon(75,207,184,207,174,230,75,230,fill=accent,outline=edge,width=1);cv.create_text(127,218,text="OWNER EXCLUSIVE" if owner else rarity.upper(),fill="#101426",font=("Arial",8,"bold"))
+  for i,(label,key) in enumerate((("GOLS","goals"),("ASS","assists"),("SAV","saves"))):
+   x=12+i*59;cv.create_rectangle(x,240,x+54,279,fill="#101a2d",outline=edge,width=1);cv.create_text(x+27,251,text=str(stats.get(key,0)),fill="white",font=("Arial",12,"bold"));cv.create_text(x+27,267,text=label,fill=edge,font=("Arial",7,"bold"))
+  cv.create_text(w/2,286,text="?  SC ? PLAYER COLLECTION  ?",fill=edge,font=("Arial",7,"bold"))
+
+ def _draw_inventory_avatar(self,cv,angle,profile):
+  cv.delete("all");cv.configure(bg="#111a30");cx=105;front=math.cos(math.radians(angle%360))>=0;sx=max(.28,abs(math.cos(math.radians(angle%360))))
+  cv.create_oval(35,300,175,326,fill="#0a1020",outline="#40557d",width=2);cv.create_oval(52,304,158,318,fill="#263a5b",outline="");cv.create_text(105,18,text="PROVADOR ? ARRASTE PARA GIRAR",fill="#9fb8e8",font=("Arial",8,"bold"))
+  shirt={"Padrão":"#e8edf7","Preta":"#222733","Branca":"#f3f5fa","Vermelha":"#c6283d","Azul":"#1768bd","Verde":"#138052","Roxa":"#7044a8","Dourada":"#c49a32","Neon":"#17b8c5"}.get(profile.get("shirt","Padrão"),"#e8edf7");skin="#d69a72";hair=profile.get("hair","Curto Preto");acc=profile.get("accessory","Sem acessório")
+  def X(v):return cx+(v-cx)*sx
+  def poly(points,fill,outline="#101426",width=2):cv.create_polygon(*[v for x,y in points for v in (X(x),y)],fill=fill,outline=outline,width=width)
+  poly([(87,210),(104,210),(101,278),(82,278)],"#263b5a");poly([(106,210),(123,210),(130,278),(109,278)],"#263b5a");poly([(82,271),(102,271),(103,286),(73,286)],"#111722","#7186a8");poly([(109,271),(130,271),(139,286),(110,286)],"#111722","#7186a8")
+  if acc not in ("Sem acessório","") and any(k in acc.lower() for k in ("asa","aura","fênix","anjo","demon")):
+   poly([(93,132),(60,91),(43,117),(75,158)],"#6574cf","#c3d1ff");poly([(117,132),(150,91),(167,117),(135,158)],"#6574cf","#c3d1ff")
+  elif acc not in ("Sem acessório","") and any(k in acc.lower() for k in ("mochila","espada","katana","escudo","arco","pet")):cv.create_rectangle(X(83),132,X(127),197,fill="#8a5b35",outline="#e6c28a",width=2)
+  poly([(75,126),(135,126),(145,209),(66,209)],shirt,"#d9e7ff",3)
+  if front:cv.create_text(X(105),164,text="SC",fill="white",font=("Arial",19,"bold"));cv.create_line(X(74),139,X(136),139,fill="white",width=3)
+  else:cv.create_text(X(105),164,text="10",fill="white",font=("Arial",22,"bold"));cv.create_text(X(105),187,text=str(self.user or "PLAYER")[:10].upper(),fill="white",font=("Arial",6,"bold"))
+  poly([(69,133),(83,135),(77,193),(62,190)],shirt);poly([(127,135),(141,133),(148,190),(133,193)],shirt)
+  cv.create_oval(X(89),65,X(121),111,fill=skin,outline="#f5d0ad",width=2);cv.create_rectangle(X(95),104,X(115),127,fill=skin,outline="")
+  hc="#171923" if ("preto" in hair.lower() or "degrad" in hair.lower()) else "#b17b4b" if "loiro" in hair.lower() else "#e6e6ed" if "branco" in hair.lower() else "#b52d7a" if "rosa" in hair.lower() else "#258bd1" if "azul" in hair.lower() else "#28202a"
+  if front:
+   if "moicano" in hair.lower():poly([(91,76),(99,48),(108,42),(117,76)],hc)
+   elif "longo" in hair.lower():cv.create_oval(X(85),54,X(125),123,fill=hc,outline="#0c101a")
+   else:cv.create_arc(X(86),54,X(124),94,start=0,extent=180,style="pieslice",fill=hc,outline=hc)
+  if acc not in ("Sem acessório","") and any(k in acc.lower() for k in ("boné","coroa","chapéu","chifres","halo","capacete","máscara","óculos")):
+   if "coroa" in acc.lower():poly([(88,65),(91,47),(100,58),(106,43),(114,58),(123,47),(124,67)],"#f1c64e","#fff0a8")
+   elif "halo" in acc.lower():cv.create_oval(X(83),42,X(127),53,outline="#ffe17b",width=3)
+   elif "chifre" in acc.lower():poly([(89,68),(78,45),(97,59),(105,67),(114,59),(132,45),(121,69)],"#b9d8f3")
+   else:cv.create_rectangle(X(85),62,X(125),72,fill="#c53b50",outline="#ffe0a0",width=2)
+  if acc not in ("Sem acessório","") and any(k in acc.lower() for k in ("óculos","mascara","máscara")):cv.create_rectangle(X(88),79,X(122),91,fill="#101a2d",outline="#9deaff",width=2)
+  cv.create_text(105,337,text=("FRENTE" if front else "COSTAS")+f" ? {int(angle)%360}?",fill="#ffe17b",font=("Arial",9,"bold"))
+
  def open_inventory(self):
-  p=self.default_profile();win,body=self._social_window("MEU INVENT?RIO","Cole??o organizada ? equipe qualquer item com um toque",930,700);tabs=tk.Frame(body,bg="#101426");tabs.pack(fill="x",pady=(0,8));area=tk.Frame(body,bg="#101426");area.pack(fill="both",expand=True);preview=tk.Frame(area,bg="#202849",width=210);preview.pack(side="right",fill="y",padx=(10,0));preview.pack_propagate(False);tk.Label(preview,text="VISUALIZA??O",bg="#202849",fg="#ffe17b",font=("Arial",10,"bold")).pack(pady=12);equipped=tk.Label(preview,text="",bg="#202849",fg="white",font=("Arial",10,"bold"),wraplength=180);equipped.pack(pady=10);listing,cv=self._social_scroll_list(area)
-  state={"category":"Acess?rios"};fields={"Acess?rios":("inventory","accessory"),"Dribles":("owned_dribbles","dribble"),"Cabelos":("owned_hairs","hair"),"Emotes":("owned_celebrations","celebration"),"Rea??es":("owned_emojis","equipped_emojis")}
+  self.default_profile();win,body=self._social_window("MEU INVENTÁRIO","Visualize seu jogador, equipe itens e gire para conferir todos os lados",960,720)
+  tabs=tk.Frame(body,bg="#101426");tabs.pack(fill="x",pady=(0,8));area=tk.Frame(body,bg="#101426");area.pack(fill="both",expand=True);preview=tk.Frame(area,bg="#202849",width=240);preview.pack(side="right",fill="y",padx=(10,0));preview.pack_propagate(False)
+  tk.Label(preview,text="SEU JOGADOR",bg="#202849",fg="#ffe17b",font=("Arial",11,"bold")).pack(pady=(10,2));avatar=tk.Canvas(preview,width=210,height=355,bg="#111a30",highlightthickness=0);avatar.pack(padx=10,pady=5)
+  state={"category":"Acessórios","angle":0,"drag_x":None}
+  def draw_preview():self._draw_inventory_avatar(avatar,state["angle"],self.default_profile())
+  def rotate(delta):state.update(angle=(state["angle"]+delta)%360);draw_preview()
+  def drag_start(event):state["drag_x"]=event.x
+  def drag_move(event):
+   if state["drag_x"] is not None:
+    dx=event.x-state["drag_x"]
+    if abs(dx)>=2:state["angle"]=(state["angle"]+dx*1.4)%360;state["drag_x"]=event.x;draw_preview()
+  avatar.bind("<ButtonPress-1>",drag_start);avatar.bind("<B1-Motion>",drag_move);avatar.bind("<ButtonRelease-1>",lambda e:state.update(drag_x=None))
+  controls=tk.Frame(preview,bg="#202849");controls.pack(fill="x",padx=8,pady=3);self._social_button(controls,"? GIRAR",lambda:rotate(-35)).pack(side="left",expand=True,fill="x",padx=2);self._social_button(controls,"GIRAR ?",lambda:rotate(35)).pack(side="left",expand=True,fill="x",padx=2);self._social_button(preview,"VOLTAR À FRENTE",lambda:(state.update(angle=0),draw_preview())).pack(fill="x",padx=10,pady=3);tk.Label(preview,text="Arraste o boneco ou use os botões",bg="#202849",fg="#aebbd5",font=("Arial",8)).pack(pady=3)
+  listing,cv=self._social_scroll_list(area);fields={"Acessórios":("inventory","accessory"),"Dribles":("owned_dribbles","dribble"),"Cabelos":("owned_hairs","hair"),"Emotes":("owned_celebrations","celebration"),"Reações":("owned_emojis","equipped_emojis")}
   def render():
    for child in listing.winfo_children():child.destroy()
-   p=self.default_profile();field,key=fields[state["category"]];equipped.config(text="Equipado: "+str(p.get(key,"")))
+   p=self.default_profile();field,key=fields[state["category"]];equipped=p.get(key,[] if state["category"]=="Reações" else "");tk.Label(listing,text="ITENS DESBLOQUEADOS",bg="#151e36",fg="#9deaff",font=("Arial",9,"bold")).pack(anchor="w",padx=8,pady=5)
    for item in p.get(field,[]):
     row=tk.Frame(listing,bg="#202849",highlightbackground="#40598c",highlightthickness=1,padx=12,pady=9);row.pack(fill="x",padx=4,pady=4);tk.Label(row,text=str(item),bg="#202849",fg="white",font=("Arial",10,"bold")).pack(side="left",fill="x",expand=True)
-    if state["category"]=="Rea??es":
-     active=item in p.get("equipped_emojis",[])
-     if active:tk.Label(row,text="EQUIPADO",bg="#315e48",fg="#a7f19a",font=("Arial",8,"bold"),padx=8,pady=5).pack(side="right")
+    if state["category"]=="Reações":
+     if item in p.get("equipped_emojis",[]):tk.Label(row,text="EQUIPADO",bg="#315e48",fg="#a7f19a",font=("Arial",8,"bold"),padx=8,pady=5).pack(side="right")
      else:self._social_button(row,"EQUIPAR",lambda v=item:self.equip_emoji(v)).pack(side="right")
-    elif item==p.get(key):tk.Label(row,text="EQUIPADO",bg="#315e48",fg="#a7f19a",font=("Arial",8,"bold"),padx=8,pady=5).pack(side="right")
-    else:self._social_button(row,"EQUIPAR",lambda v=item,k=key:(self.set_cosmetic(k,v),render())).pack(side="right")
+    elif item==equipped:tk.Label(row,text="EQUIPADO",bg="#315e48",fg="#a7f19a",font=("Arial",8,"bold"),padx=8,pady=5).pack(side="right")
+    else:self._social_button(row,"EQUIPAR",lambda v=item,k=key:(self.set_cosmetic(k,v),draw_preview(),render())).pack(side="right")
     self._bind_scroll_tree(row,cv)
    if not p.get(field):tk.Label(listing,text="Nenhum item nesta categoria ainda.",bg="#151e36",fg="#aebbd5").pack(pady=20)
   for cat in fields:self._social_button(tabs,cat.upper(),lambda c=cat:(state.update(category=c),render())).pack(side="left",padx=3)
-  self._social_button(body,"LOJA DE CARTAS",lambda:(win.destroy(),self.open_card_shop())).pack(side="left",pady=(8,0));self._social_button(body,"FECHAR",win.destroy).pack(side="right",pady=(8,0));render()
+  self._social_button(body,"LOJA DE CARTAS",lambda:(win.destroy(),self.open_card_shop())).pack(side="left",pady=(8,0));self._social_button(body,"FECHAR",win.destroy).pack(side="right",pady=(8,0));draw_preview();render()
  def open_card_shop(self):
   if not self.cloud_token:messagebox.showinfo("Cartas","Entre na conta online para abrir o Card Market.",parent=self.root);return
-  win,body=self._social_window("CARD MARKET","120 cartas de clubes e sele??es ? Base, Elite e Lenda",940,700);status=tk.Label(body,text="CARREGANDO CARTAS...",bg="#101426",fg="#8feaff",font=("Arial",10,"bold"));status.pack(anchor="w",pady=(0,8));tabs=tk.Frame(body,bg="#101426");tabs.pack(fill="x",pady=5);listing,cv=self._social_scroll_list(body);state={"cards":[],"owned":[],"filter":"Todas"}
+  win,body=self._social_window("CARD MARKET","120 cartas de clubes e seleções ? Base, Elite e Lenda",940,700);status=tk.Label(body,text="CARREGANDO CARTAS...",bg="#101426",fg="#8feaff",font=("Arial",10,"bold"));status.pack(anchor="w",pady=(0,8));tabs=tk.Frame(body,bg="#101426");tabs.pack(fill="x",pady=5);listing,cv=self._social_scroll_list(body);state={"cards":[],"owned":[],"filter":"Todas"}
   def load():self.cloud_async("GET","/cards",callback=loaded)
   def loaded(data,error):
    if not win.winfo_exists():return
    if error:status.config(text="Erro ao carregar: "+str(error)[:100],fg="#ff9b83");return
-   state.update(cards=data.get("cards",[]),owned=data.get("owned",[]));status.config(text=f"{len(state['cards'])} CARTAS ? {len(state['owned'])} NA COLE??O"+(" ? OWNER CARD INCLUSA" if data.get("owner_card") else ""),fg="#9ef2b0");render()
+   state.update(cards=data.get("cards",[]),owned=data.get("owned",[]));status.config(text=f"{len(state['cards'])} CARTAS • {len(state['owned'])} NA COLE??O"+(" • OWNER CARD INCLUSA" if data.get("owner_card") else ""),fg="#9ef2b0");render()
   def render():
    for w in listing.winfo_children():w.destroy()
    for entry in [x for x in state["cards"] if state["filter"]=="Todas" or x["group"]==state["filter"]]:
@@ -837,7 +904,7 @@ class Game:
     if entry["id"] in state["owned"]:tk.Label(row,text="NA COLE??O",bg="#315e48",fg="#a7f19a",font=("Arial",9,"bold"),padx=8,pady=6).pack(side="right")
     else:self._social_button(row,f"{entry['price']} {'RUBIS' if entry['currency']=='rubies' else 'MOEDAS'}",lambda e=entry:self.buy_card(e,win,load)).pack(side="right")
     self._bind_scroll_tree(row,cv)
-  for cat in ("Todas","Clube","Sele??o"):self._social_button(tabs,cat,lambda c=cat:(state.update(filter=c),render())).pack(side="left",padx=4)
+  for cat in ("Todas","Clube","Seleção"):self._social_button(tabs,cat,lambda c=cat:(state.update(filter=c),render())).pack(side="left",padx=4)
   self._social_button(body,"FECHAR",win.destroy).pack(side="right",pady=(8,0));load()
  def buy_card(self,entry,win,reload_cards):
   if not messagebox.askyesno("Comprar carta",f"Comprar {entry['name']} ? {entry['edition']} por {entry['price']} {'rubis' if entry['currency']=='rubies' else 'moedas'}?",parent=win):return
@@ -848,7 +915,7 @@ class Game:
   self.cloud_async("POST","/cards/purchase",{"card_id":entry["id"]},callback=done)
  def show_goal_card(self):
   if not self.user:return
-  p=self.default_profile();card={"name":self.user,"group":"PLAYER","edition":"MATCH CARD","rarity":"Lend?rio","overall":min(99,80+int(p.get("level",1))//3)};owner=bool(self.is_owner)
+  p=self.default_profile();card={"name":self.user,"group":"PLAYER","edition":"MATCH CARD","rarity":"Lendário","overall":min(99,80+int(p.get("level",1))//3)};owner=bool(self.is_owner)
   if owner:card.update(group="CREATOR",edition="OWNER EDITION",rarity="OWNER",overall=99)
   overlay=tk.Toplevel(self.root);overlay.overrideredirect(True);overlay.attributes("-topmost",True);overlay.configure(bg="#101426");overlay.geometry(f"230x330+{self.root.winfo_rootx()+self.root.winfo_width()-260}+{self.root.winfo_rooty()+85}");cv=tk.Canvas(overlay,width=210,height=310,bg="#101426",highlightthickness=0);cv.pack(padx=10,pady=10);self._draw_card_face(cv,card,p,owner);overlay.after(2600,overlay.destroy);self.goal_card_window=overlay
 
@@ -964,7 +1031,7 @@ class Game:
   if not getattr(self,"tops_panels",None):return
   if not self.cloud_token:
    self.c.itemconfigure(self.tops_status,text="Entre na conta online para consultar os tops globais.",fill="#ffb08a")
-   for key,unit,item in self.tops_panels:self.c.itemconfigure(item,text="Fa?a login para ver o ranking global.")
+   for key,unit,item in self.tops_panels:self.c.itemconfigure(item,text="Faça login para ver o ranking global.")
    return
   self.c.itemconfigure(self.tops_status,text="Atualizando rankings globais...",fill="#ffe58a")
   def done(data,error):
@@ -1556,7 +1623,7 @@ class Game:
    c.create_text(410,305,text="SEU CLUBE  \u2022  SUA SKIN  \u2022  SUA HIST\u00d3RIA",anchor="w",font=("Arial",8,"bold"),fill="#a8c5c3")
    # Navega\u00e7\u00e3o em cart\u00f5es
    c.create_text(30,350,text="CENTRAL DO JOGADOR",anchor="w",font=("Arial",14,"bold"),fill="#edf5f1")
-   buttons=[("\u25b6  JOGAR PARTIDA",self.choose_match),("PERSONALIZAR",lambda:self.menu("customize")),("PASSE DA TEMPORADA",lambda:self.menu("pass")),("ROLETA DA SORTE",lambda:self.menu("roulette")),("LOJA ROTATIVA",self.open_rotating_shop),("INVENT?RIO",self.open_inventory),("CARD MARKET",self.open_card_shop),("COMEMORA\u00c7\u00d5ES",lambda:self.menu("celebrations")),("MEU PERFIL",lambda:self.menu("profile")),("JOGADORES / AMIGOS",lambda:self.menu("online")),("MINHA RANQUEADA",lambda:self.menu("ranked")),("TOPS GLOBAIS",lambda:self.menu("tops")),("LOJA DE EMOJIS",lambda:self.menu("emojis")),("CHAT DO SQUAD",self.open_squad_chat),("VER ATUALIZAÇÕES",self.open_update_history)]
+   buttons=[("\u25b6  JOGAR PARTIDA",self.choose_match),("PERSONALIZAR",lambda:self.menu("customize")),("PASSE DA TEMPORADA",lambda:self.menu("pass")),("ROLETA DA SORTE",lambda:self.menu("roulette")),("LOJA ROTATIVA",self.open_rotating_shop),("INVENTÁRIO",self.open_inventory),("CARD MARKET",self.open_card_shop),("COMEMORA\u00c7\u00d5ES",lambda:self.menu("celebrations")),("MEU PERFIL",lambda:self.menu("profile")),("JOGADORES / AMIGOS",lambda:self.menu("online")),("MINHA RANQUEADA",lambda:self.menu("ranked")),("TOPS GLOBAIS",lambda:self.menu("tops")),("LOJA DE EMOJIS",lambda:self.menu("emojis")),("CHAT DO SQUAD",self.open_squad_chat),("VER ATUALIZAÇÕES",self.open_update_history)]
    for i,(label,fn) in enumerate(buttons):
     col=i%5;row=i//5;x=120+col*190;y=415+row*72
     c.create_window(x,y,window=self.btn(label,fn),width=178,height=46)

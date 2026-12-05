@@ -14,7 +14,7 @@ DATABASE_URL=os.environ["DATABASE_URL"].replace("postgres://","postgresql://",1)
 TOKEN_SECRET=os.environ["TOKEN_SECRET"]
 RANKS=["Bronze","Prata","Ouro","Platina","Diamante","Elite"]
 DIVISIONS=["I","II","III"]
-app=FastAPI(title="Supercopa Pixel Cloud API",version="1.13.1")
+app=FastAPI(title="Supercopa Pixel Cloud API",version="1.13.3")
 app.add_middleware(CORSMiddleware,allow_origins=["*"],allow_methods=["*"],allow_headers=["*"])
 
 # Reutiliza conexÃµes PostgreSQL entre requisiÃ§Ãµes da partida ranqueada.
@@ -232,7 +232,7 @@ class SquadJoinAccept(BaseModel):
     username:str=Field(min_length=3,max_length=16)
 
 @app.get("/health")
-def health(): return {"ok":True,"service":"Supercopa Pixel Cloud","version":"1.13.1","game_version":"4.7.0","ranks":RANKS}
+def health(): return {"ok":True,"service":"Supercopa Pixel Cloud","version":"1.13.3","game_version":"4.7.1","ranks":RANKS}
 @app.post("/register")
 def register(data:Credentials):
     salt=secrets.token_hex(16); hashed=pw_hash(data.password,salt); pid="SC-"+secrets.token_hex(4).upper()
@@ -381,13 +381,13 @@ for item in SHOP_HAIRS: SHOP_CATALOG.append({"id":"hair:"+item,"kind":"hair","it
 for item in SHOP_REACTIONS: SHOP_CATALOG.append({"id":"emoji:"+item,"kind":"emoji","item":item,"category":"Reações"})
 assert len(SHOP_CATALOG)==100, f"Expected 100 items, got {len(SHOP_CATALOG)}"
 SHOP_BY_ID={x["id"]:x for x in SHOP_CATALOG}
-CARD_CLUBS=["Flamengo","Palmeiras","Corinthians","Santos","S?o Paulo","Vasco","Botafogo","Fluminense","Gr?mio","Internacional","Atl?tico-MG","Cruzeiro","Bahia","Fortaleza","Sport","Cear?","Vit?ria","Athletico-PR","Bragantino","Goi?s"]
-CARD_NATIONS=["Brasil","Argentina","Portugal","Fran?a","Espanha","Alemanha","It?lia","Inglaterra","Uruguai","Col?mbia","Marrocos","Jap?o","Coreia do Sul","M?xico","Estados Unidos","Holanda","Cro?cia","Senegal","Cabo Verde","Nig?ria"]
+CARD_CLUBS=["Flamengo","Palmeiras","Corinthians","Santos","São Paulo","Vasco","Botafogo","Fluminense","Grêmio","Internacional","Atlêtico-MG","Cruzeiro","Bahia","Fortaleza","Sport","Ceará","Vitória","Athletico-PR","Bragantino","Goiás"]
+CARD_NATIONS=["Brasil","Argentina","Portugal","França","Espanha","Alemanha","Itália","Inglaterra","Uruguai","Colômbia","Marrocos","Japão","Coreia do Sul","México","Estados Unidos","Holanda","Croácia","Senegal","Cabo Verde","Nigéria"]
 CARD_CATALOG=[]
-for group,teams in (("Clube",CARD_CLUBS),("Sele??o",CARD_NATIONS)):
+for group,teams in (("Clube",CARD_CLUBS),("Seleção",CARD_NATIONS)):
     for team in teams:
         slug=unicodedata.normalize("NFKD",team).encode("ascii","ignore").decode("ascii").lower().replace(" ","-")
-        for edition,rarity,overall,currency,price in (("Base","Raro",78,"coins",1800),("Elite","?pico",88,"coins",4200),("Lenda","Lend?rio",96,"rubies",18)):
+        for edition,rarity,overall,currency,price in (("Base","Raro",78,"coins",1800),("Elite","Épico",88,"coins",4200),("Lenda","Lendário",96,"rubies",18)):
             CARD_CATALOG.append({"id":f"{group.lower()}:{slug}:{edition.lower()}","name":team,"group":group,"edition":edition,"rarity":rarity,"overall":overall,"currency":currency,"price":price,"goals":0,"assists":0,"saves":0})
 assert len(CARD_CATALOG)==120
 CARD_BY_ID={x["id"]:x for x in CARD_CATALOG}
@@ -396,7 +396,7 @@ def shop_pricing(entry):
     normalized=unicodedata.normalize("NFKD",item).encode("ascii","ignore").decode("ascii").lower()
     premium=kind in ("hair","emoji") or any(token in normalized for token in ("rubi","fenix","lenda","cristal"))
     price=(8 if kind=="hair" else 5 if kind=="emoji" else 12) if premium else (900 if kind=="accessory" else 700 if kind=="dribble" else 650)
-    rarity="Lend?rio" if premium and price>=8 else ("?pico" if premium else "Raro")
+    rarity="Lendário" if premium and price>=8 else ("Épico" if premium else "Raro")
     return {"currency":"rubies" if premium else "coins","price":price,"rarity":rarity}
 def shop_rotation(now=None):
     bucket=int((time.time() if now is None else now)//7200)
