@@ -187,10 +187,10 @@ class Game:
   except Exception as e:self.auth_msg.config(text="Não consegui salvar a URL: "+str(e),fg="#ff9b83");return
   self.auth_msg.config(text="Servidor salvo. Agora crie ou entre com sua conta da nuvem.",fg="#9ef2b0")
  def stats(self):return self.profiles.setdefault(self.user,{"goals":0,"assists":0,"saves":0,"matches":0})
- ACCESSORIES=["Boné Neon","Coroa Dourada","Coroa Rubi","Coroa Safira","Coroa Esmeralda","Chifres de Fogo","Chifres de Gelo","Orelhas de Gato","Orelhas de Coelho","Máscara Ninja","Máscara Oni","Óculos Pixel","Óculos Estrela","Óculos Dourados","Fone Gamer","Headset Neon","Tiara Rosa","Tiara Celeste","Bandana Vermelha","Bandana Azul","Capuz Sombrio","Capuz Fantasma","Halo Celestial","Asas de Anjo","Asas Demoníacas","Mochila Foguete","Mochila Dragão","Mochila Tubarão","Espada nas Costas","Katana Neon","Aura de Raios","Aura de Fogo","Aura de Gelo","Aura Cósmica","Rastro de Estrelas","Rastro de Chamas","Luvas Douradas","Luvas de Boxe","Bracelete Rubi","Bracelete Safira","Cachecol de Inverno","Cachecol Flamejante","Capa Real","Capa Sombria","Capa Galáctica","Ombreira Dourada","Ombreira Espinhosa","Asas Cyber","Coroa Pixel","Chapéu de Mago","Chapéu Pirata","Chapéu de Cowboy","Máscara de Raposa","Máscara de Lobo","Máscara de Dragão","Pet Mini Slime","Pet Mini Fantasma","Pet Mini Dragão","Pet Capivara","Pet Foguinho","Partículas Rosa","Partículas Azuis","Partículas Douradas","Partículas Arco-Íris"]
+ ACCESSORIES=["Boné Neon","Coroa Dourada","Coroa Rubi","Coroa Safira","Coroa Esmeralda","Chifres de Fogo","Chifres de Gelo","Orelhas de Gato","Orelhas de Coelho","Máscara Ninja","Máscara Oni","Óculos Pixel","Óculos Estrela","Óculos Dourados","Fone Gamer","Headset Neon","Tiara Rosa","Tiara Celeste","Bandana Vermelha","Bandana Azul","Capuz Sombrio","Capuz Fantasma","Halo Celestial","Asas de Anjo","Asas Demoníacas","Mochila Foguete","Mochila Dragão","Mochila Tubarão","Espada nas Costas","Katana Neon","Aura de Raios","Aura de Fogo","Aura de Gelo","Aura Cósmica","Rastro de Estrelas","Rastro de Chamas","Luvas Douradas","Luvas de Boxe","Bracelete Rubi","Bracelete Safira","Cachecol de Inverno","Cachecol Flamejante","Capa Real","Capa Sombria","Capa Galáctica","Ombreira Dourada","Ombreira Espinhosa","Asas Cyber","Coroa Pixel","Chapéu de Mago","Chapéu Pirata","Chapéu de Cowboy","Máscara de Raposa","Máscara de Lobo","Máscara de Dragão","Pet Mini Slime","Pet Mini Fantasma","Pet Mini Dragão","Pet Capivara","Pet Foguinho","Partículas Rosa","Partículas Azuis","Partículas Douradas","Partículas Arco-Íris","Capacete Cyber","Coroa de Cristal","Chapéu Samurai","Chapéu de Chef","Chapéu de Festa","Máscara Tech","Máscara de Caveira","Óculos VR","Óculos Coração","Óculos Estilo","Chifres Galácticos","Orelhas de Raposa","Orelhas de Urso","Aurora Boreal","Aura Elétrica","Aura Sombria","Aura Solar","Rastro de Neon","Rastro Congelante","Mochila Jetpack","Mochila Tática","Escudo nas Costas","Arco de Energia","Asas de Fênix","Asas de Cristal","Capa de Lenda","Capa de Fênix","Cachecol Neon","Gravata Dourada","Colar de Rubi","Luvas Neon","Luvas de Gelo","Manoplas Cyber","Ombreira Neon","Ombreira de Dragão","Pet Corujinha","Pet Raposinha","Pet Pinguim","Pet Robô","Pet Estrelinha"]
  DRIBBLES=["Pedalada","Elástico","Chapéu","Corte Seco","Caneta","Lambreta","Giro 360","Finta Relâmpago","Drible Fantasma","Corte Croqueta","Pedalada Dupla","Elástico Invertido","Finta Neon","Giro do Rei","Chapéu Duplo"]
- CELEBRATIONS=["Clássica","Salto do Craque","Deslizada","Coração","Dança Neon","Rei do Campo"]
- CELEBRATION_SYMBOLS={"Clássica":"✦","Salto do Craque":"⬆","Deslizada":"★","Coração":"♥","Dança Neon":"♫","Rei do Campo":"♛"}
+ CELEBRATIONS=["Clássica","Salto do Craque","Deslizada","Coração","Dança Neon","Rei do Campo","Raio Vitorioso","Giro Cósmico","Pose de Lenda","Chuva de Estrelas","Dança Pixel","Soco no Ar","Congelou","Explosão Neon","Coração Dourado","Toque de Mágica"]
+ CELEBRATION_SYMBOLS={"Clássica":"✦","Salto do Craque":"⬆","Deslizada":"★","Coração":"♥","Dança Neon":"♫","Rei do Campo":"♛","Raio Vitorioso":"⚡","Giro Cósmico":"☄","Pose de Lenda":"♜","Chuva de Estrelas":"✧","Dança Pixel":"♪","Soco no Ar":"✊","Congelou":"❄","Explosão Neon":"✹","Coração Dourado":"♡","Toque de Mágica":"✧"}
  HAIRS=["Curto Preto","Moicano","Degradê","Cacheado","Espetado","Franja","Longo","Rosa Neon","Azul Neon","Loiro","Branco","Vermelho"]
  SHIRTS=["Padrão","Preta","Branca","Vermelha","Azul","Verde","Roxa","Dourada","Neon"]
  def profile(self):
@@ -211,6 +211,36 @@ class Game:
   "10T":("DEDICADO","10 partidas","purple"),"25T":("VETERANO","25 partidas","purple"),"50T":("IMPARÁVEL","50 partidas","purple"),
   "10D":("DRIBLADOR","10 dribles","pink"),"25D":("MÁGICO","25 dribles","pink"),"50D":("REI DO DRIBLE","50 dribles","pink"),
   "1W":("PRIMEIRA VITÓRIA","vença 1 partida","green"),"10W":("CAMPEÃO","10 vitórias","green"),"25W":("DOMINANTE","25 vitórias","green"),
+  "G150":('GOLEADOR PRO','150 gols','gold'),
+  "G200":('MATADOR SUPREMO','200 gols','gold'),
+  "G300":('LENDA DOS GOLS','300 gols','gold'),
+  "G400":('CANHÃO','400 gols','gold'),
+  "G500":('FENÔMENO','500 gols','gold'),
+  "G650":('ÍCONE DA ÁREA','650 gols','gold'),
+  "G800":('MÁQUINA DE GOLS','800 gols','gold'),
+  "G1000":('MILENAR','1.000 gols','gold'),
+  "G1250":('LENDÁRIO ABSOLUTO','1.250 gols','gold'),
+  "G1500":('IMORTAL','1.500 gols','gold'),
+  "A75":('GARÇOM DE ELITE','75 assistências','blue'),
+  "A100":('CÉREBRO DO TIME','100 assistências','blue'),
+  "A150":('MESTRE DAS ASSISTÊNCIAS','150 assistências','blue'),
+  "A200":('ARQUITETO','200 assistências','blue'),
+  "A300":('VISÃO DE JOGO','300 assistências','blue'),
+  "A400":('MAESTRO SUPREMO','400 assistências','blue'),
+  "A600":('LÍDER DE PASSES','600 assistências','blue'),
+  "A800":('REI DA CRIAÇÃO','800 assistências','blue'),
+  "S75":('DEFESA DE ELITE','75 defesas','cyan'),
+  "S100":('PAREDE HUMANA','100 defesas','cyan'),
+  "S150":('GUARDIÃO','150 defesas','cyan'),
+  "S200":('MURALHA SUPREMA','200 defesas','cyan'),
+  "S300":('INTRANSPONÍVEL','300 defesas','cyan'),
+  "S500":('LENDA DO GOL','500 defesas','cyan'),
+  "W50":('BICAMPEÃO','50 vitórias','green'),
+  "W75":('TRICAMPEÃO','75 vitórias','green'),
+  "W100":('CENTENÁRIO','100 vitórias','green'),
+  "W150":('DOMÍNIO TOTAL','150 vitórias','green'),
+  "W250":('CAMPEÃO ETERNO','250 vitórias','green'),
+  "W500":('LENDAS DO CLUBE','500 vitórias','green'),
   "OWNER":("OWNER","criador do projeto","owner")}
  BADGE_INFO={
   "10G":("ARTILHEIRO","10 gols","gold"),"25G":("MATADOR","25 gols","gold"),"50G":("LENDÁRIO","50 gols","gold"),"100G":("GOLEADOR","100 gols","gold"),
@@ -219,6 +249,36 @@ class Game:
   "10T":("DEDICADO","10 partidas","purple"),"25T":("VETERANO","25 partidas","purple"),"50T":("IMPARÁVEL","50 partidas","purple"),
   "10D":("DRIBLADOR","10 dribles","pink"),"25D":("MÁGICO","25 dribles","pink"),"50D":("REI DO DRIBLE","50 dribles","pink"),
   "1W":("PRIMEIRA VITÓRIA","vença 1 partida","green"),"10W":("CAMPEÃO","10 vitórias","green"),"25W":("DOMINANTE","25 vitórias","green"),
+  "G150":('GOLEADOR PRO','150 gols','gold'),
+  "G200":('MATADOR SUPREMO','200 gols','gold'),
+  "G300":('LENDA DOS GOLS','300 gols','gold'),
+  "G400":('CANHÃO','400 gols','gold'),
+  "G500":('FENÔMENO','500 gols','gold'),
+  "G650":('ÍCONE DA ÁREA','650 gols','gold'),
+  "G800":('MÁQUINA DE GOLS','800 gols','gold'),
+  "G1000":('MILENAR','1.000 gols','gold'),
+  "G1250":('LENDÁRIO ABSOLUTO','1.250 gols','gold'),
+  "G1500":('IMORTAL','1.500 gols','gold'),
+  "A75":('GARÇOM DE ELITE','75 assistências','blue'),
+  "A100":('CÉREBRO DO TIME','100 assistências','blue'),
+  "A150":('MESTRE DAS ASSISTÊNCIAS','150 assistências','blue'),
+  "A200":('ARQUITETO','200 assistências','blue'),
+  "A300":('VISÃO DE JOGO','300 assistências','blue'),
+  "A400":('MAESTRO SUPREMO','400 assistências','blue'),
+  "A600":('LÍDER DE PASSES','600 assistências','blue'),
+  "A800":('REI DA CRIAÇÃO','800 assistências','blue'),
+  "S75":('DEFESA DE ELITE','75 defesas','cyan'),
+  "S100":('PAREDE HUMANA','100 defesas','cyan'),
+  "S150":('GUARDIÃO','150 defesas','cyan'),
+  "S200":('MURALHA SUPREMA','200 defesas','cyan'),
+  "S300":('INTRANSPONÍVEL','300 defesas','cyan'),
+  "S500":('LENDA DO GOL','500 defesas','cyan'),
+  "W50":('BICAMPEÃO','50 vitórias','green'),
+  "W75":('TRICAMPEÃO','75 vitórias','green'),
+  "W100":('CENTENÁRIO','100 vitórias','green'),
+  "W150":('DOMÍNIO TOTAL','150 vitórias','green'),
+  "W250":('CAMPEÃO ETERNO','250 vitórias','green'),
+  "W500":('LENDAS DO CLUBE','500 vitórias','green'),
   "OWNER":("OWNER","criador do projeto","owner")}
  def update_badges(self):
   p=self.default_profile()
@@ -228,6 +288,10 @@ class Game:
    ("10T",p["matches"],10),("25T",p["matches"],25),("50T",p["matches"],50),
    ("10D",p.get("dribbles_done",0),10),("25D",p.get("dribbles_done",0),25),("50D",p.get("dribbles_done",0),50),
    ("1W",p.get("wins",0),1),("10W",p.get("wins",0),10),("25W",p.get("wins",0),25)]
+  checks += [(f"G{n}",p["goals"],n) for n in (150,200,300,400,500,650,800,1000,1250,1500)]
+  checks += [(f"A{n}",p["assists"],n) for n in (75,100,150,200,300,400,600,800)]
+  checks += [(f"S{n}",p["saves"],n) for n in (75,100,150,200,300,500)]
+  checks += [(f"W{n}",p.get("wins",0),n) for n in (50,75,100,150,250,500)]
   earned={name for name,value,need in checks if value>=need}
   earned.update(b for b in p.get("badges",[]) if b=="OWNER")
   if str(self.user).strip().lower()=="weslley":
@@ -982,9 +1046,9 @@ class Game:
   c.create_text(80,470,text="GALERIA DE INS\u00cdGNIAS",anchor="w",font=("Arial",10,"bold"),fill="#7ce7ff")
   badge_codes=[b for b in p.get("badges",[]) if b in self.BADGE_INFO]
   if badge_codes:
-   for i,code in enumerate(badge_codes[:20]):
-    col=i%10;row=i//10
-    self.draw_badge(105+col*82,505+row*32,code,True)
+   for i,code in enumerate(badge_codes[:50]):
+    col=i%20;row=i//20
+    self.draw_badge(92+col*40,505+row*26,code,True)
    c.create_text(930,505,text=f"{len(badge_codes)} / {len(self.BADGE_INFO)}",anchor="e",font=("Arial",8,"bold"),fill="#c4d2ef")
   else:
    c.create_text(80,505,text="Continue jogando para desbloquear conquistas",anchor="w",font=("Arial",8),fill="#c4d2ef")
@@ -1317,7 +1381,47 @@ class Game:
     "Cachecol de Inverno":"neck","Cachecol Flamejante":"neck","Ombreira Dourada":"shoulder","Ombreira Espinhosa":"shoulder",
     "Pet Mini Slime":"pet","Pet Mini Fantasma":"pet","Pet Mini Dragão":"pet","Pet Capivara":"pet","Pet Foguinho":"pet",
     "Chapéu de Mago":"head","Chapéu Pirata":"head","Chapéu de Cowboy":"head","Máscara de Raposa":"face",
-    "Máscara de Lobo":"face","Máscara de Dragão":"face"
+    "Máscara de Lobo":"face","Máscara de Dragão":"face",
+    "Capacete Cyber":"head",
+    "Coroa de Cristal":"head",
+    "Chapéu Samurai":"head",
+    "Chapéu de Chef":"head",
+    "Chapéu de Festa":"head",
+    "Máscara Tech":"face",
+    "Máscara de Caveira":"face",
+    "Óculos VR":"face",
+    "Óculos Coração":"face",
+    "Óculos Estilo":"face",
+    "Chifres Galácticos":"head",
+    "Orelhas de Raposa":"head",
+    "Orelhas de Urso":"head",
+    "Aurora Boreal":"effect",
+    "Aura Elétrica":"effect",
+    "Aura Sombria":"effect",
+    "Aura Solar":"effect",
+    "Rastro de Neon":"effect",
+    "Rastro Congelante":"effect",
+    "Mochila Jetpack":"back",
+    "Mochila Tática":"back",
+    "Escudo nas Costas":"back",
+    "Arco de Energia":"back",
+    "Asas de Fênix":"back",
+    "Asas de Cristal":"back",
+    "Capa de Lenda":"back",
+    "Capa de Fênix":"back",
+    "Cachecol Neon":"neck",
+    "Gravata Dourada":"neck",
+    "Colar de Rubi":"neck",
+    "Luvas Neon":"hands",
+    "Luvas de Gelo":"hands",
+    "Manoplas Cyber":"hands",
+    "Ombreira Neon":"shoulder",
+    "Ombreira de Dragão":"shoulder",
+    "Pet Corujinha":"pet",
+    "Pet Raposinha":"pet",
+    "Pet Pinguim":"pet",
+    "Pet Robô":"pet",
+    "Pet Estrelinha":"pet",
    }
    return slots.get(name,"head")
  def draw_accessory(self,x,y,name,icon,angle=0,scale="preview"):
@@ -1947,7 +2051,7 @@ class Game:
      self.lasttouch=q
   # Gol s? vale quando a bola inteira cruza a linha entre as traves.
   ball_radius=9.
-  goal_y_min=286.+ball_radius;goal_y_max=364.-ball_radius
+  goal_y_min=242.+ball_radius;goal_y_max=408.-ball_radius
   if b["x"]<25. and goal_y_min<=b["y"]<=goal_y_max:self.goal(1)
   elif b["x"]>975. and goal_y_min<=b["y"]<=goal_y_max:self.goal(0)
   elif b["x"]<25. or b["x"]>975.:
@@ -1971,14 +2075,15 @@ class Game:
   if getattr(self,"crowd_img",None):c.create_image(0,0,image=self.crowd_img,anchor="nw")
   # Redesigned goals: open center, visible net, posts and crossbars.
   for gx,inside in ((80,-1),(920,1)):
-   back=gx+inside*74
-   c.create_rectangle(min(gx,back),289,max(gx,back),361,fill="#153b32",outline="#a9c7ad",width=1)
-   for yy in range(294,361,9):c.create_line(back,yy,gx,yy,fill="#9bc3a8",width=1)
-   for xx in range(min(gx,back)+8,max(gx,back),10):c.create_line(xx,289,xx,361,fill="#9bc3a8",width=1)
-   c.create_line(gx,286,gx,364,fill="#f8f7e9",width=6,capstyle="round")
-   c.create_line(back,286,gx,286,fill="#f8f7e9",width=5,capstyle="round")
-   c.create_line(back,364,gx,364,fill="#f8f7e9",width=5,capstyle="round")
-   c.create_line(back+inside*2,290,back+inside*2,360,fill="#547d68",width=2)
+   back=gx+inside*104
+   top,bottom=242,408
+   c.create_rectangle(min(gx,back),top+5,max(gx,back),bottom-5,fill="#153b32",outline="#a9c7ad",width=2)
+   for yy in range(top+12,bottom-4,12):c.create_line(back,yy,gx,yy,fill="#9bc3a8",width=2)
+   for xx in range(min(gx,back)+10,max(gx,back),12):c.create_line(xx,top+5,xx,bottom-5,fill="#9bc3a8",width=2)
+   c.create_line(gx,top,gx,bottom,fill="#ffffff",width=10,capstyle="round")
+   c.create_line(back,top,gx,top,fill="#ffffff",width=8,capstyle="round")
+   c.create_line(back,bottom,gx,bottom,fill="#ffffff",width=8,capstyle="round")
+   c.create_line(back+inside*3,top+7,back+inside*3,bottom-7,fill="#547d68",width=3)
   # The supplied usar3 texture already contains the complete pitch markings.
   # As traves e areas de gol ja estao na textura pitch.png; nao cobrir com blocos.
   for q in sorted(self.ps,key=lambda a:a.y):
