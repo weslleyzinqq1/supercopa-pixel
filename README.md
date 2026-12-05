@@ -1,5 +1,11 @@
 # SuperCopa Pixel
 
+## Versão 4.4.1
+- Fly.io em São Paulo passa a ser o servidor principal da nuvem e das partidas ranqueadas.
+- Seletor no login para alternar entre Fly.io e Render; cada opção é validada pelo endpoint de saúde antes de salvar.
+- Instalações antigas configuradas no Render migram para Fly.io automaticamente.
+- Mantém conexões HTTPS persistentes e a sincronização ranqueada existente; o cliente permanece no mesmo servidor durante a partida.
+
 ## Vers?o 4.4.0
 - Ranqueada usa o mesmo motor de jogo, controles, f?sica, stamina, colis?es, goleiros, escanteios, tiros de meta e apresenta??o da partida normal.
 - Cada lado tem um jogador humano; somente os dois goleiros s?o controlados pela IA.
