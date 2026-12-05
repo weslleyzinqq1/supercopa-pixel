@@ -2,6 +2,11 @@
 
 Jogo de futebol em pixel art para Windows, com conta online, perfis públicos, comunidade e personalização.
 
+## Versão 4.1.1
+
+- Corrigido o encerramento pelo Mercy Rule no modo normal para abrir a tela de resultado sem travar após o sétimo gol de diferença.
+- Corrigida a finalização da ranqueada para usar o placar recém-sincronizado e exibir o resultado com Rank Points e opções de revanche ou lobby.
+
 ## Versão 4.1.0
 
 - Mercy Rule nas partidas normais e ranqueadas: diferença de 7 gols encerra a partida.
@@ -31,7 +36,7 @@ Jogo de futebol em pixel art para Windows, com conta online, perfis públicos, c
 
 ## Executar no Windows
 
-1. Baixe e extraia o pacote `SupercopaPixel-Windows-4.1.0.zip`.
+1. Baixe e extraia o pacote `SupercopaPixel-Windows-4.1.1.zip`.
 2. Abra `JOGAR.vbs` ou `SupercopaPixel.exe`.
 3. Entre com a conta online OWNER para ver o botão **OWNER • PRESENTEAR JOGADOR** no lobby.
 
