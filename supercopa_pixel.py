@@ -1762,7 +1762,7 @@ class Game:
   def wheel(event):
    try:cv.yview_scroll(int(-1*(event.delta/120)),"units")
    except Exception:pass
-  cv.bind("<MouseWheel>",wheel);inner.bind("<MouseWheel>",wheel)
+  win.bind("<MouseWheel>",wheel)
   tk.Button(win,text="FECHAR",command=win.destroy,bg="#35436d",fg="white",relief="flat",padx=18,pady=8).pack(pady=(0,12))
  def apply_settings(self):
   mode=self.settings.get("display_mode","Janela")
