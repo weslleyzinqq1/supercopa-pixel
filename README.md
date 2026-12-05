@@ -1,3 +1,13 @@
+## v4.4.5 — Fila humana e bola sincronizada (2026-12-05)
+
+- Ranqueada só encontra adversários humanos com conta ativa e presença recente; nunca completa a fila com bots.
+- Corrigida a validação SQL da fila para manter a busca por jogadores reais sem erro.
+- Sincronização da posse e movimento da bola nos dois lados da partida.
+
+## v4.4.4 — Correção da ranqueada (2026-12-05)
+
+- Bloqueio de contas bot na fila e sincronização da posse da bola nos dois lados.
+
 ## v4.4.3 ? Revis?o de textos (2026-12-05)
 
 - Corre??o de acentos e caracteres corrompidos em mensagens da interface.
