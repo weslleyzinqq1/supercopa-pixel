@@ -14,7 +14,7 @@ DATABASE_URL=os.environ["DATABASE_URL"].replace("postgres://","postgresql://",1)
 TOKEN_SECRET=os.environ["TOKEN_SECRET"]
 RANKS=["Bronze","Prata","Ouro","Platina","Diamante","Elite"]
 DIVISIONS=["I","II","III"]
-app=FastAPI(title="Supercopa Pixel Cloud API",version="1.10.2")
+app=FastAPI(title="Supercopa Pixel Cloud API",version="1.10.5")
 app.add_middleware(CORSMiddleware,allow_origins=["*"],allow_methods=["*"],allow_headers=["*"])
 
 # Reutiliza conexÃµes PostgreSQL entre requisiÃ§Ãµes da partida ranqueada.
@@ -647,15 +647,22 @@ def _ranked_try_match(c,u,enqueue=False):
     if not me: raise HTTPException(404,"Conta não encontrada")
     now=time.time()
     c.execute("DELETE FROM ranked_queue WHERE queued_at < %s",(now-900,))
+    stale=c.execute("""UPDATE ranked_matches m SET status='cancelled'
+        WHERE (m.player_a=%s OR m.player_b=%s) AND m.status IN ('waiting','playing')
+          AND EXISTS (SELECT 1 FROM players op WHERE op.username=CASE WHEN m.player_a=%s THEN m.player_b ELSE m.player_a END AND COALESCE(op.last_seen,0)<=%s)
+        RETURNING id""",(u,u,u,now-40)).fetchall()
+    if stale:
+        with RANKED_CACHE_LOCK:
+            for old_match in stale:RANKED_CACHE.pop(old_match["id"],None)
     active=c.execute("""SELECT m.id,m.player_a,m.player_b,m.status FROM ranked_matches m
         JOIN players op ON op.username=CASE WHEN m.player_a=%s THEN m.player_b ELSE m.player_a END
-        WHERE (m.player_a=%s OR m.player_b=%s) AND m.status IN ('waiting','playing')
-          AND COALESCE(LOWER(op.role),'player') NOT IN ('bot','npc','system')
+        WHERE (m.player_a=%s OR m.player_b=%s) AND m.status IN ('waiting','playing') AND COALESCE(op.last_seen,0)>%s
+          AND COALESCE(LOWER(op.role),'player') IN ('player','owner')
           AND LOWER(op.username) NOT IN ('bot','supercopa_bot','npc','cpu','ia')
           AND LOWER(op.username) !~ '^(bot|cpu|npc|ia|ai)[_-]?'
           AND COALESCE(op.profile->>'is_bot','false')<>'true'
           AND COALESCE(op.profile->>'bot','false')<>'true'
-        ORDER BY m.created_at DESC LIMIT 1""",(u,u,u)).fetchone()
+        ORDER BY m.created_at DESC LIMIT 1""",(u,u,u,now-40)).fetchone()
     if active:
         active_opponent=active["player_b"] if active["player_a"]==u else active["player_a"]
         if active_opponent.lower() in {"bot","supercopa_bot","npc","cpu","ia"}:
@@ -680,14 +687,14 @@ def _ranked_try_match(c,u,enqueue=False):
           AND COALESCE(p.last_seen,0)>%s
           AND LOWER(q.username) NOT IN ('bot','supercopa_bot','npc','cpu','ia')
           AND LOWER(q.username) !~ '^(bot|cpu|npc|ia|ai)[_-]?'
-          AND COALESCE(LOWER(p.role),'player') NOT IN ('bot','npc','system')
+          AND COALESCE(LOWER(p.role),'player') IN ('player','owner')
           AND COALESCE(p.profile->>'is_bot','false')<>'true'
           AND COALESCE(p.profile->>'bot','false')<>'true'
           AND (%s='owner' OR p.role='owner' OR ABS(q.rank_points-%s)<=250)
         ORDER BY CASE WHEN %s='owner' OR p.role='owner' THEN 0 ELSE 1 END,
                  ABS(q.rank_points-%s),q.queued_at
         LIMIT 1 FOR UPDATE OF q SKIP LOCKED""",
-        (u,now-12,now-50,me["role"],me["rank_points"],me["role"],me["rank_points"])).fetchone()
+        (u,now-8,now-40,me["role"],me["rank_points"],me["role"],me["rank_points"])).fetchone()
     if not opponent:
         return {"queued":True,"rank":rank_for(me["rank_points"]),"match_found":False,"message":"Na fila 1v1 • esperando outro jogador (sem bots)."}
     mid=secrets.token_hex(12)

@@ -1,3 +1,10 @@
+## v4.4.8 — Ranqueada humana, cronômetro e goleiros (2026-12-05)
+
+- Partidas antigas com adversário sem heartbeat recente são canceladas; a fila exige outro jogador consultando ativamente, com presença recente e conta de jogador/OWNER.
+- Cronômetro local segue nos dois clientes; o lado B calcula o tempo restante usando o horário da última atualização autoritativa do servidor.
+- Goleiros da ranqueada têm deslocamento mais lento, menor alcance de defesa e só iniciam mergulho quando a bola se aproxima da área do gol.
+- API 1.10.5.
+
 ## v4.4.6 — Fila humana ativa e bola sem rollback (2026-12-05)
 
 - Ranqueada só pareia com outra conta que esteja procurando partida ativamente; fila expirada não entra no pareamento.
