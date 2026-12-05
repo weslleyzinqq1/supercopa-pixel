@@ -1,10 +1,10 @@
-# Supercopa Pixel
+﻿# Supercopa Pixel
 
 Jogo de futebol em pixel art para Windows, feito em Python/Tkinter, com modo local, personalização, progressão e recursos de conta online.
 
-## Executar no Windows (pacote 3.3.1)
+## Executar no Windows (pacote 3.4.0)
 
-1. Baixe `SupercopaPixel-Windows-3.3.1.zip` na área Releases e extraia a pasta completa.
+1. Baixe `SupercopaPixel-Windows-3.4.0.zip` na área Releases e extraia a pasta completa.
 2. Abra `JOGAR.vbs` ou `SupercopaPixel.exe`.
 3. O executável usa janela gráfica, sem abrir PowerShell/Prompt. O Discord Rich Presence funciona em segundo plano; mantenha o aplicativo Discord aberto.
 

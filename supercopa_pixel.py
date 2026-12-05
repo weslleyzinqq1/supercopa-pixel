@@ -20,8 +20,8 @@ TEAM_COLORS={
  "Bragantino":("#ffffff","#d71920"),"Goiás":("#087a45","#ffffff")}
 TEAM_ABBR={"Flamengo":"FLA","Palmeiras":"PAL","São Paulo":"SPFC","Corinthians":"SCCP","Santos":"SAN","Vasco":"VAS","Botafogo":"BOT","Fluminense":"FLU","Grêmio":"GRE","Internacional":"INT","Atlético-MG":"CAM","Cruzeiro":"CRU","Bahia":"BAH","Fortaleza":"FOR","Sport":"SPT","Ceará":"CEA","Vitória":"VIT","Athletico-PR":"CAP","Bragantino":"RBB","Goiás":"GOI"}
 
-GAME_VERSION = '3.3.1'
-UPDATE_HISTORY = [('aaa3278', '2026-12-03', 'Primeira versão jogável do Supercopa Pixel'), ('f0e606c', '2026-12-03', 'Preparação do projeto e estrutura para hospedagem'), ('e324b38', '2026-12-03', 'Banco de dados PostgreSQL na nuvem'), ('2ada376', '2026-12-03', 'Configuração de hospedagem no Render'), ('9034d93', '2026-12-03', 'Conta proprietária e indicador de ping'), ('de76746', '2026-12-03', 'Primeiro pacote executável para Windows'), ('436811a', '2026-12-03', 'Lobby online e patente Bronze I'), ('8e1b323', '2026-12-03', 'Versão portátil para Windows'), ('bf45eb1', '2026-12-03', 'Modo ranqueado online 1v1'), ('74d3420', '2026-12-03', 'Melhorias na fila e na tela ranqueada'), ('83920b0', '2026-12-03', 'Sincronização dos chutes entre adversários'), ('6055fa6', '2026-12-03', 'Build Windows com modo ranqueado'), ('f870be7', '2026-12-03', 'Correções de acentuação e textos'), ('a3dcd5f', '2026-12-03', 'Conexão automática e central de configurações'), ('708f6b2', '2026-12-03', 'Trilha original, partículas e editor de controles'), ('767f1d3', '2026-12-03', 'Suporte a controles XInput'), ('95cfa6a', '2026-12-03', 'Ajustes dos analógicos e do gamepad'), ('37d6d24', '2026-12-03', 'Login salvo e correções de codificação'), ('70f2bee', '2026-12-03', 'Correção do último texto corrompido'), ('edec73f', '2026-12-03', 'Executável atualizado com login salvo'), ('690389f', '2026-12-03', 'Correção de símbolos e textos'), ('a8dca1c', '2026-12-03', 'Correção de caracteres e máscara de senha'), ('ec1f26e', '2026-12-03', 'Rankings globais e melhorias na corrida e nos gols'), ('2fef3df', '2026-12-03', 'Criação da versão Android'), ('a49d151', '2026-12-03', 'Correções nos tiros de meta e pênaltis'), ('52794c6', '2026-12-03', 'Compilação do APK Android'), ('69324b4', '2026-12-04', 'Correção das ferramentas de compilação Android'), ('f6253bf', '2026-12-04', 'Reinícios do goleiro e torcida animada'), ('bf911fd', '2026-12-04', 'Build Windows com goleiro e torcida'), ('69bfb81', '2026-12-04', 'Automação da compilação do APK no Codemagic'), ('821e24b', '2026-12-04', 'Primeira compilação Android pelo Codemagic'), ('786ab79', '2026-12-04', 'Otimização do render e FPS máximo como padrão'), ('4758f77', '2026-12-04', 'Correção da leitura do controle no ciclo de frames'), ('b5b8eef', '2026-12-04', 'Torcida otimizada e redução de picos de latência'), ('306522a', '2026-12-04', 'Verificação da nuvem e inicialização silenciosa no Discord'), ('2cb678b', '2026-12-04', 'Perfis sociais e ping no lobby'), ('aba7d69', '2026-12-04', 'Redesign do lobby e correção da carteira'), ('1285f7e', '2026-12-04', 'Acabamento da interface e insígnias da conta proprietária'), ('8d6995b', '2026-12-04', 'Editor de corte de avatar e medição de ping'), ('66d226f', '2026-12-04', 'Ajuste automático das imagens, gols restaurados e otimização'), ('ba267d1', '2026-12-04', 'Restauração dos gols e limpeza visual da torcida'), ('d824005', '2026-12-04', 'Área dos gols livre e traves redesenhadas'), ('a8eab27', '2026-12-04', 'Gols ampliados, cosméticos, comemorações e insígnias'), ('11ca534', '2026-12-04', 'Corredor dos gols ampliado na arquibancada'), ('f91e68a', '2026-12-04', 'Menu de pausa renovado para partidas online e offline'), ('dca0c85', '2026-12-05', 'Recompensas do passe salvas na nuvem'), ('04a609f', '2026-12-05', 'Pacotes Windows atualizados para o passe'), ('8b36f32', '2026-12-05', 'Recuperação das recompensas locais ao entrar'), ('76d138a', '2026-12-05', 'Builds Windows com recuperação do passe'), ('ab5a89c', '2026-12-05', 'Melhoria na cadência dos frames e redução do custo de renderização'), ('6932a48', '2026-12-05', 'Builds Windows após otimização de desempenho'), ('70a27c0', '2026-12-05', 'Organização de arquivos antigos de desenvolvimento'), ('1aaf377', '2026-12-05', 'Central social, lojas com rolagem e desafio de goleiro'), ('42a1b49', '2026-12-05', 'Pacotes Windows da super atualização social'), ('5757d05', '2026-12-05', 'Chat ranqueado e de squad com loja de reações'), ('58fe407', '2026-12-05', 'Reações com emojis exibidas sobre os jogadores'), ('60664c9', '2026-12-05', 'Correção do limitador de FPS e ações de configurações')]
+GAME_VERSION = '3.4.0'
+UPDATE_HISTORY = [('aaa3278', '2026-12-03', 'Primeira versão jogável do Supercopa Pixel'), ('f0e606c', '2026-12-03', 'Preparação do projeto e estrutura para hospedagem'), ('e324b38', '2026-12-03', 'Banco de dados PostgreSQL na nuvem'), ('2ada376', '2026-12-03', 'Configuração de hospedagem no Render'), ('9034d93', '2026-12-03', 'Conta proprietária e indicador de ping'), ('de76746', '2026-12-03', 'Primeiro pacote executável para Windows'), ('436811a', '2026-12-03', 'Lobby online e patente Bronze I'), ('8e1b323', '2026-12-03', 'Versão portátil para Windows'), ('bf45eb1', '2026-12-03', 'Modo ranqueado online 1v1'), ('74d3420', '2026-12-03', 'Melhorias na fila e na tela ranqueada'), ('83920b0', '2026-12-03', 'Sincronização dos chutes entre adversários'), ('6055fa6', '2026-12-03', 'Build Windows com modo ranqueado'), ('f870be7', '2026-12-03', 'Correções de acentuação e textos'), ('a3dcd5f', '2026-12-03', 'Conexão automática e central de configurações'), ('708f6b2', '2026-12-03', 'Trilha original, partículas e editor de controles'), ('767f1d3', '2026-12-03', 'Suporte a controles XInput'), ('95cfa6a', '2026-12-03', 'Ajustes dos analógicos e do gamepad'), ('37d6d24', '2026-12-03', 'Login salvo e correções de codificação'), ('70f2bee', '2026-12-03', 'Correção do último texto corrompido'), ('edec73f', '2026-12-03', 'Executável atualizado com login salvo'), ('690389f', '2026-12-03', 'Correção de símbolos e textos'), ('a8dca1c', '2026-12-03', 'Correção de caracteres e máscara de senha'), ('ec1f26e', '2026-12-03', 'Rankings globais e melhorias na corrida e nos gols'), ('2fef3df', '2026-12-03', 'Criação da versão Android'), ('a49d151', '2026-12-03', 'Correções nos tiros de meta e pênaltis'), ('52794c6', '2026-12-03', 'Compilação do APK Android'), ('69324b4', '2026-12-04', 'Correção das ferramentas de compilação Android'), ('f6253bf', '2026-12-04', 'Reinícios do goleiro e torcida animada'), ('bf911fd', '2026-12-04', 'Build Windows com goleiro e torcida'), ('69bfb81', '2026-12-04', 'Automação da compilação do APK no Codemagic'), ('821e24b', '2026-12-04', 'Primeira compilação Android pelo Codemagic'), ('786ab79', '2026-12-04', 'Otimização do render e FPS máximo como padrão'), ('4758f77', '2026-12-04', 'Correção da leitura do controle no ciclo de frames'), ('b5b8eef', '2026-12-04', 'Torcida otimizada e redução de picos de latência'), ('306522a', '2026-12-04', 'Verificação da nuvem e inicialização silenciosa no Discord'), ('2cb678b', '2026-12-04', 'Perfis sociais e ping no lobby'), ('aba7d69', '2026-12-04', 'Redesign do lobby e correção da carteira'), ('1285f7e', '2026-12-04', 'Acabamento da interface e insígnias da conta proprietária'), ('8d6995b', '2026-12-04', 'Editor de corte de avatar e medição de ping'), ('66d226f', '2026-12-04', 'Ajuste automático das imagens, gols restaurados e otimização'), ('ba267d1', '2026-12-04', 'Restauração dos gols e limpeza visual da torcida'), ('d824005', '2026-12-04', 'Área dos gols livre e traves redesenhadas'), ('a8eab27', '2026-12-04', 'Gols ampliados, cosméticos, comemorações e insígnias'), ('11ca534', '2026-12-04', 'Corredor dos gols ampliado na arquibancada'), ('f91e68a', '2026-12-04', 'Menu de pausa renovado para partidas online e offline'), ('dca0c85', '2026-12-05', 'Recompensas do passe salvas na nuvem'), ('04a609f', '2026-12-05', 'Pacotes Windows atualizados para o passe'), ('8b36f32', '2026-12-05', 'Recuperação das recompensas locais ao entrar'), ('76d138a', '2026-12-05', 'Builds Windows com recuperação do passe'), ('ab5a89c', '2026-12-05', 'Melhoria na cadência dos frames e redução do custo de renderização'), ('6932a48', '2026-12-05', 'Builds Windows após otimização de desempenho'), ('70a27c0', '2026-12-05', 'Organização de arquivos antigos de desenvolvimento'), ('1aaf377', '2026-12-05', 'Central social, lojas com rolagem e desafio de goleiro'), ('42a1b49', '2026-12-05', 'Pacotes Windows da super atualização social'), ('5757d05', '2026-12-05', 'Chat ranqueado e de squad com loja de reações'), ('58fe407', '2026-12-05', 'Reações com emojis exibidas sobre os jogadores'), ('60664c9', '2026-12-05', 'Correção do limitador de FPS e ações de configurações'), ('players340', '2026-12-05', 'Diretório global de jogadores, filtros online/ranqueados e perfis públicos protegidos')]
 
 def calculate_frame_schedule(limit,frame_start,frame_end,previous_deadline=0.0,previous_mode=None):
  normalized=str(limit).strip().lower()
@@ -453,6 +453,55 @@ class Game:
   entry.bind("<Return>",lambda e:run_search())
   self._social_button(body,"FECHAR",win.destroy).pack(anchor="e",pady=(9,0))
   entry.focus_set()
+ def players_directory_dialog(self):
+  if not self.cloud_token:
+   messagebox.showinfo("Jogadores","Entre na sua conta online primeiro.",parent=self.root);return
+  win,body=self._social_window("JOGADORES","Explore a comunidade, encontre jogadores e abra qualquer perfil",790,680)
+  top=tk.Frame(body,bg="#202849",padx=10,pady=10);top.pack(fill="x",pady=(0,9))
+  query=tk.StringVar()
+  entry=tk.Entry(top,textvariable=query,bg="#111a30",fg="white",insertbackground="white",font=("Arial",11),relief="flat")
+  entry.pack(side="left",fill="x",expand=True,ipady=8,padx=(0,8))
+  status=tk.Label(body,text="Carregando jogadores da comunidade...",bg="#101426",fg="#8feaff",font=("Arial",9,"bold"));status.pack(anchor="w",pady=(0,8))
+  filters=tk.Frame(body,bg="#101426");filters.pack(fill="x",pady=(0,8))
+  inner,cv=self._social_scroll_list(body)
+  mode={"value":"all"}
+  def load(selected=None):
+   if selected:mode["value"]=selected
+   for child in inner.winfo_children():child.destroy()
+   status.config(text="ATUALIZANDO LISTA...",fg="#8feaff")
+   path="/players?mode="+mode["value"]+"&q="+urllib.parse.quote(query.get().strip())
+   def done(rows,error):
+    if not win.winfo_exists():return
+    if error:status.config(text="Não foi possível carregar: "+str(error)[:100],fg="#ff9b83");return
+    if not rows:status.config(text="Nenhum jogador encontrado com esse filtro.",fg="#ffbf78");return
+    online_count=sum(1 for row in rows if row.get("online"))
+    status.config(text=f"{len(rows)} JOGADOR(ES)  •  {online_count} ONLINE  •  ATUALIZADO AGORA",fg="#9ef2b0")
+    for row in rows:
+     name=row.get("username","Jogador");profile=row.get("profile") or {};rank=row.get("rank",{})
+     card=tk.Frame(inner,bg="#202849",highlightbackground="#40598c",highlightthickness=1,padx=11,pady=9);card.pack(fill="x",padx=5,pady=5)
+     avatar=None
+     try:
+      raw=profile.get("avatar","")
+      if raw:avatar=ImageTk.PhotoImage(ImageOps.fit(Image.open(io.BytesIO(base64.b64decode(raw.split(",",1)[-1]))).convert("RGB"),(54,54),method=Image.Resampling.LANCZOS))
+     except Exception:avatar=None
+     pic=tk.Label(card,image=avatar if avatar else None,text="" if avatar else name[:1].upper(),bg="#354978",fg="#9deeff",font=("Arial",17,"bold"),width=54 if avatar else 3,height=54 if avatar else 2)
+     pic.image=avatar;pic.pack(side="left",padx=(0,11))
+     info=tk.Frame(card,bg="#202849");info.pack(side="left",fill="x",expand=True)
+     tk.Label(info,text=name,bg="#202849",fg="white",font=("Arial",12,"bold")).pack(anchor="w")
+     tk.Label(info,text=f"{'● ONLINE' if row.get('online') else '○ OFFLINE'}  •  {self.rank_label(rank)}  •  {rank.get('points',0)} pts  •  ♥ {row.get('likes',0)}",bg="#202849",fg="#8feaff" if row.get("online") else "#aebbd5",font=("Arial",8,"bold")).pack(anchor="w",pady=2)
+     tk.Label(info,text=(profile.get("bio") or "Ainda não adicionou uma descrição.")[:76],bg="#202849",fg="#c5d1eb",font=("Arial",8),wraplength=360,anchor="w").pack(anchor="w")
+     actions=tk.Frame(card,bg="#202849");actions.pack(side="right",padx=(8,0))
+     self._social_button(actions,"VER PERFIL",lambda n=name:self.show_player_profile(n),True).pack(pady=2)
+     self._social_button(actions,"ADICIONAR",lambda n=name:self.add_friend_from_profile(n)).pack(pady=2)
+     self._bind_scroll_tree(card,cv)
+   self.cloud_async("GET",path,callback=done)
+  self._social_button(top,"BUSCAR",lambda:load(),True).pack(side="right")
+  for label,key in [("TODOS","all"),("ONLINE","online"),("RANQUEADOS","ranked")]:
+   self._social_button(filters,label,lambda k=key:load(k),mode["value"]==key).pack(side="left",padx=(0,6))
+  entry.bind("<Return>",lambda e:load())
+  self._social_button(body,"FECHAR",win.destroy).pack(anchor="e",pady=(8,0))
+  load()
+  entry.focus_set()
  def show_player_profile(self,name):
   def done(data,error):
    if error:
@@ -477,6 +526,7 @@ class Game:
    identity=tk.Frame(hero,bg="#202849");identity.pack(side="left",fill="x",expand=True)
    tk.Label(identity,text=name.upper(),bg="#202849",fg="white",font=("Arial",20,"bold")).pack(anchor="w")
    tk.Label(identity,text=f"ID {data.get('player_id','--')}  •  {self.rank_label(rank).upper()}  •  {rank.get('points',0)} PONTOS",bg="#202849",fg="#8feaff",font=("Arial",9,"bold")).pack(anchor="w",pady=4)
+   tk.Label(identity,text=("● ONLINE AGORA" if data.get("online") else "○ OFFLINE"),bg="#202849",fg="#9ef2b0" if data.get("online") else "#aebbd5",font=("Arial",8,"bold")).pack(anchor="w")
    tk.Label(identity,text=f"❤️ {data.get('likes',0)} curtidas  •  Nível {v.get('level',1)}",bg="#202849",fg="#ffb5d5",font=("Arial",9,"bold")).pack(anchor="w")
    bio=tk.Label(body,text=v.get("bio","Ainda não escreveu uma bio."),bg="#17213b",fg="#e2eaff",font=("Arial",10),wraplength=690,justify="left",anchor="w",padx=14,pady=12);bio.pack(fill="x",pady=9)
    skin=tk.Label(body,text=f"VISUAL  •  Cabelo: {v.get('hair','Curto Preto')}  |  Camisa: {v.get('shirt','Padrão')}  |  Acessório: {v.get('accessory','Sem acessório')}",bg="#17213b",fg="#ffe28a",font=("Arial",9,"bold"),wraplength=690,padx=12,pady=10);skin.pack(fill="x",pady=4)
@@ -485,6 +535,7 @@ class Game:
     box=tk.Frame(stats,bg="#202849",padx=9,pady=10);box.pack(side="left",fill="x",expand=True,padx=3)
     tk.Label(box,text=str(value),bg="#202849",fg="#8feaff",font=("Arial",15,"bold")).pack()
     tk.Label(box,text=label,bg="#202849",fg="#c5d1eb",font=("Arial",7,"bold")).pack()
+   tk.Label(body,text=f"CARREIRA  •  {v.get('dribbles_done',0)} dribles  •  {int(v.get('playtime_seconds',0)//3600)}h jogadas  •  {v.get('xp',0)} XP",bg="#17213b",fg="#a7f2bd",font=("Arial",9,"bold"),padx=12,pady=8).pack(fill="x",pady=3)
    badges=", ".join(v.get("badges",[])[:18]) or "Ainda sem insígnias"
    tk.Label(body,text="INSÍGNIAS  •  "+badges,bg="#101426",fg="#ffabd6",font=("Arial",8,"bold"),wraplength=690,justify="left").pack(anchor="w",pady=5)
    actions=tk.Frame(body,bg="#101426");actions.pack(fill="x",pady=(8,0))
@@ -1421,7 +1472,13 @@ class Game:
    c.create_window(700,580,window=self.btn("VOLTAR",lambda:self.menu("online")),width=160,height=34)
 
  def add_friend_from_profile(self,name):
-  self.cloud_async("POST","/friends/add",{"username":name},callback=lambda r,e:messagebox.showinfo("Amizade","Pedido enviado para "+name+"!" if not e else str(e),parent=self.root))
+  def done(result,error):
+   if error:messagebox.showerror("Amizade",str(error),parent=self.root);return
+   if result.get("already_friends"):messagebox.showinfo("Amizade",name+" já está na sua lista de amigos.",parent=self.root)
+   elif result.get("already_pending"):messagebox.showinfo("Amizade","Você já enviou um pedido para "+name+".",parent=self.root)
+   elif result.get("accepted"):messagebox.showinfo("Amizade","Pedido recíproco! Você e "+name+" agora são amigos.",parent=self.root)
+   else:messagebox.showinfo("Amizade","Pedido enviado para "+name+"!",parent=self.root)
+  self.cloud_async("POST","/friends/add",{"username":name},callback=done)
  def lobby_ping_refresh(self):
   if getattr(self,"screen","")!="lobby" or not self.cloud_url:return
   def worker():

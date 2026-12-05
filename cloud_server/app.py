@@ -1,4 +1,4 @@
-import os, json, time, hmac, hashlib, secrets
+﻿import os, json, time, hmac, hashlib, secrets
 from datetime import datetime, timezone
 from typing import Optional
 from fastapi import FastAPI, HTTPException, Header
@@ -11,7 +11,7 @@ DATABASE_URL=os.environ["DATABASE_URL"].replace("postgres://","postgresql://",1)
 TOKEN_SECRET=os.environ["TOKEN_SECRET"]
 RANKS=["Bronze","Prata","Ouro","Platina","Diamante","Elite"]
 DIVISIONS=["I","II","III"]
-app=FastAPI(title="Supercopa Pixel Cloud API",version="1.0.0")
+app=FastAPI(title="Supercopa Pixel Cloud API",version="1.1.0")
 app.add_middleware(CORSMiddleware,allow_origins=["*"],allow_methods=["*"],allow_headers=["*"])
 
 def db():
@@ -187,9 +187,12 @@ def online(authorization:Optional[str]=Header(None)):
 @app.get("/profile/{username}")
 def profile(username:str,authorization:Optional[str]=Header(None)):
     current_user(authorization)
-    with db() as c:r=c.execute("SELECT username,player_id,profile,rank_points,likes,role FROM players WHERE username=%s",(username,)).fetchone()
+    with db() as c:r=c.execute("SELECT username,player_id,profile,rank_points,likes,last_seen FROM players WHERE username=%s",(username,)).fetchone()
     if not r:raise HTTPException(404,"Perfil não encontrado")
-    return {**r,"rank":rank_for(r["rank_points"])}
+    public_keys={"bio","avatar","banner","hair","shirt","accessory","dribble","badges","goals","assists","saves","matches","wins","level","xp","dribbles_done","playtime_seconds"}
+    public_profile={k:v for k,v in (r["profile"] or {}).items() if k in public_keys}
+    return {"username":r["username"],"player_id":r["player_id"],"profile":public_profile,
+      "rank":rank_for(r["rank_points"]),"likes":r["likes"],"online":r["last_seen"]>time.time()-90}
 @app.put("/profile")
 def update_profile(data:ProfileUpdate,authorization:Optional[str]=Header(None)):
     u=current_user(authorization)
@@ -239,6 +242,33 @@ def leaderboard_stats(authorization:Optional[str]=Header(None)):
                 LIMIT 5""",(key,key,key)).fetchall()
             result[key]=[{"username":r["username"],"value":float(r["value"])} for r in rows]
     return result
+@app.get("/players")
+def players_directory(q:str="",mode:str="all",authorization:Optional[str]=Header(None)):
+    u=current_user(authorization)
+    q=q.strip()[:32]
+    mode=mode if mode in ("all","online","ranked") else "all"
+    now=time.time()
+    clauses=["username<>%s"]
+    params=[u]
+    if q:
+        clauses.append("username ILIKE %s")
+        params.append("%"+q+"%")
+    if mode=="online":
+        clauses.append("last_seen>%s")
+        params.append(now-90)
+    elif mode=="ranked":
+        clauses.append("rank_points>0")
+    order="rank_points DESC, likes DESC, username ASC" if mode=="ranked" else ("last_seen DESC, rank_points DESC" if mode=="online" else "last_seen DESC, rank_points DESC, username ASC")
+    with db() as c:
+        rows=c.execute("SELECT username,player_id,profile,rank_points,last_seen,likes FROM players WHERE "+" AND ".join(clauses)+" ORDER BY "+order+" LIMIT 60",tuple(params)).fetchall()
+    public_keys={"bio","avatar","banner","hair","shirt","accessory","dribble","badges","goals","assists","saves","matches","wins","level","xp","dribbles_done","playtime_seconds"}
+    result=[]
+    for r in rows:
+        profile={k:v for k,v in (r["profile"] or {}).items() if k in public_keys}
+        result.append({"username":r["username"],"player_id":r["player_id"],"profile":profile,
+          "rank":rank_for(r["rank_points"]),"online":r["last_seen"]>now-90,"likes":r["likes"]})
+    return result
+
 @app.get("/players/search")
 def players_search(q:str,authorization:Optional[str]=Header(None)):
     u=current_user(authorization)
@@ -249,7 +279,9 @@ def players_search(q:str,authorization:Optional[str]=Header(None)):
           FROM players WHERE username ILIKE %s AND username<>%s
           ORDER BY (last_seen>%s) DESC, username LIMIT 30""",
           ("%"+q+"%",u,time.time()-90)).fetchall()
-    return [{"username":r["username"],"player_id":r["player_id"],"profile":r["profile"],
+    public_keys={"bio","avatar","banner","hair","shirt","accessory","dribble","badges","goals","assists","saves","matches","wins","level","xp","dribbles_done","playtime_seconds"}
+    return [{"username":r["username"],"player_id":r["player_id"],
+      "profile":{k:v for k,v in (r["profile"] or {}).items() if k in public_keys},
       "rank":rank_for(r["rank_points"]),"online":r["last_seen"]>time.time()-90,"likes":r["likes"]} for r in rows]
 @app.post("/friends/add")
 def add_friend(data:Username,authorization:Optional[str]=Header(None)):
@@ -257,7 +289,15 @@ def add_friend(data:Username,authorization:Optional[str]=Header(None)):
     if u==data.username:raise HTTPException(400,"Não é possível adicionar você mesmo")
     with db() as c:
         if not c.execute("SELECT 1 FROM players WHERE username=%s",(data.username,)).fetchone():raise HTTPException(404,"Jogador não encontrado")
-        c.execute("INSERT INTO friendships(owner,friend) VALUES(%s,%s) ON CONFLICT DO NOTHING",(u,data.username))
+        existing=c.execute("SELECT status FROM friendships WHERE owner=%s AND friend=%s",(u,data.username)).fetchone()
+        if existing and existing["status"]=="accepted":return {"sent":False,"already_friends":True}
+        reverse=c.execute("SELECT status FROM friendships WHERE owner=%s AND friend=%s",(data.username,u)).fetchone()
+        if reverse and reverse["status"]=="pending":
+            c.execute("UPDATE friendships SET status='accepted' WHERE owner=%s AND friend=%s",(data.username,u))
+            c.execute("INSERT INTO friendships(owner,friend,status) VALUES(%s,%s,'accepted') ON CONFLICT(owner,friend) DO UPDATE SET status='accepted'",(u,data.username))
+            return {"sent":False,"accepted":True}
+        if existing and existing["status"]=="pending":return {"sent":False,"already_pending":True}
+        c.execute("INSERT INTO friendships(owner,friend,status) VALUES(%s,%s,'pending') ON CONFLICT(owner,friend) DO UPDATE SET status='pending'",(u,data.username))
     return {"sent":True}
 @app.get("/friends")
 def friends(authorization:Optional[str]=Header(None)):
