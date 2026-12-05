@@ -93,7 +93,7 @@ class Game:
   self.menu("login");self.check_cloud_health();self.tick()
  def build_crowd_image(self):
   # Renderiza a arquibancada uma vez em alta resolução e reutiliza como um único sprite.
-  scale=2
+  scale=1
   img=Image.new("RGBA",(W*scale,H*scale),(0,0,0,0))
   d=ImageDraw.Draw(img)
   palette=["#f3f4f6","#168bd2","#d83c4c","#f0c34d","#43a66b","#9b70d0","#f47b36","#46c5bd"]
@@ -120,7 +120,7 @@ class Game:
      if (row+col+side)%7==0:
       flag="#f5d34e" if (row+col)%2 else "#70dcff"
       d.rectangle(((x-7)*scale,(y-19)*scale,(x+8)*scale,(y-12)*scale),fill=flag,outline="#17202b")
-      d.line((x*scale,(y-12)*scale,x*scale,(y+1)*scale),fill="#d7e2ec",width=scale)
+      d.line((x*scale,(y-12)*scale,x*scale,(y+1)*scale),fill="#718f8d",width=scale)
    d.rectangle((x0*scale,70*scale,x1*scale,76*scale),fill="#71808b")
    d.rectangle((x0*scale,574*scale,x1*scale,580*scale),fill="#71808b")
   img=img.resize((W,H),Image.Resampling.LANCZOS)
@@ -506,7 +506,6 @@ class Game:
   c=self.c;c.delete("all")
   if "pitch" in self.img:c.create_image(0,0,image=self.img["pitch"],anchor="nw")
   else:c.create_rectangle(0,0,W,H,fill="#287b45",outline="")
-  c.create_rectangle(8,286,34,364,fill="#eee9d5",outline="#f5f0dc",width=2);c.create_rectangle(966,286,992,364,fill="#eee9d5",outline="#f5f0dc",width=2)
   for i,q in enumerate(self.ps):
    self.draw_match_avatar(q,{},self.anim_t*13+i*2)
    c.create_oval(q.x-18,q.y-25,q.x+18,q.y+25,outline="#f3ff83" if i==self.active else "#ffffff",width=2)
@@ -901,53 +900,29 @@ class Game:
   try:
    data=base64.b64decode(raw.split(",",1)[-1])
    im=Image.open(io.BytesIO(data)).convert("RGB")
-   im.thumbnail((360,180) if key=="banner" else (256,256),Image.Resampling.LANCZOS)
+   target=(92,92) if key=="avatar" else (890,118)
+   im=ImageOps.fit(im,target,method=Image.Resampling.LANCZOS,centering=(.5,.5))
    return ImageTk.PhotoImage(im)
   except Exception:return None
  def choose_profile_image(self,key):
   path=filedialog.askopenfilename(parent=self.root,title="Escolher imagem",filetypes=[("Imagens","*.png *.jpg *.jpeg *.webp *.bmp")])
   if not path:return
   try:
-   source=Image.open(path).convert("RGB")
+   with Image.open(path) as opened:
+    source=ImageOps.exif_transpose(opened).convert("RGB")
+   source.thumbnail((2400,2400),Image.Resampling.LANCZOS)
    target=(512,512) if key=="avatar" else (1600,212)
-   ratio=target[0]/target[1]
-   base_w,base_h=source.size
-   if base_w/base_h>ratio:base_w=int(base_h*ratio)
-   else:base_h=int(base_w/ratio)
-   editor=tk.Toplevel(self.root);editor.title("Editar foto de perfil" if key=="avatar" else "Editar banner")
-   editor.configure(bg="#172326");editor.resizable(False,False);editor.transient(self.root);editor.grab_set()
-   preview_size=(360,360) if key=="avatar" else (480,64)
-   tk.Label(editor,text="AJUSTE O ENQUADRAMENTO",bg="#172326",fg="#b8d96b",font=("Arial",13,"bold")).pack(pady=(14,8))
-   canvas=tk.Canvas(editor,width=preview_size[0],height=preview_size[1],bg="#10191d",highlightthickness=1,highlightbackground="#55777a")
-   canvas.pack(padx=18,pady=8)
-   controls=tk.Frame(editor,bg="#172326");controls.pack(fill="x",padx=20)
-   vals={"zoom":tk.DoubleVar(value=1.0),"x":tk.DoubleVar(value=.5),"y":tk.DoubleVar(value=.5)}
-   photo=[None]
-   def render(*_):
-    z=vals["zoom"].get()
-    cw=max(1,int(base_w/z));ch=max(1,int(base_h/z))
-    cx=vals["x"].get()*source.width;cy=vals["y"].get()*source.height
-    left=max(0,min(source.width-cw,int(cx-cw/2)));top=max(0,min(source.height-ch,int(cy-ch/2)))
-    crop=source.crop((left,top,left+cw,top+ch)).resize(preview_size,Image.Resampling.LANCZOS)
-    photo[0]=ImageTk.PhotoImage(crop);canvas.delete("all");canvas.create_image(0,0,image=photo[0],anchor="nw")
-   def slider(label,key,frm,to,res):
-    row=tk.Frame(controls,bg="#172326");row.pack(fill="x",pady=2)
-    tk.Label(row,text=label,bg="#172326",fg="#e8f0ed",width=12,anchor="w").pack(side="left")
-    tk.Scale(row,from_=frm,to=to,resolution=res,orient="horizontal",variable=vals[key],command=render,bg="#172326",fg="#e8f0ed",troughcolor="#55777a",highlightthickness=0,length=320).pack(side="left",fill="x",expand=True)
-   slider("Zoom","zoom",1,3,.05);slider("Horizontal","x",0,1,.01);slider("Vertical","y",0,1,.01)
-   render()
-   buttons=tk.Frame(editor,bg="#172326");buttons.pack(pady=14)
-   def save_image():
-    z=vals["zoom"].get();cw=max(1,int(base_w/z));ch=max(1,int(base_h/z))
-    cx=vals["x"].get()*source.width;cy=vals["y"].get()*source.height
-    left=max(0,min(source.width-cw,int(cx-cw/2)));top=max(0,min(source.height-ch,int(cy-ch/2)))
-    final=source.crop((left,top,left+cw,top+ch)).resize(target,Image.Resampling.LANCZOS)
-    out=io.BytesIO();final.save(out,format="JPEG",quality=86,optimize=True)
-    self.default_profile()[key]="data:image/jpeg;base64,"+base64.b64encode(out.getvalue()).decode("ascii")
-    self.save();editor.destroy();self.menu("profile")
-   tk.Button(buttons,text="CANCELAR",command=editor.destroy,bg="#334448",fg="white",relief="flat",padx=18,pady=9).pack(side="left",padx=6)
-   tk.Button(buttons,text="SALVAR IMAGEM",command=save_image,bg="#b8d96b",fg="#10191d",font=("Arial",10,"bold"),relief="flat",padx=18,pady=9).pack(side="left",padx=6)
-  except Exception as e:messagebox.showerror("Imagem","Não foi possível abrir essa imagem: "+str(e)[:120],parent=self.root)
+   final=ImageOps.fit(source,target,method=Image.Resampling.LANCZOS,centering=(.5,.5))
+   out=io.BytesIO();quality=82
+   final.save(out,format="JPEG",quality=quality,optimize=True,progressive=True)
+   while out.tell()>260000 and quality>62:
+    quality-=5;out=io.BytesIO()
+    final.save(out,format="JPEG",quality=quality,optimize=True,progressive=True)
+   self.default_profile()[key]="data:image/jpeg;base64,"+base64.b64encode(out.getvalue()).decode("ascii")
+   self.save();self.menu("profile")
+   messagebox.showinfo("Imagem atualizada","Imagem recortada e encaixada automaticamente.",parent=self.root)
+  except Exception as e:
+   messagebox.showerror("Imagem","Nao foi possivel processar essa imagem: "+str(e)[:120],parent=self.root)
  def edit_profile(self):
   p=self.default_profile()
   bio=simpledialog.askstring("Sua bio","Escreva uma bio (até 180 caracteres):",initialvalue=p.get("bio",""),parent=self.root)
@@ -1151,12 +1126,12 @@ class Game:
  def spawn_particles(self,x,y,count=48):
   if not self.settings.get("particles",True) or self.settings.get("reduce_motion",False):return
   # Evita picos: gols antigos pediam até 500 partículas de uma só vez.
-  count=max(0,min(48,int(count)))
+  count=max(0,min(24,int(count)))
   colors=["#7ce7ff","#fff49a","#ff70d6","#9eff9a","#ffffff","#ff9c65"]
   for _ in range(count):
    a=random.random()*math.tau;speed=random.uniform(45,260);life=random.uniform(.45,1.35)
    self.particles.append([x,y,math.cos(a)*speed,math.sin(a)*speed,life,life,random.choice(colors),random.randint(2,5)])
-  self.particles=self.particles[-70:]
+  self.particles=self.particles[-42:]
  def update_particles(self,dt):
   alive=[]
   for q in self.particles:
@@ -2132,7 +2107,8 @@ class Game:
   if self.running and not getattr(self,"ranked_game",False):self.draw()
   self.update_discord_presence()
   limit=str(self.settings.get("target_fps","60"))
-  delay=1 if limit=="Ilimitado" else max(1,int(1000/max(30,int(limit))))
+  if limit=="Ilimitado":limit="60"
+  delay=max(1,int(1000/max(30,min(60,int(limit)))))
   self.root.after(delay,self.tick)
 if __name__=="__main__":
  root=tk.Tk();game=Game(root)
