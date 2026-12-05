@@ -174,9 +174,9 @@ def profile(username:str,authorization:Optional[str]=Header(None)):
 @app.put("/profile")
 def update_profile(data:ProfileUpdate,authorization:Optional[str]=Header(None)):
     u=current_user(authorization)
-    allowed={"id","goals","assists","saves","matches","wins","coins","rubies","xp","level","inventory","owned_dribbles","hair","shirt","accessory","dribble","badges","owned_celebrations","celebration","dribbles_done","playtime_seconds"}
+    allowed={"id","goals","assists","saves","matches","wins","coins","rubies","xp","level","inventory","owned_dribbles","hair","shirt","accessory","dribble","badges","owned_celebrations","celebration","dribbles_done","playtime_seconds","bio","avatar","banner"}
     clean={k:v for k,v in data.profile.items() if k in allowed}
-    if len(str(clean))>20000:raise HTTPException(413,"Perfil muito grande")
+    if len(str(clean))>350000:raise HTTPException(413,"Perfil muito grande")
     with db() as c:
         row=c.execute("SELECT role,profile FROM players WHERE username=%s",(u,)).fetchone()
         if row and row["role"]=="owner":

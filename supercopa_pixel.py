@@ -1,5 +1,5 @@
-import tkinter as tk, math, random, json, time, hashlib, os, uuid, urllib.request, urllib.error, urllib.parse, threading, ctypes
-from tkinter import simpledialog, messagebox, ttk
+import tkinter as tk, math, random, json, time, hashlib, os, uuid, urllib.request, urllib.error, urllib.parse, threading, ctypes, base64, io
+from tkinter import simpledialog, messagebox, ttk, filedialog
 from PIL import Image, ImageDraw, ImageTk
 try:
  import winsound
@@ -163,7 +163,7 @@ class Game:
   if token:headers["Authorization"]="Bearer "+token
   req=urllib.request.Request(self.cloud_url+path,data=body,headers=headers,method=method)
   try:
-   with urllib.request.urlopen(req,timeout=8) as response:
+   with urllib.request.urlopen(req,timeout=25) as response:
     result=json.loads(response.read().decode("utf8"))
    return result
   except urllib.error.HTTPError as e:
@@ -289,14 +289,36 @@ class Game:
   self.cloud_async("GET","/players/search?q="+urllib.parse.quote(q.strip()),callback=done)
  def show_player_profile(self,name):
   def done(p,error):
-   if error:self.c.itemconfigure(self.online_status,text="Perfil: "+str(error)[:90]);return
-   r=p.get("rank",{});v=p.get("profile") or {}
-   details=(f"ID: {p.get('player_id','--')}\nPatente: {self.rank_label(r)} • {r.get('points',0)} pts\n"
-    f"Gols: {v.get('goals',0)} • Assistências: {v.get('assists',0)}\nDefesas: {v.get('saves',0)} • Partidas: {v.get('matches',0)}\n"
-    f"Vitórias: {v.get('wins',0)} • Curtidas: {p.get('likes',0)}\nInsígnias: {', '.join(v.get('badges',[])) or 'Nenhuma'}")
-   if messagebox.askyesno("Perfil de "+name,details+"\n\nEnviar pedido de amizade?",parent=self.root):
-    self.cloud_async("POST","/friends/add",{"username":name},lambda r,e:self.c.itemconfigure(self.online_status,text=("Pedido enviado!" if not e else "Erro: "+str(e)[:80])))
-   else:self.c.itemconfigure(self.online_status,text="Perfil de "+name+" consultado.")
+   if error:
+    messagebox.showerror("Perfil",str(error)[:140],parent=self.root);return
+   v=p.get("profile") or {};r=p.get("rank",{})
+   win=tk.Toplevel(self.root);win.title("Perfil • "+name);win.geometry("620x590");win.configure(bg="#151d36");win.transient(self.root)
+   top=tk.Frame(win,bg="#27366a",height=130);top.pack(fill="x");top.pack_propagate(False)
+   tk.Label(top,text="SUPER COPA PIXEL  •  PLAYER CARD",bg="#27366a",fg="#7ce7ff",font=("Arial",17,"bold")).pack(pady=(25,8))
+   avatar=None
+   try:
+    raw=v.get("avatar","")
+    if raw:avatar=ImageTk.PhotoImage(Image.open(io.BytesIO(base64.b64decode(raw.split(",",1)[-1]))).convert("RGB").resize((76,76)))
+   except Exception:pass
+   if avatar:
+    pic=tk.Label(win,image=avatar,bg="#151d36");pic.image=avatar;pic.pack(pady=8)
+   else:tk.Label(win,text=name[:1].upper(),bg="#354a7b",fg="white",font=("Arial",25,"bold"),width=4).pack(pady=8)
+   tk.Label(win,text=name.upper(),bg="#151d36",fg="white",font=("Arial",19,"bold")).pack()
+   tk.Label(win,text=f"ID {p.get('player_id','--')}   •   {self.rank_label(r)}   •   {r.get('points',0)} PTS",bg="#151d36",fg="#7ce7ff",font=("Arial",10,"bold")).pack(pady=5)
+   banner=None
+   try:
+    raw=v.get("banner","")
+    if raw:banner=ImageTk.PhotoImage(Image.open(io.BytesIO(base64.b64decode(raw.split(",",1)[-1]))).convert("RGB").resize((480,105)))
+   except Exception:pass
+   if banner:
+    pic=tk.Label(win,image=banner,bg="#151d36");pic.image=banner;pic.pack(pady=5)
+   tk.Label(win,text=v.get("bio","Ainda não escreveu uma bio."),bg="#202849",fg="#e2d8ff",font=("Arial",10),wraplength=520,padx=12,pady=12).pack(fill="x",padx=24,pady=8)
+   skin=f"Skin: {v.get('hair','Curto Preto')}  •  Camisa: {v.get('shirt','Padrão')}  •  Acessório: {v.get('accessory','Sem acessório')}"
+   tk.Label(win,text=skin,bg="#151d36",fg="#ffdf79",font=("Arial",9,"bold"),wraplength=540).pack(pady=6)
+   stats=f"Gols: {v.get('goals',0)}  •  Assistências: {v.get('assists',0)}  •  Defesas: {v.get('saves',0)}\nPartidas: {v.get('matches',0)}  •  Vitórias: {v.get('wins',0)}  •  Curtidas: {p.get('likes',0)}"
+   tk.Label(win,text=stats,bg="#151d36",fg="#dce7ff",font=("Arial",10),justify="center").pack(pady=8)
+   tk.Label(win,text="Insígnias: "+(", ".join(v.get("badges",[])[:12]) or "Nenhuma"),bg="#151d36",fg="#ff9bd5",font=("Arial",9,"bold"),wraplength=540).pack(pady=5)
+   tk.Button(win,text="＋ ADICIONAR AMIGO",command=lambda:self.add_friend_from_profile(name),bg="#7ce7ff",fg="#11182d",font=("Arial",11,"bold"),relief="flat",padx=18,pady=10).pack(pady=12)
   self.cloud_async("GET","/profile/"+urllib.parse.quote(name,safe=""),callback=done)
  def load_global_tops(self):
   if not getattr(self,"tops_panels",None):return
@@ -600,6 +622,8 @@ class Game:
     local_profile=self.profiles.get(name,{})
     cloud_profile=cloud_me.get("profile") or {}
     self.profiles[name]=local_profile if create and local_profile else cloud_profile
+    # Use the server-issued immutable player ID, not a PC-local random ID.
+    self.profiles[name]["id"]=cloud_me.get("player_id",result.get("player_id",self.profiles[name].get("id","--")))
     if cloud_me.get("role")=="owner":
      badges=self.profiles[name].setdefault("badges",[])
      if "OWNER" not in badges:badges.append("OWNER")
@@ -668,27 +692,32 @@ class Game:
     self.root.after(900,lambda:self.login_account(False))
   elif screen=="lobby":
    p=self.default_profile()
-   c.create_text(38,105,text="OLÁ, "+self.user.upper(),anchor="w",font=("Arial",19,"bold"),fill="white")
-   c.create_text(38,132,text=f"ID: {p['id']}     NÍVEL {p['level']}     XP {p['xp']%100}/100",anchor="w",font=("Arial",10,"bold"),fill="#b9c9e8")
+   c.create_rectangle(18,88,365,215,fill="#202b50",outline="#7ce7ff",width=2)
+   c.create_text(38,105,text="OLÁ, "+self.user.upper(),anchor="w",font=("Arial",19,"bold"),fill="#ffffff")
+   c.create_text(38,132,text=f"ID: {p['id']}     NÍVEL {p['level']}     XP {p['xp']%100}/100",anchor="w",font=("Arial",10,"bold"),fill="#a8dfff")
+   self.lobby_ping=c.create_text(190,151,text="PING: MEDINDO...",anchor="w",font=("Arial",10,"bold"),fill="#ffe58a")
+   c.create_text(38,181,text="● PERFIL • SOCIAL • FUTEBOL",anchor="w",font=("Arial",9,"bold"),fill="#ff9bd5")
+   c.create_window(285,184,window=self.btn("MEU PERFIL",lambda:self.menu("profile")),width=125,height=29)
    self.panel(38,151,355,205,"#172a20","#66894d")
    c.create_text(55,169,text=f"🪙 {p['coins']} MOEDAS",anchor="w",font=("Arial",12,"bold"),fill="#ffe58a")
    c.create_text(55,190,text=f"♦ {p['rubies']} RUBIS",anchor="w",font=("Arial",11,"bold"),fill="#ff9bb6")
    c.create_window(300,178,window=self.btn("+",lambda:self.unavailable("Compra de rubis")),width=35,height=27)
-   self.panel(380,98,962,205,"#1b2340","#786df0")
+   self.panel(380,98,962,205,"#25234f","#ff79c6")
    c.create_text(400,120,text="PASSE DA TEMPORADA 1  •  GRÁTIS",anchor="w",font=("Arial",14,"bold"),fill="#edf3ff")
    c.create_text(400,151,text=f"PROGRESSO: NÍVEL {p['level']}  |  {p['xp']} XP",anchor="w",font=("Arial",11,"bold"),fill="#7ce7ff")
    c.create_rectangle(400,169,930,183,fill="#263d2d",outline="#617d4c")
    c.create_rectangle(402,171,402+min(526,p["xp"]%3000/3000*526),181,fill="#7ce7ff",outline="")
-   self.panel(38,225,962,610,"#1b2340","#786df0")
+   self.panel(38,225,962,610,"#202849","#7ce7ff")
    c.create_text(58,248,text="CENTRAL DO JOGADOR",anchor="w",font=("Arial",15,"bold"),fill="#edf3ff")
    c.create_text(58,276,text=f"GOLS {p['goals']}   ASSISTÊNCIAS {p['assists']}   DEFESAS {p['saves']}   PARTIDAS {p['matches']}   INSÍGNIAS {len(p['badges'])}",anchor="w",font=("Arial",10,"bold"),fill="#c3cee8")
-   c.create_text(500,340,text="⚽ SUPER COPA PIXEL",font=("Arial",24,"bold"),fill="#7ce7ff")
-   c.create_text(500,372,text="Personalize seu jogador, desbloqueie dribles e suba no passe!",font=("Arial",10),fill="#b8c6e8")
+   c.create_text(500,340,text="⚽ SUPER COPA PIXEL",font=("Arial",25,"bold"),fill="#ffdf79")
+   c.create_text(500,372,text="SEU CLUBE • SUA SKIN • SUA HISTÓRIA",font=("Arial",10,"bold"),fill="#ff9bd5")
    buttons=[("▶ JOGAR PARTIDA",self.choose_match),("👕 PERSONALIZAR",lambda:self.menu("customize")),("🎟 PASSE DA TEMPORADA",lambda:self.menu("pass")),("🎰 ROLETA DA SORTE",lambda:self.menu("roulette")),("🛒 LOJA DE DRIBLES",lambda:self.menu("shop")),("🎉 COMEMORAÇÕES",lambda:self.menu("celebrations")),("👤 MEU PERFIL",lambda:self.menu("profile")),("🔎 JOGADORES / AMIGOS",lambda:self.menu("online")),("🏆 MINHA RANQUEADA",lambda:self.menu("ranked")),("TOPS GLOBAIS",lambda:self.menu("tops"))]
    for i,(label,fn) in enumerate(buttons):
     x=120+(i%5)*190;y=430+(i//5)*65
     c.create_window(x,y,window=self.btn(label,fn),width=178,height=43)
    c.create_window(850,575,window=self.btn("SAIR DA CONTA",self.logout),width=180,height=30)
+   self.root.after(250,self.lobby_ping_refresh)
   elif screen=="tops":
    self.panel(35,95,965,615,"#1b2340","#786df0")
    c.create_text(65,125,text="TOPS GLOBAIS",anchor="w",font=("Arial",21,"bold"),fill="#7ce7ff")
@@ -851,33 +880,110 @@ class Game:
    c.create_window(620,470,window=self.btn("GIRAR • 1 RUBI",lambda:self.spin_roulette("rubies")),width=190,height=42)
    c.create_window(500,550,window=self.btn("VOLTAR AO LOBBY",lambda:self.menu("lobby")),width=220,height=36)
   elif screen=="profile":
-   p=self.default_profile();self.update_badges();badges=p.get("badges",[])
-   self.panel(62,82,938,612,"#151d36","#786df0")
-   c.create_text(92,111,text="PERFIL DO JOGADOR",anchor="w",font=("Arial",19,"bold"),fill="#edf3ff")
-   c.create_text(92,151,text=self.user.upper(),anchor="w",font=("Arial",21,"bold"),fill="#ffffff")
-   c.create_text(92,180,text=f"ID {p['id']}   •   NÍVEL {p['level']}   •   {p['xp']} XP",anchor="w",font=("Arial",10,"bold"),fill="#7ce7ff")
-   if "OWNER" in badges:
-    c.create_rectangle(760,126,900,163,fill="#542c82",outline="#ffe38b",width=2)
-    self.draw_badge(780,144,"OWNER",True);c.create_text(846,145,text="OWNER",font=("Arial",10,"bold"),fill="#fff1b8")
-   c.create_rectangle(88,204,912,260,fill="#202b4c",outline="#394b78",width=1)
-   stats=[(p["goals"],"GOLS"),(p["assists"],"ASSIST."),(p["saves"],"DEFESAS"),(p["matches"],"JOGOS"),(p.get("wins",0),"VITÓRIAS"),(p.get("dribbles_done",0),"DRIBLES")]
-   for i,(val,label) in enumerate(stats):
-    xx=112+i*135;c.create_text(xx,222,text=str(val),font=("Arial",13,"bold"),fill="#ffffff")
-    c.create_text(xx,243,text=label,font=("Arial",8,"bold"),fill="#91a8d8")
-   c.create_text(92,290,text=f"VITRINE DE INSÍGNIAS  •  {len(badges)} DESBLOQUEADAS",anchor="w",font=("Arial",13,"bold"),fill="#7ce7ff")
-   c.create_line(90,305,910,305,fill="#3c4b75",width=2)
-   if badges:
-    for i,code in enumerate(badges):
-     xx=132+(i%8)*105;yy=350+(i//8)*91
-     self.draw_badge(xx,yy,code,True)
-     title,desc,_=self.BADGE_INFO.get(code,(code,"Conquista","blue"))
-     c.create_text(xx,yy+34,text=title,font=("Arial",7,"bold"),fill="#e9efff",width=100)
-     c.create_text(xx,yy+46,text=desc,font=("Arial",6),fill="#9eafd8",width=100)
-   else:
-    c.create_text(500,390,text="AINDA NÃO HÁ INSÍGNIAS",font=("Arial",14,"bold"),fill="#b8c6e8")
-    c.create_text(500,418,text="Faça gols, dê assistências, vença partidas e desbloqueie medalhas!",font=("Arial",9),fill="#91a8d8")
-   c.create_text(92,548,text=f"INVENTÁRIO  {len(p['inventory'])} ITENS     •     DRIBLES  {len(p['owned_dribbles'])}",anchor="w",font=("Arial",10,"bold"),fill="#c5d4f3")
-   c.create_window(500,584,window=self.btn("VOLTAR AO LOBBY",lambda:self.menu("lobby")),width=220,height=34)
+   self.render_profile()
+ def profile_image_data(self,key):
+  raw=self.default_profile().get(key,"")
+  if not raw:return None
+  try:
+   data=base64.b64decode(raw.split(",",1)[-1])
+   im=Image.open(io.BytesIO(data)).convert("RGB")
+   im.thumbnail((360,180) if key=="banner" else (256,256),Image.Resampling.LANCZOS)
+   return ImageTk.PhotoImage(im)
+  except Exception:return None
+ def choose_profile_image(self,key):
+  path=filedialog.askopenfilename(parent=self.root,title="Escolher imagem",filetypes=[("Imagens","*.png *.jpg *.jpeg *.webp")])
+  if not path:return
+  try:
+   im=Image.open(path).convert("RGB")
+   im.thumbnail((420,210) if key=="banner" else (256,256),Image.Resampling.LANCZOS)
+   out=io.BytesIO();im.save(out,format="JPEG",quality=78,optimize=True)
+   self.default_profile()[key]="data:image/jpeg;base64,"+base64.b64encode(out.getvalue()).decode("ascii")
+   self.save();self.menu("profile")
+  except Exception as e:messagebox.showerror("Imagem","Não foi possível usar essa imagem: "+str(e)[:120],parent=self.root)
+ def edit_profile(self):
+  p=self.default_profile()
+  bio=simpledialog.askstring("Sua bio","Escreva uma bio (até 180 caracteres):",initialvalue=p.get("bio",""),parent=self.root)
+  if bio is None:return
+  p["bio"]=bio.strip()[:180]
+  self.save();self.menu("profile")
+ def render_profile(self,remote=None):
+  c=self.c;p=self.default_profile() if remote is None else (remote.get("profile") or {})
+  username=self.user if remote is None else remote.get("username","Jogador")
+  pid=p.get("id",remote.get("player_id","--") if remote else "--")
+  self.panel(35,88,965,615,"#151d36","#ff79c6")
+  banner=None
+  if remote is None:banner=self.profile_image_data("banner")
+  else:
+   try:
+    raw=p.get("banner","")
+    if raw:banner=ImageTk.PhotoImage(Image.open(io.BytesIO(base64.b64decode(raw.split(",",1)[-1]))).convert("RGB").resize((880,118)))
+   except Exception:banner=None
+  if banner:
+   self.profile_banner_ref=banner;c.create_image(500,157,image=banner)
+  else:
+   c.create_rectangle(55,105,945,210,fill="#28366b",outline="#7ce7ff",width=2)
+   for i,col in enumerate(["#ff70d6","#7ce7ff","#ffe17b","#9eff9a"]):
+    c.create_oval(90+i*205,125,155+i*205,190,fill=col,outline="")
+   c.create_text(500,157,text="SUPER COPA PIXEL  •  PLAYER CARD",font=("Arial",17,"bold"),fill="#ffffff")
+  avatar=None
+  if remote is None:avatar=self.profile_image_data("avatar")
+  else:
+   try:
+    raw=p.get("avatar","")
+    if raw:avatar=ImageTk.PhotoImage(Image.open(io.BytesIO(base64.b64decode(raw.split(",",1)[-1]))).convert("RGB").resize((92,92)))
+   except Exception:avatar=None
+  if avatar:
+   self.profile_avatar_ref=avatar;c.create_image(112,235,image=avatar)
+  else:
+   c.create_oval(65,188,159,282,fill="#354a7b",outline="#7ce7ff",width=4)
+   c.create_text(112,235,text=username[:1].upper(),font=("Arial",30,"bold"),fill="#ffffff")
+  c.create_text(180,225,text=username.upper(),anchor="w",font=("Arial",21,"bold"),fill="#ffffff")
+  c.create_text(180,253,text=f"ID EXCLUSIVO: {pid}   •   NÍVEL {p.get('level',1)}   •   {p.get('xp',0)} XP",anchor="w",font=("Arial",10,"bold"),fill="#7ce7ff")
+  bio=p.get("bio","Ainda não escreveu uma bio.")
+  c.create_text(180,279,text=bio,anchor="w",font=("Arial",10),fill="#e2d8ff",width=720)
+  if remote is None:
+   try:self.draw_avatar(820,260,p,0)
+   except Exception:pass
+  else:
+   c.create_text(820,248,text="SKIN DO JOGADOR",font=("Arial",9,"bold"),fill="#ffe17b")
+  stats=[(p.get("goals",0),"GOLS"),(p.get("assists",0),"ASSIST."),(p.get("saves",0),"DEFESAS"),(p.get("matches",0),"JOGOS"),(p.get("wins",0),"VITÓRIAS"),(remote.get("likes",0) if remote else "★","CURTIDAS")]
+  for i,(v,label) in enumerate(stats):
+   x=115+i*150;c.create_rectangle(x-48,315,x+48,371,fill="#252e50",outline=["#ff79c6","#7ce7ff","#ffe17b","#9eff9a","#b99aff","#ff9bb6"][i],width=2)
+   c.create_text(x,335,text=str(v),font=("Arial",15,"bold"),fill="#ffffff")
+   c.create_text(x,356,text=label,font=("Arial",7,"bold"),fill="#b9c9e8")
+  c.create_text(80,410,text="SKIN EQUIPADA",anchor="w",font=("Arial",11,"bold"),fill="#ffdf79")
+  c.create_text(80,438,text=f"Cabelo: {p.get('hair','Curto Preto')}   •   Camisa: {p.get('shirt','Padrão')}   •   Acessório: {p.get('accessory','Sem acessório')}",anchor="w",font=("Arial",9),fill="#e4ebff")
+  c.create_text(80,470,text="INSÍGNIAS",anchor="w",font=("Arial",10,"bold"),fill="#7ce7ff")
+  c.create_text(80,495,text="  •  ".join(p.get("badges",[])[:12]) or "Continue jogando para desbloquear conquistas",anchor="w",font=("Arial",8),fill="#c4d2ef")
+  if remote is None:
+   c.create_window(185,555,window=self.btn("✎ EDITAR BIO",self.edit_profile),width=145,height=34)
+   c.create_window(365,555,window=self.btn("FOTO DE PERFIL",lambda:self.choose_profile_image("avatar")),width=155,height=34)
+   c.create_window(545,555,window=self.btn("TROCAR BANNER",lambda:self.choose_profile_image("banner")),width=155,height=34)
+   c.create_window(790,555,window=self.btn("VOLTAR AO LOBBY",lambda:self.menu("lobby")),width=190,height=34)
+  else:
+   c.create_window(340,555,window=self.btn("＋ ADICIONAR AMIGO",lambda:self.add_friend_from_profile(username)),width=210,height=34)
+   c.create_window(700,555,window=self.btn("VOLTAR",lambda:self.menu("online")),width=160,height=34)
+ def add_friend_from_profile(self,name):
+  self.cloud_async("POST","/friends/add",{"username":name},lambda r,e:messagebox.showinfo("Amizade","Pedido enviado!" if not e else str(e),parent=self.root))
+ def lobby_ping_refresh(self):
+  if getattr(self,"screen","")!="lobby" or not self.cloud_url:return
+  started=time.perf_counter()
+  def worker():
+   try:
+    req=urllib.request.Request(self.cloud_url+"/health?ping="+str(time.time_ns()),headers={"Cache-Control":"no-cache","User-Agent":"SuperCopaPixel"})
+    with urllib.request.urlopen(req,timeout=20) as r:
+     data=json.loads(r.read().decode("utf8"))
+     if not data.get("ok"):raise RuntimeError("API sem resposta")
+    ms=(time.perf_counter()-started)*1000;label=f"PING SERVIDOR: {ms:.0f} ms";color="#9eff9a" if ms<120 else "#ffe17b" if ms<260 else "#ff9b83"
+   except Exception:
+    ms=None;label="SERVIDOR: SEM RESPOSTA";color="#ff9b83"
+   def done():
+    if getattr(self,"screen","")=="lobby" and hasattr(self,"lobby_ping"):
+     self.ping_ms=ms;self.c.itemconfigure(self.lobby_ping,text=label,fill=color)
+     self.root.after(15000,self.lobby_ping_refresh)
+   try:self.root.after(0,done)
+   except Exception:pass
+  threading.Thread(target=worker,daemon=True,name="LobbyPing").start()
  def update_team_badges(self):
   if not hasattr(self,"blue_badge"):return
   self.c.itemconfigure(self.blue_badge,image=self.team_imgs.get(self.blue.get(),""))
@@ -1125,7 +1231,7 @@ class Game:
    update_status.config(text="Verificando...",fg="#ffe58a")
    def task():
     try:
-     with urllib.request.urlopen(self.cloud_url+"/health",timeout=8) as r:r.read()
+     with urllib.request.urlopen(self.cloud_url+"/health",timeout=20) as r:r.read()
      msg="API online e respondendo.";color="#9ef2b0"
     except Exception as e:msg="Falha na conexao: "+str(e)[:100];color="#ffb18e"
     try:win.after(0,lambda:update_status.config(text=msg,fg=color))
