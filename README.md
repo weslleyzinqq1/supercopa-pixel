@@ -1,5 +1,10 @@
 # SuperCopa Pixel
 
+## Vers?o 4.3.4
+- A fila OWNER permite testar uma ranqueada com um ?nico advers?rio humano, mesmo fora da faixa normal de 250 pontos; nenhum bot de linha ? criado.
+- A medi??o PING usa uma rota autenticada leve, sem consulta ao PostgreSQL, para mostrar a lat?ncia HTTP/rede at? a API.
+- A interface tamb?m mostra SYNC separadamente, medindo quanto a atualiza??o completa do estado da partida demora.
+
 ## Versão 4.3.3
 - Ranqueada mantém apenas os dois jogadores humanos, com um goleiro automático em cada gol (sem bots de linha).
 - Gols alinhados às duas traves, defesas de goleiro, escanteios e tiros de meta sincronizados.
