@@ -26,18 +26,19 @@ TEAM_COLORS={
  "Bragantino":("#ffffff","#d71920"),"Goiás":("#087a45","#ffffff")}
 TEAM_ABBR={"Flamengo":"FLA","Palmeiras":"PAL","São Paulo":"SPFC","Corinthians":"SCCP","Santos":"SAN","Vasco":"VAS","Botafogo":"BOT","Fluminense":"FLU","Grêmio":"GRE","Internacional":"INT","Atlético-MG":"CAM","Cruzeiro":"CRU","Bahia":"BAH","Fortaleza":"FOR","Sport":"SPT","Ceará":"CEA","Vitória":"VIT","Athletico-PR":"CAP","Bragantino":"RBB","Goiás":"GOI"}
 
-GAME_VERSION = '4.7.1'
+GAME_VERSION = '4.7.2'
 UPDATE_HISTORY = [
- ('v4.7.1','2026-12-05','Textos corrigidos, carta redesenhada e provador de personagem girat?rio'),
- ('v4.7.0','2026-12-05','Invent?rio por categorias, Card Market com 120 cartas e carta OWNER'),
- ('v4.6.1','2026-12-05','Loja rotativa com pre?os e raridades definidos pela API'),
- ('v4.6.0','2026-12-05','Loja rotativa com 100 cosm?ticos e vitrine renovada a cada 2 horas'),
- ('v4.5.0','2026-12-05','Fila ranqueada humana, sa?da central sincronizada e goleiros na ?rea'),
- ('v4.4.8','2026-12-05','Corre??es de matchmaking, cron?metro e goleiros'),
- ('v4.4.0','2026-12-05','Partidas ranqueadas 1v1 com dois jogadores e goleiros autom?ticos'),
- ('v4.3.0','2026-12-05','Perfis, patentes e presen?a no Discord'),
- ('v4.1.0','2026-12-05','Mercy Rule, resultado da partida e revanche direta'),
- ('v4.0.0','2026-12-05','Gramado procedural, sombras din?micas e melhorias visuais'),
+ ('v4.7.2','2026-12-05','Ajustes finais de acentuacao no inventario, cartas e catalogo de clubes e selecoes'),
+ ('v4.7.1','2026-12-05','Textos corrigidos, carta redesenhada e provador de personagem giratório'),
+ ('v4.7.0','2026-12-05','Inventário por categorias, Card Market com 120 cartas e carta OWNER'),
+ ('v4.6.1','2026-12-05','Loja rotativa com preços e raridades definidos pela API'),
+ ('v4.6.0','2026-12-05','Loja rotativa com 100 cosméticos e vitrine renovada a cada 2 horas'),
+ ('v4.5.0','2026-12-05','Fila ranqueada humana, saída central sincronizada e goleiros na área'),
+ ('v4.4.8','2026-12-05','Correções de matchmaking, cronômetro e goleiros'),
+ ('v4.4.0','2026-12-05','Partidas ranqueadas 1v1 com dois jogadores e goleiros automáticos'),
+ ('v4.3.0','2026-12-05','Perfis, patentes e presença no Discord'),
+ ('v4.1.0','2026-12-05','Mercy Rule, tela de resultado e revanche direta'),
+ ('v4.0.0','2026-12-05','Gramado procedural, sombras dinâmicas e melhorias visuais'),
 ]
 
 def calculate_frame_schedule(limit,frame_start,frame_end,previous_deadline=0.0,previous_mode=None):
@@ -896,12 +897,12 @@ class Game:
   def loaded(data,error):
    if not win.winfo_exists():return
    if error:status.config(text="Erro ao carregar: "+str(error)[:100],fg="#ff9b83");return
-   state.update(cards=data.get("cards",[]),owned=data.get("owned",[]));status.config(text=f"{len(state['cards'])} CARTAS • {len(state['owned'])} NA COLE??O"+(" • OWNER CARD INCLUSA" if data.get("owner_card") else ""),fg="#9ef2b0");render()
+   state.update(cards=data.get("cards",[]),owned=data.get("owned",[]));status.config(text=f"{len(state['cards'])} CARTAS • {len(state['owned'])} NA COLEÇÃO"+(" • OWNER CARD INCLUSA" if data.get("owner_card") else ""),fg="#9ef2b0");render()
   def render():
    for w in listing.winfo_children():w.destroy()
    for entry in [x for x in state["cards"] if state["filter"]=="Todas" or x["group"]==state["filter"]]:
     row=tk.Frame(listing,bg="#202849",highlightbackground="#52658e",highlightthickness=1,padx=8,pady=7);row.pack(fill="x",padx=4,pady=4);mini=tk.Canvas(row,width=205,height=300,bg="#111a30",highlightthickness=0);mini.pack(side="left",padx=(0,10));self._draw_card_face(mini,entry,{"goals":0,"assists":0,"saves":0});info=tk.Frame(row,bg="#202849");info.pack(side="left",fill="x",expand=True);tk.Label(info,text=f"{entry['name']} ? {entry['edition']}",bg="#202849",fg="white",font=("Arial",12,"bold")).pack(anchor="w");tk.Label(info,text=f"{entry['group']} ? {entry['rarity']} ? OVR {entry['overall']}",bg="#202849",fg="#c7d7f5",font=("Arial",9)).pack(anchor="w",pady=5)
-    if entry["id"] in state["owned"]:tk.Label(row,text="NA COLE??O",bg="#315e48",fg="#a7f19a",font=("Arial",9,"bold"),padx=8,pady=6).pack(side="right")
+    if entry["id"] in state["owned"]:tk.Label(row,text="NA COLEÇÃO",bg="#315e48",fg="#a7f19a",font=("Arial",9,"bold"),padx=8,pady=6).pack(side="right")
     else:self._social_button(row,f"{entry['price']} {'RUBIS' if entry['currency']=='rubies' else 'MOEDAS'}",lambda e=entry:self.buy_card(e,win,load)).pack(side="right")
     self._bind_scroll_tree(row,cv)
   for cat in ("Todas","Clube","Seleção"):self._social_button(tabs,cat,lambda c=cat:(state.update(filter=c),render())).pack(side="left",padx=4)
@@ -911,7 +912,7 @@ class Game:
   def done(data,error):
    if not win.winfo_exists():return
    if error:messagebox.showwarning("Card Market",str(error),parent=win);return
-   self.profiles[self.user]=dict(data.get("profile") or self.default_profile());self.save();messagebox.showinfo("Carta adquirida",f"{entry['name']} entrou na sua cole??o!",parent=win);reload_cards()
+   self.profiles[self.user]=dict(data.get("profile") or self.default_profile());self.save();messagebox.showinfo("Carta adquirida",f"{entry['name']} entrou na sua coleção!",parent=win);reload_cards()
   self.cloud_async("POST","/cards/purchase",{"card_id":entry["id"]},callback=done)
  def show_goal_card(self):
   if not self.user:return
@@ -1143,7 +1144,7 @@ class Game:
     p=self.default_profile()
     for key,value in profile.items():p[key]=value
     self.save()
-    messagebox.showinfo("Presente","Presente resgatado com sucesso!\nSua carteira e invent?rio foram atualizados.",parent=win)
+    messagebox.showinfo("Presente","Presente resgatado com sucesso!\nSua carteira e inventário foram atualizados.",parent=win)
     load()
    self.cloud_async("POST",f"/gifts/claim/{gid}",callback=done)
   def friend_accept(name):

@@ -1,3 +1,8 @@
+## Versao 4.7.2
+
+- Ajustes finais de acentuacao no inventario, Card Market, nomes de clubes e selecoes.
+- API 1.13.4.
+
 ## Versao 4.7.1
 
 - Corrigidos textos quebrados e raridades das cartas no cliente e na API.
