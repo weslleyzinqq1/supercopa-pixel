@@ -26,8 +26,9 @@ TEAM_COLORS={
  "Bragantino":("#ffffff","#d71920"),"Goiás":("#087a45","#ffffff")}
 TEAM_ABBR={"Flamengo":"FLA","Palmeiras":"PAL","São Paulo":"SPFC","Corinthians":"SCCP","Santos":"SAN","Vasco":"VAS","Botafogo":"BOT","Fluminense":"FLU","Grêmio":"GRE","Internacional":"INT","Atlético-MG":"CAM","Cruzeiro":"CRU","Bahia":"BAH","Fortaleza":"FOR","Sport":"SPT","Ceará":"CEA","Vitória":"VIT","Athletico-PR":"CAP","Bragantino":"RBB","Goiás":"GOI"}
 
-GAME_VERSION = '4.8.0'
+GAME_VERSION = '4.8.1'
 UPDATE_HISTORY = [
+ ('v4.8.1','2026-12-05','Limites da API ajustados para chutes carregados de ate 1.280 sem rejeitar a sincronizacao'),
  ('v4.8.0','2026-12-05','Ranqueada reconstru?da: estado ?nico no PostgreSQL, sincroniza??o de posse, chute, placar e sa?da'),
  ('v4.8.0','2026-12-05','Ranqueada reconstru?da: estado ?nico no PostgreSQL, sincroniza??o de posse, chute, placar e sa?da'),
  ('v4.7.2','2026-12-05','Ajustes finais de acentuacao no inventario, cartas e catalogo de clubes e selecoes'),

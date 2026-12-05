@@ -14,7 +14,7 @@ DATABASE_URL=os.environ["DATABASE_URL"].replace("postgres://","postgresql://",1)
 TOKEN_SECRET=os.environ["TOKEN_SECRET"]
 RANKS=["Bronze","Prata","Ouro","Platina","Diamante","Elite"]
 DIVISIONS=["I","II","III"]
-app=FastAPI(title="Supercopa Pixel Cloud API",version="1.14.0")
+app=FastAPI(title="Supercopa Pixel Cloud API",version="1.14.1")
 app.add_middleware(CORSMiddleware,allow_origins=["*"],allow_methods=["*"],allow_headers=["*"])
 
 # Reutiliza conexÃµes PostgreSQL entre requisiÃ§Ãµes da partida ranqueada.
@@ -204,14 +204,14 @@ class RankedStateUpdate(BaseModel):
     y:float=Field(ge=80,le=570)
     ball_x:float=Field(ge=30,le=970)
     ball_y:float=Field(ge=80,le=570)
-    ball_vx:float=Field(ge=-900,le=900)
-    ball_vy:float=Field(ge=-900,le=900)
+    ball_vx:float=Field(ge=-1400,le=1400)
+    ball_vy:float=Field(ge=-1400,le=1400)
     score_a:int=Field(ge=0,le=99)
     score_b:int=Field(ge=0,le=99)
     remaining:float=Field(ge=0,le=180)
     kick_dx:Optional[float]=Field(default=None,ge=-1,le=1)
     kick_dy:Optional[float]=Field(default=None,ge=-1,le=1)
-    kick_power:Optional[float]=Field(default=None,ge=100,le=900)
+    kick_power:Optional[float]=Field(default=None,ge=100,le=1300)
     last_touch_side:Optional[str]=Field(default=None,pattern=r"^(a|b)$")
     ball_owner_side:Optional[str]=Field(default=None,pattern=r"^(a|b)$")
     setpiece:Optional[dict]=None
@@ -232,7 +232,7 @@ class SquadJoinAccept(BaseModel):
     username:str=Field(min_length=3,max_length=16)
 
 @app.get("/health")
-def health(): return {"ok":True,"service":"Supercopa Pixel Cloud","version":"1.14.0","game_version":"4.8.0","ranks":RANKS}
+def health(): return {"ok":True,"service":"Supercopa Pixel Cloud","version":"1.14.1","game_version":"4.8.1","ranks":RANKS}
 @app.post("/register")
 def register(data:Credentials):
     salt=secrets.token_hex(16); hashed=pw_hash(data.password,salt); pid="SC-"+secrets.token_hex(4).upper()

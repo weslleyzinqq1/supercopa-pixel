@@ -1,3 +1,8 @@
+## Versao 4.8.1
+
+- Corrigidos os limites de velocidade e potencia da bola na API para aceitar chutes carregados de ate 1.280.
+- API 1.14.1.
+
 ## Versao 4.8.0
 
 - Reconstruido o protocolo ranqueado 1v1 com PostgreSQL como estado unico compartilhado entre todas as instancias da Fly.io.
