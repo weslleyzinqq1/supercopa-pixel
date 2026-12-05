@@ -6,16 +6,28 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 import psycopg
 from psycopg.rows import dict_row
+from psycopg_pool import ConnectionPool
 
 DATABASE_URL=os.environ["DATABASE_URL"].replace("postgres://","postgresql://",1)
 TOKEN_SECRET=os.environ["TOKEN_SECRET"]
 RANKS=["Bronze","Prata","Ouro","Platina","Diamante","Elite"]
 DIVISIONS=["I","II","III"]
-app=FastAPI(title="Supercopa Pixel Cloud API",version="1.5.0")
+app=FastAPI(title="Supercopa Pixel Cloud API",version="1.6.0")
 app.add_middleware(CORSMiddleware,allow_origins=["*"],allow_methods=["*"],allow_headers=["*"])
 
+# Reutiliza conexões PostgreSQL entre requisições da partida ranqueada.
+# Abrir um TLS/DB connection novo a cada atualização de estado adicionava latência.
+DB_POOL=ConnectionPool(
+    conninfo=DATABASE_URL,
+    min_size=1,
+    max_size=8,
+    timeout=5.0,
+    kwargs={"row_factory":dict_row,"sslmode":"require"},
+    open=True,
+)
+
 def db():
-    return psycopg.connect(DATABASE_URL, row_factory=dict_row, sslmode="require")
+    return DB_POOL.connection()
 
 def init_db():
     with db() as c:
@@ -176,7 +188,7 @@ class SquadJoinAccept(BaseModel):
     username:str=Field(min_length=3,max_length=16)
 
 @app.get("/health")
-def health(): return {"ok":True,"service":"Supercopa Pixel Cloud","version":"1.5.0","game_version":"4.2.0","ranks":RANKS}
+def health(): return {"ok":True,"service":"Supercopa Pixel Cloud","version":"1.6.0","game_version":"4.3.2","ranks":RANKS}
 @app.post("/register")
 def register(data:Credentials):
     salt=secrets.token_hex(16); hashed=pw_hash(data.password,salt); pid="SC-"+secrets.token_hex(4).upper()

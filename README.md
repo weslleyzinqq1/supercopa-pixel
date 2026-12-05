@@ -1,5 +1,10 @@
 # SuperCopa Pixel
 
+## Versão 4.3.2
+- Atualizador automático para Windows: verifica novas versões no GitHub e instala o pacote com confirmação do jogador.
+- Ping da ranqueada agora mede somente a sincronização de estado, sem somar a chamada de encerramento da partida; usa mediana móvel para reduzir picos visuais.
+- API reutiliza conexões PostgreSQL por pool, reduzindo o custo de abrir uma conexão nova em cada atualização de estado.
+
 ## Versão 4.3.0
 - Novo logo Supercopa Pixel 2 aplicado ao ícone da janela.
 - Discord Rich Presence mostra patente e divisão, pontos atuais e progresso até a próxima divisão/patente.
