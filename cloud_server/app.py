@@ -12,7 +12,7 @@ DATABASE_URL=os.environ["DATABASE_URL"].replace("postgres://","postgresql://",1)
 TOKEN_SECRET=os.environ["TOKEN_SECRET"]
 RANKS=["Bronze","Prata","Ouro","Platina","Diamante","Elite"]
 DIVISIONS=["I","II","III"]
-app=FastAPI(title="Supercopa Pixel Cloud API",version="1.6.0")
+app=FastAPI(title="Supercopa Pixel Cloud API",version="1.7.0")
 app.add_middleware(CORSMiddleware,allow_origins=["*"],allow_methods=["*"],allow_headers=["*"])
 
 # Reutiliza conexões PostgreSQL entre requisições da partida ranqueada.
@@ -173,6 +173,8 @@ class RankedStateUpdate(BaseModel):
     kick_dx:Optional[float]=Field(default=None,ge=-1,le=1)
     kick_dy:Optional[float]=Field(default=None,ge=-1,le=1)
     kick_power:Optional[float]=Field(default=None,ge=100,le=900)
+    last_touch_side:Optional[str]=Field(default=None,pattern=r"^(a|b)$")
+    setpiece:Optional[dict]=None
 class ProfileUpdate(BaseModel):
     profile:dict
 class OwnerGift(BaseModel):
@@ -188,7 +190,7 @@ class SquadJoinAccept(BaseModel):
     username:str=Field(min_length=3,max_length=16)
 
 @app.get("/health")
-def health(): return {"ok":True,"service":"Supercopa Pixel Cloud","version":"1.6.0","game_version":"4.3.2","ranks":RANKS}
+def health(): return {"ok":True,"service":"Supercopa Pixel Cloud","version":"1.7.0","game_version":"4.3.3","ranks":RANKS}
 @app.post("/register")
 def register(data:Credentials):
     salt=secrets.token_hex(16); hashed=pw_hash(data.password,salt); pid="SC-"+secrets.token_hex(4).upper()
@@ -634,25 +636,38 @@ def ranked_state_get(match_id:str,authorization:Optional[str]=Header(None)):
 @app.post("/ranked/state/{match_id}")
 def ranked_state_put(match_id:str,data:RankedStateUpdate,authorization:Optional[str]=Header(None)):
     u=current_user(authorization)
+    now=time.time()
+    # Uma única atualização atômica: evita SELECT FOR UPDATE + UPDATE separados,
+    # que faziam os dois jogadores disputarem o mesmo lock a cada pacote.
+    patch_a={"a":{"x":data.x,"y":data.y,"updated":now},
+             "ball":{"x":data.ball_x,"y":data.ball_y,"vx":data.ball_vx,"vy":data.ball_vy},
+             "score":[data.score_a,data.score_b],"time":data.remaining,"last_update":now}
+    if data.last_touch_side:patch_a["last_touch_side"]=data.last_touch_side
+    if data.setpiece:patch_a["setpiece"]=data.setpiece
+    patch_b={"b":{"x":data.x,"y":data.y,"updated":now}}
+    if data.kick_power is not None:
+        patch_b["kick"]={"dx":data.kick_dx or 0.0,"dy":data.kick_dy or 0.0,"power":data.kick_power,"at":now}
+        patch_b["last_touch_side"]="b"
     with db() as c:
-        m=c.execute("SELECT player_a,player_b,status,state FROM ranked_matches WHERE id=%s FOR UPDATE",(match_id,)).fetchone()
-        if not m or u not in (m["player_a"],m["player_b"]):raise HTTPException(404,"Partida não encontrada")
-        if m["status"]=="completed":
-            mr=c.execute("SELECT winner,loser,winner_delta,loser_delta FROM match_results WHERE id=%s",(match_id,)).fetchone()
-            player=c.execute("SELECT rank_points FROM players WHERE username=%s",(u,)).fetchone()
-            delta=(mr["winner_delta"] if mr and (mr["winner"]==u or mr["winner"]=="draw") else mr["loser_delta"] if mr and mr["loser"]==u else 0)
-            return {"saved":False,"status":"completed","state":m["state"],"result":{"points_delta":delta,"rank":rank_for(player["rank_points"]) if player else {}}}
-        if m["status"]!="playing":raise HTTPException(409,"Partida encerrada")
-        side="a" if u==m["player_a"] else "b"
-        patch={side:{"x":data.x,"y":data.y,"updated":time.time()}}
-        if side=="a":
-            patch.update({"ball":{"x":data.ball_x,"y":data.ball_y,"vx":data.ball_vx,"vy":data.ball_vy},
-                          "score":[data.score_a,data.score_b],"time":data.remaining,"last_update":time.time()})
-        elif data.kick_power is not None:
-            patch["kick"]={"dx":data.kick_dx or 0.0,"dy":data.kick_dy or 0.0,"power":data.kick_power,"at":time.time()}
-        state={**(m["state"] or {}),**patch}
-        c.execute("UPDATE ranked_matches SET state=%s::jsonb,updated_at=NOW() WHERE id=%s",(json.dumps(state),match_id))
-    return {"saved":True,"side":side,"status":m["status"],"state":state}
+        row=c.execute("""
+          UPDATE ranked_matches
+          SET state=COALESCE(state,'{}'::jsonb) ||
+              CASE WHEN player_a=%s THEN %s::jsonb ELSE %s::jsonb END,
+              updated_at=NOW()
+          WHERE id=%s AND status='playing' AND (player_a=%s OR player_b=%s)
+          RETURNING player_a,player_b,status,state
+        """,(u,json.dumps(patch_a),json.dumps(patch_b),match_id,u,u)).fetchone()
+        if not row:
+            m=c.execute("SELECT player_a,player_b,status,state FROM ranked_matches WHERE id=%s",(match_id,)).fetchone()
+            if not m or u not in (m["player_a"],m["player_b"]):raise HTTPException(404,"Partida não encontrada")
+            if m["status"]=="completed":
+                mr=c.execute("SELECT winner,loser,winner_delta,loser_delta FROM match_results WHERE id=%s",(match_id,)).fetchone()
+                player=c.execute("SELECT rank_points FROM players WHERE username=%s",(u,)).fetchone()
+                delta=(mr["winner_delta"] if mr and (mr["winner"]==u or mr["winner"]=="draw") else mr["loser_delta"] if mr and mr["loser"]==u else 0)
+                return {"saved":False,"status":"completed","state":m["state"],"result":{"points_delta":delta,"rank":rank_for(player["rank_points"]) if player else {}}}
+            raise HTTPException(409,"Partida encerrada")
+    side="a" if u==row["player_a"] else "b"
+    return {"saved":True,"side":side,"status":row["status"],"state":row["state"]}
 
 @app.post("/ranked/finish/{match_id}")
 def ranked_finish(match_id:str,authorization:Optional[str]=Header(None)):

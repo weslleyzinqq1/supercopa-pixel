@@ -1,5 +1,11 @@
 # SuperCopa Pixel
 
+## Versão 4.3.3
+- Ranqueada mantém apenas os dois jogadores humanos, com um goleiro automático em cada gol (sem bots de linha).
+- Gols alinhados às duas traves, defesas de goleiro, escanteios e tiros de meta sincronizados.
+- Torcida e redes/traves também aparecem na arena ranqueada.
+- Sincronização de estado da ranqueada usa atualização atômica no banco para reduzir contenção entre os dois jogadores.
+
 ## Versão 4.3.2
 - Atualizador automático para Windows: verifica novas versões no GitHub e instala o pacote com confirmação do jogador.
 - Ping da ranqueada agora mede somente a sincronização de estado, sem somar a chamada de encerramento da partida; usa mediana móvel para reduzir picos visuais.

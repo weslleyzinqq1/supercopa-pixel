@@ -21,8 +21,8 @@ TEAM_COLORS={
  "Bragantino":("#ffffff","#d71920"),"Goiás":("#087a45","#ffffff")}
 TEAM_ABBR={"Flamengo":"FLA","Palmeiras":"PAL","São Paulo":"SPFC","Corinthians":"SCCP","Santos":"SAN","Vasco":"VAS","Botafogo":"BOT","Fluminense":"FLU","Grêmio":"GRE","Internacional":"INT","Atlético-MG":"CAM","Cruzeiro":"CRU","Bahia":"BAH","Fortaleza":"FOR","Sport":"SPT","Ceará":"CEA","Vitória":"VIT","Athletico-PR":"CAP","Bragantino":"RBB","Goiás":"GOI"}
 
-GAME_VERSION = '4.3.2'
-UPDATE_HISTORY = [('v4.3.2', '2026-12-05', 'Atualizador automático e otimização da medição de ping na ranqueada'), ('v4.3.1', '2026-12-05', 'Atualizador automático: verifica novas versões no GitHub e instala sem baixar ZIP manualmente'), ('v4.3.0', '2026-12-05', 'Discord Rich Presence com patente, pontos e progresso; identidade visual Supercopa Pixel 2'), ('aaa3278', '2026-12-03', 'Primeira versão jogável do Supercopa Pixel'), ('f0e606c', '2026-12-03', 'Preparação do projeto e estrutura para hospedagem'), ('e324b38', '2026-12-03', 'Banco de dados PostgreSQL na nuvem'), ('2ada376', '2026-12-03', 'Configuração de hospedagem no Render'), ('9034d93', '2026-12-03', 'Conta proprietária e indicador de ping'), ('de76746', '2026-12-03', 'Primeiro pacote executável para Windows'), ('436811a', '2026-12-03', 'Lobby online e patente Bronze I'), ('8e1b323', '2026-12-03', 'Versão portátil para Windows'), ('bf45eb1', '2026-12-03', 'Modo ranqueado online 1v1'), ('74d3420', '2026-12-03', 'Melhorias na fila e na tela ranqueada'), ('83920b0', '2026-12-03', 'Sincronização dos chutes entre adversários'), ('6055fa6', '2026-12-03', 'Build Windows com modo ranqueado'), ('f870be7', '2026-12-03', 'Correções de acentuação e textos'), ('a3dcd5f', '2026-12-03', 'Conexão automática e central de configurações'), ('708f6b2', '2026-12-03', 'Trilha original, partículas e editor de controles'), ('767f1d3', '2026-12-03', 'Suporte a controles XInput'), ('95cfa6a', '2026-12-03', 'Ajustes dos analógicos e do gamepad'), ('37d6d24', '2026-12-03', 'Login salvo e correções de codificação'), ('70f2bee', '2026-12-03', 'Correção do último texto corrompido'), ('edec73f', '2026-12-03', 'Executável atualizado com login salvo'), ('690389f', '2026-12-03', 'Correção de símbolos e textos'), ('a8dca1c', '2026-12-03', 'Correção de caracteres e máscara de senha'), ('ec1f26e', '2026-12-03', 'Rankings globais e melhorias na corrida e nos gols'), ('2fef3df', '2026-12-03', 'Criação da versão Android'), ('a49d151', '2026-12-03', 'Correções nos tiros de meta e pênaltis'), ('52794c6', '2026-12-03', 'Compilação do APK Android'), ('69324b4', '2026-12-04', 'Correção das ferramentas de compilação Android'), ('f6253bf', '2026-12-04', 'Reinícios do goleiro e torcida animada'), ('bf911fd', '2026-12-04', 'Build Windows com goleiro e torcida'), ('69bfb81', '2026-12-04', 'Automação da compilação do APK no Codemagic'), ('821e24b', '2026-12-04', 'Primeira compilação Android pelo Codemagic'), ('786ab79', '2026-12-04', 'Otimização do render e FPS máximo como padrão'), ('4758f77', '2026-12-04', 'Correção da leitura do controle no ciclo de frames'), ('b5b8eef', '2026-12-04', 'Torcida otimizada e redução de picos de latência'), ('306522a', '2026-12-04', 'Verificação da nuvem e inicialização silenciosa no Discord'), ('2cb678b', '2026-12-04', 'Perfis sociais e ping no lobby'), ('aba7d69', '2026-12-04', 'Redesign do lobby e correção da carteira'), ('1285f7e', '2026-12-04', 'Acabamento da interface e insígnias da conta proprietária'), ('8d6995b', '2026-12-04', 'Editor de corte de avatar e medição de ping'), ('66d226f', '2026-12-04', 'Ajuste automático das imagens, gols restaurados e otimização'), ('ba267d1', '2026-12-04', 'Restauração dos gols e limpeza visual da torcida'), ('d824005', '2026-12-04', 'Área dos gols livre e traves redesenhadas'), ('a8eab27', '2026-12-04', 'Gols ampliados, cosméticos, comemorações e insígnias'), ('11ca534', '2026-12-04', 'Corredor dos gols ampliado na arquibancada'), ('f91e68a', '2026-12-04', 'Menu de pausa renovado para partidas online e offline'), ('dca0c85', '2026-12-05', 'Recompensas do passe salvas na nuvem'), ('04a609f', '2026-12-05', 'Pacotes Windows atualizados para o passe'), ('8b36f32', '2026-12-05', 'Recuperação das recompensas locais ao entrar'), ('76d138a', '2026-12-05', 'Builds Windows com recuperação do passe'), ('ab5a89c', '2026-12-05', 'Melhoria na cadência dos frames e redução do custo de renderização'), ('6932a48', '2026-12-05', 'Builds Windows após otimização de desempenho'), ('70a27c0', '2026-12-05', 'Organização de arquivos antigos de desenvolvimento'), ('1aaf377', '2026-12-05', 'Central social, lojas com rolagem e desafio de goleiro'), ('42a1b49', '2026-12-05', 'Pacotes Windows da super atualização social'), ('5757d05', '2026-12-05', 'Chat ranqueado e de squad com loja de reações'), ('58fe407', '2026-12-05', 'Reações com emojis exibidas sobre os jogadores'), ('60664c9', '2026-12-05', 'Correção do limitador de FPS e ações de configurações'), ('players340', '2026-12-05', 'Diretório global de jogadores, filtros online/ranqueados e perfis públicos protegidos'), ('gifts350', '2026-12-05', 'Central OWNER de presentes com moedas, rubis, cosméticos, emotes e reações'), ('v4.0.0', '2026-12-05', 'Super Update 4.0: gramado procedural, sombras dinâmicas e acabamento visual'), ('v4.1.0', '2026-12-05', 'Mercy Rule, tela de resultado, revanche direta e correções de entrada e encerramento das partidas'), ('v4.1.1', '2026-12-05', 'Correção do travamento ao atingir Mercy Rule e exibição do resultado nos dois modos')]
+GAME_VERSION = '4.3.3'
+UPDATE_HISTORY = [('v4.3.3', '2026-12-05', 'Ranqueada com goleiros automáticos, escanteios, torcida e sincronização mais leve'), ('v4.3.2', '2026-12-05', 'Atualizador automático e otimização da medição de ping na ranqueada'), ('v4.3.1', '2026-12-05', 'Atualizador automático: verifica novas versões no GitHub e instala sem baixar ZIP manualmente'), ('v4.3.0', '2026-12-05', 'Discord Rich Presence com patente, pontos e progresso; identidade visual Supercopa Pixel 2'), ('aaa3278', '2026-12-03', 'Primeira versão jogável do Supercopa Pixel'), ('f0e606c', '2026-12-03', 'Preparação do projeto e estrutura para hospedagem'), ('e324b38', '2026-12-03', 'Banco de dados PostgreSQL na nuvem'), ('2ada376', '2026-12-03', 'Configuração de hospedagem no Render'), ('9034d93', '2026-12-03', 'Conta proprietária e indicador de ping'), ('de76746', '2026-12-03', 'Primeiro pacote executável para Windows'), ('436811a', '2026-12-03', 'Lobby online e patente Bronze I'), ('8e1b323', '2026-12-03', 'Versão portátil para Windows'), ('bf45eb1', '2026-12-03', 'Modo ranqueado online 1v1'), ('74d3420', '2026-12-03', 'Melhorias na fila e na tela ranqueada'), ('83920b0', '2026-12-03', 'Sincronização dos chutes entre adversários'), ('6055fa6', '2026-12-03', 'Build Windows com modo ranqueado'), ('f870be7', '2026-12-03', 'Correções de acentuação e textos'), ('a3dcd5f', '2026-12-03', 'Conexão automática e central de configurações'), ('708f6b2', '2026-12-03', 'Trilha original, partículas e editor de controles'), ('767f1d3', '2026-12-03', 'Suporte a controles XInput'), ('95cfa6a', '2026-12-03', 'Ajustes dos analógicos e do gamepad'), ('37d6d24', '2026-12-03', 'Login salvo e correções de codificação'), ('70f2bee', '2026-12-03', 'Correção do último texto corrompido'), ('edec73f', '2026-12-03', 'Executável atualizado com login salvo'), ('690389f', '2026-12-03', 'Correção de símbolos e textos'), ('a8dca1c', '2026-12-03', 'Correção de caracteres e máscara de senha'), ('ec1f26e', '2026-12-03', 'Rankings globais e melhorias na corrida e nos gols'), ('2fef3df', '2026-12-03', 'Criação da versão Android'), ('a49d151', '2026-12-03', 'Correções nos tiros de meta e pênaltis'), ('52794c6', '2026-12-03', 'Compilação do APK Android'), ('69324b4', '2026-12-04', 'Correção das ferramentas de compilação Android'), ('f6253bf', '2026-12-04', 'Reinícios do goleiro e torcida animada'), ('bf911fd', '2026-12-04', 'Build Windows com goleiro e torcida'), ('69bfb81', '2026-12-04', 'Automação da compilação do APK no Codemagic'), ('821e24b', '2026-12-04', 'Primeira compilação Android pelo Codemagic'), ('786ab79', '2026-12-04', 'Otimização do render e FPS máximo como padrão'), ('4758f77', '2026-12-04', 'Correção da leitura do controle no ciclo de frames'), ('b5b8eef', '2026-12-04', 'Torcida otimizada e redução de picos de latência'), ('306522a', '2026-12-04', 'Verificação da nuvem e inicialização silenciosa no Discord'), ('2cb678b', '2026-12-04', 'Perfis sociais e ping no lobby'), ('aba7d69', '2026-12-04', 'Redesign do lobby e correção da carteira'), ('1285f7e', '2026-12-04', 'Acabamento da interface e insígnias da conta proprietária'), ('8d6995b', '2026-12-04', 'Editor de corte de avatar e medição de ping'), ('66d226f', '2026-12-04', 'Ajuste automático das imagens, gols restaurados e otimização'), ('ba267d1', '2026-12-04', 'Restauração dos gols e limpeza visual da torcida'), ('d824005', '2026-12-04', 'Área dos gols livre e traves redesenhadas'), ('a8eab27', '2026-12-04', 'Gols ampliados, cosméticos, comemorações e insígnias'), ('11ca534', '2026-12-04', 'Corredor dos gols ampliado na arquibancada'), ('f91e68a', '2026-12-04', 'Menu de pausa renovado para partidas online e offline'), ('dca0c85', '2026-12-05', 'Recompensas do passe salvas na nuvem'), ('04a609f', '2026-12-05', 'Pacotes Windows atualizados para o passe'), ('8b36f32', '2026-12-05', 'Recuperação das recompensas locais ao entrar'), ('76d138a', '2026-12-05', 'Builds Windows com recuperação do passe'), ('ab5a89c', '2026-12-05', 'Melhoria na cadência dos frames e redução do custo de renderização'), ('6932a48', '2026-12-05', 'Builds Windows após otimização de desempenho'), ('70a27c0', '2026-12-05', 'Organização de arquivos antigos de desenvolvimento'), ('1aaf377', '2026-12-05', 'Central social, lojas com rolagem e desafio de goleiro'), ('42a1b49', '2026-12-05', 'Pacotes Windows da super atualização social'), ('5757d05', '2026-12-05', 'Chat ranqueado e de squad com loja de reações'), ('58fe407', '2026-12-05', 'Reações com emojis exibidas sobre os jogadores'), ('60664c9', '2026-12-05', 'Correção do limitador de FPS e ações de configurações'), ('players340', '2026-12-05', 'Diretório global de jogadores, filtros online/ranqueados e perfis públicos protegidos'), ('gifts350', '2026-12-05', 'Central OWNER de presentes com moedas, rubis, cosméticos, emotes e reações'), ('v4.0.0', '2026-12-05', 'Super Update 4.0: gramado procedural, sombras dinâmicas e acabamento visual'), ('v4.1.0', '2026-12-05', 'Mercy Rule, tela de resultado, revanche direta e correções de entrada e encerramento das partidas'), ('v4.1.1', '2026-12-05', 'Correção do travamento ao atingir Mercy Rule e exibição do resultado nos dois modos')]
 
 def calculate_frame_schedule(limit,frame_start,frame_end,previous_deadline=0.0,previous_mode=None):
  normalized=str(limit).strip().lower()
@@ -1011,16 +1011,19 @@ class Game:
  def start_ranked_match(self,info):
   self.ranked_searching=False;self.ranked_result_screen=False;self.ranked_game=True;self.ranked_match_id=info["match_id"];self.ranked_side=info.get("side","a");self.ranked_opponent=info.get("opponent","Adversario")
   self.clear_widgets();self.running=True;self.paused=False;self.score=[0,0];self.clock=180.;self.anim_t=0.;self.last=time.perf_counter()
-  self.ps=[Player(0,190,325,1),Player(1,810,325,1)]
-  for q in self.ps:q.gk=False;q.r=1;q.vx=0.;q.vy=0.
+  # Ranqueada continua sendo 1v1 humano: só os dois goleiros são controlados pela IA.
+  self.ps=[Player(0,190,325,1),Player(1,810,325,1),Player(0,105,325,0),Player(1,895,325,0)]
+  for q in self.ps:q.vx=0.;q.vy=0.
+  self.ps[0].gk=False;self.ps[1].gk=False;self.ps[2].gk=True;self.ps[3].gk=True
   self.active=0 if self.ranked_side=="a" else 1
   self.ball={"x":500.,"y":325.,"vx":0.,"vy":0.,"o":None}
-  self.ranked_last_sync=0.;self.ranked_sync_busy=False;self.ranked_charge=0.;self.ranked_charging=False;self.ranked_done=False;self.ranked_status="AO VIVO";self.ranked_finish_sent=False;self.ranked_pending_kick=None;self.ranked_last_kick=0.;self.ranked_result=None;self.ranked_mercy_pending=False
+  self.ranked_last_touch_side="a";self.ranked_setpiece=None;self.ranked_last_setpiece_at=0.;self.ranked_last_sync=0.;self.ranked_sync_busy=False;self.ranked_charge=0.;self.ranked_charging=False;self.ranked_done=False;self.ranked_status="AO VIVO";self.ranked_finish_sent=False;self.ranked_pending_kick=None;self.ranked_last_kick=0.;self.ranked_result=None;self.ranked_mercy_pending=False
   self.keys.clear();self.screen="ranked_match";self.c.delete("all");self.root.focus_force();self.c.focus_set()
  def ranked_sync(self):
   if not getattr(self,"ranked_game",False) or self.ranked_sync_busy or not self.cloud_token:return
   self.ranked_sync_busy=True;token=self.cloud_token;mid=self.ranked_match_id;side=self.ranked_side;p=self.ps[self.active];b=self.ball
-  payload={"x":p.x,"y":p.y,"ball_x":b["x"],"ball_y":b["y"],"ball_vx":b["vx"],"ball_vy":b["vy"],"score_a":self.score[0],"score_b":self.score[1],"remaining":self.clock}
+  payload={"x":p.x,"y":p.y,"ball_x":b["x"],"ball_y":b["y"],"ball_vx":b["vx"],"ball_vy":b["vy"],"score_a":self.score[0],"score_b":self.score[1],"remaining":self.clock,"last_touch_side":getattr(self,"ranked_last_touch_side","a")}
+  if side=="a" and getattr(self,"ranked_setpiece",None):payload["setpiece"]=self.ranked_setpiece
   pending_kick=self.ranked_pending_kick if side=="b" else None
   if pending_kick:payload.update({"kick_dx":pending_kick[0],"kick_dy":pending_kick[1],"kick_power":pending_kick[2]})
   def worker():
@@ -1049,6 +1052,7 @@ class Game:
      st=state.get("state") or {};opp="b" if side=="a" else "a";remote=st.get(opp,{})
      if remote:
       q=self.ps[1 if side=="a" else 0];q.x=float(remote.get("x",q.x));q.y=float(remote.get("y",q.y))
+     self.ranked_last_touch_side=st.get("last_touch_side",getattr(self,"ranked_last_touch_side","a"))
      if side!="a":
       ball=st.get("ball",{})
       if ball:self.ball.update(x=float(ball.get("x",500)),y=float(ball.get("y",325)),vx=float(ball.get("vx",0)),vy=float(ball.get("vy",0)))
@@ -1056,8 +1060,17 @@ class Game:
      else:
       kick=st.get("kick") or {}
       if kick and float(kick.get("at",0))>self.ranked_last_kick:
-       self.ranked_last_kick=float(kick["at"]);q=self.ps[1]
+       self.ranked_last_kick=float(kick["at"]);q=self.ps[1];self.ranked_last_touch_side="b"
        self.ball.update(x=q.x,y=q.y,vx=float(kick.get("dx",0))*float(kick.get("power",430)),vy=float(kick.get("dy",0))*float(kick.get("power",430)),o=None)
+     setpiece=st.get("setpiece") or {}
+     setpiece_at=float(setpiece.get("at",0) or 0)
+     if setpiece_at>getattr(self,"ranked_last_setpiece_at",0):
+      self.ranked_last_setpiece_at=setpiece_at
+      team=int(setpiece.get("team",-1))
+      local_team=0 if side=="a" else 1
+      self.ball.update(x=float(setpiece.get("x",500)),y=float(setpiece.get("y",325)),vx=0.,vy=0.,o=(self.ps[self.active] if team==local_team else None))
+      self.ranked_setpiece=setpiece
+      self.ranked_status=str(setpiece.get("kind","BOLA PARADA"))
      if state.get("status")=="completed":
       self.ranked_done=True;self.ranked_status="RESULTADO SALVO"
       self.ranked_result=state.get("result") or state.get("finish_result") or {}
@@ -1088,15 +1101,48 @@ class Game:
   b=self.ball
   if math.hypot(p.x-b["x"],p.y-b["y"])<20 and b.get("o") is None:b["o"]=self.active
   if b.get("o")==self.active:
+   self.ranked_last_touch_side="a" if self.ranked_side=="a" else "b"
    b["x"]=p.x+(18 if self.active==0 else -18);b["y"]=p.y+4;b["vx"]=p.vx*.35;b["vy"]=p.vy*.35
   else:
    b["x"]+=b["vx"]*dt;b["y"]+=b["vy"]*dt;b["vx"]*=max(0,1-1.2*dt);b["vy"]*=max(0,1-1.2*dt)
-  if b["y"]<80 or b["y"]>570:b["vy"]*=-.8;b["y"]=max(80,min(570,b["y"]))
+  # Goleiros automáticos: dois GK defendem as metas; nenhum jogador de linha bot.
+  for team,index in ((0,2),(1,3)):
+   keeper=self.ps[index];goal_x=105 if team==0 else 895
+   keeper.leap_t=max(0.,getattr(keeper,"leap_t",0.)-dt)
+   target_y=max(255.,min(395.,b["y"]))
+   keeper.y+=max(-260.*dt,min(260.*dt,target_y-keeper.y))
+   keeper.x=goal_x
+   if self.ranked_side=="a" and b.get("o") is None:
+    toward=(b["vx"]<0 if team==0 else b["vx"]>0)
+    if toward and abs(b["x"]-goal_x)<27 and abs(b["y"]-keeper.y)<31:
+     keeper.leap_t=.55
+     b["vx"]=(1 if team==0 else -1)*max(170.,abs(b["vx"])*.62)
+     b["vy"]=(b["y"]-keeper.y)*5.0
+     b["x"]=goal_x+(24 if team==0 else -24)
+     self.ranked_status="DEFESA DO GOLEIRO!"
+  if b["y"]<80 or b["y"]>570:
+   b["y"]=max(80,min(570,b["y"]));b["vy"]*=-.8
   if self.ranked_side=="a":
-   if b["x"]<25 or b["x"]>975:
-    if 295<=b["y"]<=355:
-     self.score[1 if b["x"]<45 else 0]+=1;self.spawn_particles(500 if b["x"]<45 else 500,325,85);b.update(x=500.,y=325.,vx=0.,vy=0.,o=None);self.ps[0].x=190;self.ps[0].y=325;self.ps[1].x=810;self.ps[1].y=325
-    else:b["vx"]*=-.8;b["x"]=max(45,min(955,b["x"]))
+   if b["x"]<80 or b["x"]>920:
+    if 242<=b["y"]<=408:
+     self.score[1 if b["x"]<80 else 0]+=1
+     self.spawn_particles(500,325,85)
+     b.update(x=500.,y=325.,vx=0.,vy=0.,o=None)
+     self.ps[0].x=190;self.ps[0].y=325;self.ps[1].x=810;self.ps[1].y=325
+     self.ps[2].x=105;self.ps[2].y=325;self.ps[3].x=895;self.ps[3].y=325
+     self.ranked_setpiece=None;self.ranked_last_touch_side="a" if self.score[0]>self.score[1] else "b"
+    else:
+     defending=0 if b["x"]<80 else 1;attacking=1-defending
+     last=getattr(self,"ranked_last_touch_side","a")
+     defending_side="a" if defending==0 else "b"
+     team=attacking if last==defending_side else defending
+     if team==attacking:
+      sx=90 if attacking==0 else 910;sy=95 if b["y"]<242 else 555;kind="ESCANTEIO"
+     else:
+      sx=110 if defending==0 else 890;sy=325;kind="TIRO DE META"
+     self.ranked_setpiece={"team":team,"x":sx,"y":sy,"kind":kind,"at":time.time()}
+     b.update(x=sx,y=sy,vx=0.,vy=0.,o=(self.ps[self.active] if team==0 else None))
+     self.ranked_status=kind+"!"
    self.clock=max(0.,self.clock-dt)
    if self.clock<=0 and not self.ranked_finish_sent:
     self.ranked_finish_sent=True;self.ranked_status="FINALIZANDO RESULTADO..."
@@ -1108,10 +1154,16 @@ class Game:
   c=self.c;c.delete("all")
   if "pitch" in self.img:c.create_image(0,0,image=self.img["pitch"],anchor="nw")
   else:c.create_rectangle(0,0,W,H,fill="#287b45",outline="")
-  for i,q in enumerate(self.ps):
-   self.draw_match_avatar(q,self.profile() if i==self.active else {},self.anim_t*13+i*2)
-   c.create_oval(q.x-18,q.y-25,q.x+18,q.y+25,outline="#f3ff83" if i==self.active else "#ffffff",width=2)
-   c.create_text(q.x,q.y-36,text=self.user if i==self.active else self.ranked_opponent,font=("Arial",9,"bold"),fill="white")
+  if getattr(self,"field_texture_img",None):c.create_image(0,0,image=self.field_texture_img,anchor="nw")
+  if getattr(self,"crowd_img",None):c.create_image(0,0,image=self.crowd_img,anchor="nw")
+  if getattr(self,"goal_img",None):c.create_image(0,0,image=self.goal_img,anchor="nw")
+  for i,q in enumerate(sorted(self.ps,key=lambda a:a.y)):
+   original_index=self.ps.index(q)
+   self.draw_match_avatar(q,self.profile() if original_index==self.active else {},self.anim_t*13+i*2)
+   c.create_oval(q.x-18,q.y-25,q.x+18,q.y+25,outline="#f3ff83" if original_index==self.active else ("#ffe17b" if q.gk else "#ffffff"),width=2)
+   c.create_text(q.x,q.y-36,text=("GK" if q.gk else (self.user if original_index==self.active else self.ranked_opponent)),font=("Arial",9,"bold"),fill="#ffe17b" if q.gk else "white")
+   if q.gk and getattr(q,"leap_t",0)>0:
+    c.create_oval(q.x-29,q.y-25,q.x+29,q.y+25,outline="#8cecff",width=3)
   reaction=getattr(self,"ranked_reaction",None)
   if reaction and time.perf_counter()-reaction[2]<2.4:
    target=self.ps[self.active] if reaction[0]==self.user else self.ps[1-self.active]
