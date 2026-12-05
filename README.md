@@ -1,5 +1,9 @@
 # SuperCopa Pixel
 
+## Vers?o 4.4.0
+- Ranqueada usa o mesmo motor de jogo, controles, f?sica, stamina, colis?es, goleiros, escanteios, tiros de meta e apresenta??o da partida normal.
+- Cada lado tem um jogador humano; somente os dois goleiros s?o controlados pela IA.
+
 ## Versão 4.3.6
 - Estado da partida ranqueada fica em memória no servidor durante o jogo; o PostgreSQL recebe snapshots em segundo plano, fora do caminho crítico de cada pacote.
 - A leitura do estado também usa o cache da partida, reduzindo consultas ao banco em cada sincronização.

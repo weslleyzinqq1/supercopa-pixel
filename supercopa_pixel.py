@@ -26,8 +26,8 @@ TEAM_COLORS={
  "Bragantino":("#ffffff","#d71920"),"Goiás":("#087a45","#ffffff")}
 TEAM_ABBR={"Flamengo":"FLA","Palmeiras":"PAL","São Paulo":"SPFC","Corinthians":"SCCP","Santos":"SAN","Vasco":"VAS","Botafogo":"BOT","Fluminense":"FLU","Grêmio":"GRE","Internacional":"INT","Atlético-MG":"CAM","Cruzeiro":"CRU","Bahia":"BAH","Fortaleza":"FOR","Sport":"SPT","Ceará":"CEA","Vitória":"VIT","Athletico-PR":"CAP","Bragantino":"RBB","Goiás":"GOI"}
 
-GAME_VERSION = '4.3.7'
-UPDATE_HISTORY = [('v4.3.7', '2026-12-05', 'Corre??o de valida??o do nome de usu?rio no login da nuvem'), ('v4.3.6', '2026-12-05', 'Estado da ranqueada em memoria no servidor, snapshots no banco em segundo plano e sincronizacao mais frequente'), ('v4.3.5', '2026-12-05', 'Conex?es HTTPS persistentes para reduzir handshake TLS em cada pacote da ranqueada'), ('v4.3.4', '2026-12-05', 'Fila OWNER com advers?rio humano ?nico e diagn?stico separado de ping de rede e sincroniza??o'), ('v4.3.3', '2026-12-05', 'Ranqueada com goleiros automáticos, escanteios, torcida e sincronização mais leve'), ('v4.3.2', '2026-12-05', 'Atualizador automático e otimização da medição de ping na ranqueada'), ('v4.3.1', '2026-12-05', 'Atualizador automático: verifica novas versões no GitHub e instala sem baixar ZIP manualmente'), ('v4.3.0', '2026-12-05', 'Discord Rich Presence com patente, pontos e progresso; identidade visual Supercopa Pixel 2'), ('aaa3278', '2026-12-03', 'Primeira versão jogável do Supercopa Pixel'), ('f0e606c', '2026-12-03', 'Preparação do projeto e estrutura para hospedagem'), ('e324b38', '2026-12-03', 'Banco de dados PostgreSQL na nuvem'), ('2ada376', '2026-12-03', 'Configuração de hospedagem no Render'), ('9034d93', '2026-12-03', 'Conta proprietária e indicador de ping'), ('de76746', '2026-12-03', 'Primeiro pacote executável para Windows'), ('436811a', '2026-12-03', 'Lobby online e patente Bronze I'), ('8e1b323', '2026-12-03', 'Versão portátil para Windows'), ('bf45eb1', '2026-12-03', 'Modo ranqueado online 1v1'), ('74d3420', '2026-12-03', 'Melhorias na fila e na tela ranqueada'), ('83920b0', '2026-12-03', 'Sincronização dos chutes entre adversários'), ('6055fa6', '2026-12-03', 'Build Windows com modo ranqueado'), ('f870be7', '2026-12-03', 'Correções de acentuação e textos'), ('a3dcd5f', '2026-12-03', 'Conexão automática e central de configurações'), ('708f6b2', '2026-12-03', 'Trilha original, partículas e editor de controles'), ('767f1d3', '2026-12-03', 'Suporte a controles XInput'), ('95cfa6a', '2026-12-03', 'Ajustes dos analógicos e do gamepad'), ('37d6d24', '2026-12-03', 'Login salvo e correções de codificação'), ('70f2bee', '2026-12-03', 'Correção do último texto corrompido'), ('edec73f', '2026-12-03', 'Executável atualizado com login salvo'), ('690389f', '2026-12-03', 'Correção de símbolos e textos'), ('a8dca1c', '2026-12-03', 'Correção de caracteres e máscara de senha'), ('ec1f26e', '2026-12-03', 'Rankings globais e melhorias na corrida e nos gols'), ('2fef3df', '2026-12-03', 'Criação da versão Android'), ('a49d151', '2026-12-03', 'Correções nos tiros de meta e pênaltis'), ('52794c6', '2026-12-03', 'Compilação do APK Android'), ('69324b4', '2026-12-04', 'Correção das ferramentas de compilação Android'), ('f6253bf', '2026-12-04', 'Reinícios do goleiro e torcida animada'), ('bf911fd', '2026-12-04', 'Build Windows com goleiro e torcida'), ('69bfb81', '2026-12-04', 'Automação da compilação do APK no Codemagic'), ('821e24b', '2026-12-04', 'Primeira compilação Android pelo Codemagic'), ('786ab79', '2026-12-04', 'Otimização do render e FPS máximo como padrão'), ('4758f77', '2026-12-04', 'Correção da leitura do controle no ciclo de frames'), ('b5b8eef', '2026-12-04', 'Torcida otimizada e redução de picos de latência'), ('306522a', '2026-12-04', 'Verificação da nuvem e inicialização silenciosa no Discord'), ('2cb678b', '2026-12-04', 'Perfis sociais e ping no lobby'), ('aba7d69', '2026-12-04', 'Redesign do lobby e correção da carteira'), ('1285f7e', '2026-12-04', 'Acabamento da interface e insígnias da conta proprietária'), ('8d6995b', '2026-12-04', 'Editor de corte de avatar e medição de ping'), ('66d226f', '2026-12-04', 'Ajuste automático das imagens, gols restaurados e otimização'), ('ba267d1', '2026-12-04', 'Restauração dos gols e limpeza visual da torcida'), ('d824005', '2026-12-04', 'Área dos gols livre e traves redesenhadas'), ('a8eab27', '2026-12-04', 'Gols ampliados, cosméticos, comemorações e insígnias'), ('11ca534', '2026-12-04', 'Corredor dos gols ampliado na arquibancada'), ('f91e68a', '2026-12-04', 'Menu de pausa renovado para partidas online e offline'), ('dca0c85', '2026-12-05', 'Recompensas do passe salvas na nuvem'), ('04a609f', '2026-12-05', 'Pacotes Windows atualizados para o passe'), ('8b36f32', '2026-12-05', 'Recuperação das recompensas locais ao entrar'), ('76d138a', '2026-12-05', 'Builds Windows com recuperação do passe'), ('ab5a89c', '2026-12-05', 'Melhoria na cadência dos frames e redução do custo de renderização'), ('6932a48', '2026-12-05', 'Builds Windows após otimização de desempenho'), ('70a27c0', '2026-12-05', 'Organização de arquivos antigos de desenvolvimento'), ('1aaf377', '2026-12-05', 'Central social, lojas com rolagem e desafio de goleiro'), ('42a1b49', '2026-12-05', 'Pacotes Windows da super atualização social'), ('5757d05', '2026-12-05', 'Chat ranqueado e de squad com loja de reações'), ('58fe407', '2026-12-05', 'Reações com emojis exibidas sobre os jogadores'), ('60664c9', '2026-12-05', 'Correção do limitador de FPS e ações de configurações'), ('players340', '2026-12-05', 'Diretório global de jogadores, filtros online/ranqueados e perfis públicos protegidos'), ('gifts350', '2026-12-05', 'Central OWNER de presentes com moedas, rubis, cosméticos, emotes e reações'), ('v4.0.0', '2026-12-05', 'Super Update 4.0: gramado procedural, sombras dinâmicas e acabamento visual'), ('v4.1.0', '2026-12-05', 'Mercy Rule, tela de resultado, revanche direta e correções de entrada e encerramento das partidas'), ('v4.1.1', '2026-12-05', 'Correção do travamento ao atingir Mercy Rule e exibição do resultado nos dois modos')]
+GAME_VERSION = '4.4.0'
+UPDATE_HISTORY = [('v4.4.0', '2026-12-05', 'Ranqueada com motor normal, dois humanos e apenas goleiros IA'), ('v4.3.7', '2026-12-05', 'Corre??o de valida??o do nome de usu?rio no login da nuvem'), ('v4.3.6', '2026-12-05', 'Estado da ranqueada em memoria no servidor, snapshots no banco em segundo plano e sincronizacao mais frequente'), ('v4.3.5', '2026-12-05', 'Conex?es HTTPS persistentes para reduzir handshake TLS em cada pacote da ranqueada'), ('v4.3.4', '2026-12-05', 'Fila OWNER com advers?rio humano ?nico e diagn?stico separado de ping de rede e sincroniza??o'), ('v4.3.3', '2026-12-05', 'Ranqueada com goleiros automáticos, escanteios, torcida e sincronização mais leve'), ('v4.3.2', '2026-12-05', 'Atualizador automático e otimização da medição de ping na ranqueada'), ('v4.3.1', '2026-12-05', 'Atualizador automático: verifica novas versões no GitHub e instala sem baixar ZIP manualmente'), ('v4.3.0', '2026-12-05', 'Discord Rich Presence com patente, pontos e progresso; identidade visual Supercopa Pixel 2'), ('aaa3278', '2026-12-03', 'Primeira versão jogável do Supercopa Pixel'), ('f0e606c', '2026-12-03', 'Preparação do projeto e estrutura para hospedagem'), ('e324b38', '2026-12-03', 'Banco de dados PostgreSQL na nuvem'), ('2ada376', '2026-12-03', 'Configuração de hospedagem no Render'), ('9034d93', '2026-12-03', 'Conta proprietária e indicador de ping'), ('de76746', '2026-12-03', 'Primeiro pacote executável para Windows'), ('436811a', '2026-12-03', 'Lobby online e patente Bronze I'), ('8e1b323', '2026-12-03', 'Versão portátil para Windows'), ('bf45eb1', '2026-12-03', 'Modo ranqueado online 1v1'), ('74d3420', '2026-12-03', 'Melhorias na fila e na tela ranqueada'), ('83920b0', '2026-12-03', 'Sincronização dos chutes entre adversários'), ('6055fa6', '2026-12-03', 'Build Windows com modo ranqueado'), ('f870be7', '2026-12-03', 'Correções de acentuação e textos'), ('a3dcd5f', '2026-12-03', 'Conexão automática e central de configurações'), ('708f6b2', '2026-12-03', 'Trilha original, partículas e editor de controles'), ('767f1d3', '2026-12-03', 'Suporte a controles XInput'), ('95cfa6a', '2026-12-03', 'Ajustes dos analógicos e do gamepad'), ('37d6d24', '2026-12-03', 'Login salvo e correções de codificação'), ('70f2bee', '2026-12-03', 'Correção do último texto corrompido'), ('edec73f', '2026-12-03', 'Executável atualizado com login salvo'), ('690389f', '2026-12-03', 'Correção de símbolos e textos'), ('a8dca1c', '2026-12-03', 'Correção de caracteres e máscara de senha'), ('ec1f26e', '2026-12-03', 'Rankings globais e melhorias na corrida e nos gols'), ('2fef3df', '2026-12-03', 'Criação da versão Android'), ('a49d151', '2026-12-03', 'Correções nos tiros de meta e pênaltis'), ('52794c6', '2026-12-03', 'Compilação do APK Android'), ('69324b4', '2026-12-04', 'Correção das ferramentas de compilação Android'), ('f6253bf', '2026-12-04', 'Reinícios do goleiro e torcida animada'), ('bf911fd', '2026-12-04', 'Build Windows com goleiro e torcida'), ('69bfb81', '2026-12-04', 'Automação da compilação do APK no Codemagic'), ('821e24b', '2026-12-04', 'Primeira compilação Android pelo Codemagic'), ('786ab79', '2026-12-04', 'Otimização do render e FPS máximo como padrão'), ('4758f77', '2026-12-04', 'Correção da leitura do controle no ciclo de frames'), ('b5b8eef', '2026-12-04', 'Torcida otimizada e redução de picos de latência'), ('306522a', '2026-12-04', 'Verificação da nuvem e inicialização silenciosa no Discord'), ('2cb678b', '2026-12-04', 'Perfis sociais e ping no lobby'), ('aba7d69', '2026-12-04', 'Redesign do lobby e correção da carteira'), ('1285f7e', '2026-12-04', 'Acabamento da interface e insígnias da conta proprietária'), ('8d6995b', '2026-12-04', 'Editor de corte de avatar e medição de ping'), ('66d226f', '2026-12-04', 'Ajuste automático das imagens, gols restaurados e otimização'), ('ba267d1', '2026-12-04', 'Restauração dos gols e limpeza visual da torcida'), ('d824005', '2026-12-04', 'Área dos gols livre e traves redesenhadas'), ('a8eab27', '2026-12-04', 'Gols ampliados, cosméticos, comemorações e insígnias'), ('11ca534', '2026-12-04', 'Corredor dos gols ampliado na arquibancada'), ('f91e68a', '2026-12-04', 'Menu de pausa renovado para partidas online e offline'), ('dca0c85', '2026-12-05', 'Recompensas do passe salvas na nuvem'), ('04a609f', '2026-12-05', 'Pacotes Windows atualizados para o passe'), ('8b36f32', '2026-12-05', 'Recuperação das recompensas locais ao entrar'), ('76d138a', '2026-12-05', 'Builds Windows com recuperação do passe'), ('ab5a89c', '2026-12-05', 'Melhoria na cadência dos frames e redução do custo de renderização'), ('6932a48', '2026-12-05', 'Builds Windows após otimização de desempenho'), ('70a27c0', '2026-12-05', 'Organização de arquivos antigos de desenvolvimento'), ('1aaf377', '2026-12-05', 'Central social, lojas com rolagem e desafio de goleiro'), ('42a1b49', '2026-12-05', 'Pacotes Windows da super atualização social'), ('5757d05', '2026-12-05', 'Chat ranqueado e de squad com loja de reações'), ('58fe407', '2026-12-05', 'Reações com emojis exibidas sobre os jogadores'), ('60664c9', '2026-12-05', 'Correção do limitador de FPS e ações de configurações'), ('players340', '2026-12-05', 'Diretório global de jogadores, filtros online/ranqueados e perfis públicos protegidos'), ('gifts350', '2026-12-05', 'Central OWNER de presentes com moedas, rubis, cosméticos, emotes e reações'), ('v4.0.0', '2026-12-05', 'Super Update 4.0: gramado procedural, sombras dinâmicas e acabamento visual'), ('v4.1.0', '2026-12-05', 'Mercy Rule, tela de resultado, revanche direta e correções de entrada e encerramento das partidas'), ('v4.1.1', '2026-12-05', 'Correção do travamento ao atingir Mercy Rule e exibição do resultado nos dois modos')]
 
 def calculate_frame_schedule(limit,frame_start,frame_end,previous_deadline=0.0,previous_mode=None):
  normalized=str(limit).strip().lower()
@@ -1017,15 +1017,18 @@ class Game:
  def start_ranked_match(self,info):
   self.ranked_searching=False;self.ranked_result_screen=False;self.ranked_game=True;self.ranked_match_id=info["match_id"];self.ranked_side=info.get("side","a");self.ranked_opponent=info.get("opponent","Adversario")
   self._ranked_ping_samples=[];self._ranked_ping_probe_busy=False;self._ranked_ping_probe_at=0.0;self._ranked_sync_ms=None
-  self.clear_widgets();self.running=True;self.paused=False;self.score=[0,0];self.clock=180.;self.anim_t=0.;self.last=time.perf_counter()
-  # Ranqueada continua sendo 1v1 humano: só os dois goleiros são controlados pela IA.
+  self.clear_widgets();self.c.delete("all");self.running=True;self.paused=False;self.score=[0,0];self.clock=180.;self.charge=0.;self.charging=False;self.toast="";self.toast_t=0.;self.tackle_cd=0.;self.dribble_cd=0.;self.slide_t=0.;self.dribble_t=0.;self.slide_dir=(1.,0.);self.anim_t=0.;self.goal_t=0.;self.goal_team=0;self.goal_scorer="";self.playtime_save_t=0.;self.setpiece_t=0.;self.setpiece_kind="";self.gk_action_t=0.;self.gk_action="";self.emote_t=0.;self.sprint_toggle=False;self.user_is_goalkeeper=False;self.is_goalkeeper=False;self.temporary_goalkeeper=False;self.mercy_pending=False;self.match_result_shown=False
+  if not hasattr(self,"blue"):self.blue=tk.StringVar(value="Flamengo")
+  if not hasattr(self,"red"):self.red=tk.StringVar(value="Palmeiras")
+  # Motor normal: f?sica, colis?es, stamina, chute, carrinho, drible, escanteios e visual.
+  # Online: 1 humano por lado + 1 goleiro autom?tico por lado. Sem atletas de linha bot.
   self.ps=[Player(0,190,325,1),Player(1,810,325,1),Player(0,105,325,0),Player(1,895,325,0)]
-  for q in self.ps:q.vx=0.;q.vy=0.
+  for q in self.ps:q.vx=0.;q.vy=0.;q.leap_t=0.;q.dive_dir=(0.,0.)
   self.ps[0].gk=False;self.ps[1].gk=False;self.ps[2].gk=True;self.ps[3].gk=True
   self.active=0 if self.ranked_side=="a" else 1
-  self.ball={"x":500.,"y":325.,"vx":0.,"vy":0.,"o":None}
-  self.ranked_last_touch_side="a";self.ranked_setpiece=None;self.ranked_last_setpiece_at=0.;self.ranked_last_sync=0.;self.ranked_sync_busy=False;self.ranked_charge=0.;self.ranked_charging=False;self.ranked_done=False;self.ranked_status="AO VIVO";self.ranked_finish_sent=False;self.ranked_pending_kick=None;self.ranked_last_kick=0.;self.ranked_result=None;self.ranked_mercy_pending=False
-  self.keys.clear();self.screen="ranked_match";self.c.delete("all");self.root.focus_force();self.c.focus_set()
+  self.ball={"x":500.,"y":325.,"vx":0.,"vy":0.,"o":None};self.lasttouch=None;self.lastpass=None
+  self.ranked_last_touch_side="a";self.ranked_setpiece=None;self.ranked_last_setpiece_at=0.;self.ranked_last_sync=0.;self.ranked_sync_busy=False;self.ranked_done=False;self.ranked_status="AO VIVO";self.ranked_finish_sent=False;self.ranked_pending_kick=None;self.ranked_last_kick=0.;self.ranked_result=None;self.ranked_mercy_pending=False
+  self.last=time.perf_counter();self.keys.clear();self.screen="ranked_match";self.root.focus_force();self.c.focus_set()
  def ranked_ping_probe(self):
   if not getattr(self,"ranked_game",False) or not self.cloud_token or getattr(self,"_ranked_ping_probe_busy",False):return
   now=time.perf_counter()
@@ -1076,12 +1079,12 @@ class Game:
      self.ranked_last_touch_side=st.get("last_touch_side",getattr(self,"ranked_last_touch_side","a"))
      if side!="a":
       ball=st.get("ball",{})
-      if ball:self.ball.update(x=float(ball.get("x",500)),y=float(ball.get("y",325)),vx=float(ball.get("vx",0)),vy=float(ball.get("vy",0)))
+      if ball:self.ball.update(x=float(ball.get("x",500)),y=float(ball.get("y",325)),vx=float(ball.get("vx",0)),vy=float(ball.get("vy",0)),o=None)
       self.score=list(st.get("score",[0,0]));self.clock=float(st.get("time",180))
      else:
       kick=st.get("kick") or {}
       if kick and float(kick.get("at",0))>self.ranked_last_kick:
-       self.ranked_last_kick=float(kick["at"]);q=self.ps[1];self.ranked_last_touch_side="b"
+       self.ranked_last_kick=float(kick["at"]);q=self.ps[1];self.ranked_last_touch_side="b";self.lasttouch=q
        self.ball.update(x=q.x,y=q.y,vx=float(kick.get("dx",0))*float(kick.get("power",430)),vy=float(kick.get("dy",0))*float(kick.get("power",430)),o=None)
      setpiece=st.get("setpiece") or {}
      setpiece_at=float(setpiece.get("at",0) or 0)
@@ -1089,7 +1092,11 @@ class Game:
       self.ranked_last_setpiece_at=setpiece_at
       team=int(setpiece.get("team",-1))
       local_team=0 if side=="a" else 1
-      self.ball.update(x=float(setpiece.get("x",500)),y=float(setpiece.get("y",325)),vx=0.,vy=0.,o=(self.ps[self.active] if team==local_team else None))
+      if team!=local_team:receiver=None
+      elif str(setpiece.get("kind","")).upper()=="TIRO DE META":
+       receiver=next((q for q in self.ps if q.gk and q.t==team),None)
+      else:receiver=self.ps[self.active]
+      self.ball.update(x=float(setpiece.get("x",500)),y=float(setpiece.get("y",325)),vx=0.,vy=0.,o=receiver)
       self.ranked_setpiece=setpiece
       self.ranked_status=str(setpiece.get("kind","BOLA PARADA"))
      if state.get("status")=="completed":
@@ -1106,72 +1113,10 @@ class Game:
    now=time.perf_counter()
    if now-self.ranked_last_sync>1.0:self.ranked_last_sync=now;self.ranked_sync()
    return
-  self.anim_t+=dt;self.playtime_save_t=getattr(self,"playtime_save_t",0.)+dt;self.stats()["playtime_seconds"]=self.stats().get("playtime_seconds",0.)+dt
-  if self.playtime_save_t>=15.:self.playtime_save_t=0.;self.save()
-  if self.ranked_side=="a" and (abs(self.score[0]-self.score[1])>=7 or self.clock<=0):
-   self.ranked_finish_sent=True
-   if time.perf_counter()-self.ranked_last_sync>.12:self.ranked_last_sync=time.perf_counter();self.ranked_sync()
-   return
-  p=self.ps[self.active]
-  mx,my,strength=self.movement_vector()
-  speed=225.*(1.22 if self.key_down("sprint") else 1.0)
-  target_x=mx*speed;target_y=my*speed
-  blend=1.-math.exp(-12.*dt)
-  p.vx+=(target_x-p.vx)*blend;p.vy+=(target_y-p.vy)*blend
-  if strength<.015 and math.hypot(p.vx,p.vy)<5:p.vx=p.vy=0.
-  p.x=max(42,min(958,p.x+p.vx*dt));p.y=max(92,min(558,p.y+p.vy*dt))
-  b=self.ball
-  if math.hypot(p.x-b["x"],p.y-b["y"])<20 and b.get("o") is None:b["o"]=self.active
-  if b.get("o")==self.active:
-   self.ranked_last_touch_side="a" if self.ranked_side=="a" else "b"
-   b["x"]=p.x+(18 if self.active==0 else -18);b["y"]=p.y+4;b["vx"]=p.vx*.35;b["vy"]=p.vy*.35
-  else:
-   b["x"]+=b["vx"]*dt;b["y"]+=b["vy"]*dt;b["vx"]*=max(0,1-1.2*dt);b["vy"]*=max(0,1-1.2*dt)
-  # Goleiros automáticos: dois GK defendem as metas; nenhum jogador de linha bot.
-  for team,index in ((0,2),(1,3)):
-   keeper=self.ps[index];goal_x=105 if team==0 else 895
-   keeper.leap_t=max(0.,getattr(keeper,"leap_t",0.)-dt)
-   target_y=max(255.,min(395.,b["y"]))
-   keeper.y+=max(-260.*dt,min(260.*dt,target_y-keeper.y))
-   keeper.x=goal_x
-   if self.ranked_side=="a" and b.get("o") is None:
-    toward=(b["vx"]<0 if team==0 else b["vx"]>0)
-    if toward and abs(b["x"]-goal_x)<27 and abs(b["y"]-keeper.y)<31:
-     keeper.leap_t=.55
-     b["vx"]=(1 if team==0 else -1)*max(170.,abs(b["vx"])*.62)
-     b["vy"]=(b["y"]-keeper.y)*5.0
-     b["x"]=goal_x+(24 if team==0 else -24)
-     self.ranked_status="DEFESA DO GOLEIRO!"
-  if b["y"]<80 or b["y"]>570:
-   b["y"]=max(80,min(570,b["y"]));b["vy"]*=-.8
-  if self.ranked_side=="a":
-   if b["x"]<80 or b["x"]>920:
-    if 242<=b["y"]<=408:
-     self.score[1 if b["x"]<80 else 0]+=1
-     self.spawn_particles(500,325,85)
-     b.update(x=500.,y=325.,vx=0.,vy=0.,o=None)
-     self.ps[0].x=190;self.ps[0].y=325;self.ps[1].x=810;self.ps[1].y=325
-     self.ps[2].x=105;self.ps[2].y=325;self.ps[3].x=895;self.ps[3].y=325
-     self.ranked_setpiece=None;self.ranked_last_touch_side="a" if self.score[0]>self.score[1] else "b"
-    else:
-     defending=0 if b["x"]<80 else 1;attacking=1-defending
-     last=getattr(self,"ranked_last_touch_side","a")
-     defending_side="a" if defending==0 else "b"
-     team=attacking if last==defending_side else defending
-     if team==attacking:
-      sx=90 if attacking==0 else 910;sy=95 if b["y"]<242 else 555;kind="ESCANTEIO"
-     else:
-      sx=110 if defending==0 else 890;sy=325;kind="TIRO DE META"
-     self.ranked_setpiece={"team":team,"x":sx,"y":sy,"kind":kind,"at":time.time()}
-     b.update(x=sx,y=sy,vx=0.,vy=0.,o=(self.ps[self.active] if team==0 else None))
-     self.ranked_status=kind+"!"
-   self.clock=max(0.,self.clock-dt)
-   if self.clock<=0 and not self.ranked_finish_sent:
-    self.ranked_finish_sent=True;self.ranked_status="FINALIZANDO RESULTADO..."
-  else:
-   b["x"]=max(35,min(965,b["x"]))
+  self.update(dt)
   now=time.perf_counter()
-  if now-self.ranked_last_sync>.12:self.ranked_last_sync=now;self.ranked_sync()
+  if self.ranked_game and now-self.ranked_last_sync>.12:
+   self.ranked_last_sync=now;self.ranked_sync()
  def draw_ranked(self):
   c=self.c;c.delete("all")
   if "pitch" in self.img:c.create_image(0,0,image=self.img["pitch"],anchor="nw")
@@ -1829,22 +1774,17 @@ class Game:
    self.charging=True;self.charge=0.
   if released(0x4000) and self.running and self.charging and not self.paused:
    self.charging=False
-   if getattr(self,"ranked_game",False):
-    p=self.ps[self.active];dx=self.mouse[0]-p.x;dy=self.mouse[1]-p.y;n=math.hypot(dx,dy) or 1.
-    power=430.+min(780.,getattr(self,"charge",0.)*650.)
-    self.ball.update(x=p.x+dx/n*34,y=p.y+dy/n*34,vx=dx/n*power,vy=dy/n*power,o=None)
-    if self.ranked_side=="b":self.ranked_pending_kick=(dx/n,dy/n,power)
-   else:self.shoot()
+   self.shoot()
   # A passe; Y drible; B troca jogador.
-  if pressed(0x1000) and self.running and not self.paused and not getattr(self,"ranked_game",False):self.passing(None)
-  if pressed(0x8000) and self.running and not self.paused and not getattr(self,"ranked_game",False):
+  if pressed(0x1000) and self.running and not self.paused:self.passing(None)
+  if pressed(0x8000) and self.running and not self.paused:
    self.goalkeeper_action("rush") if self.is_goalkeeper else self.dribble()
   if pressed(0x2000) and self.running:self.switch()
   # RT carrinho/defesa, LB pede a bola, RB comemora.
-  if rt_pressed and self.running and not self.paused and not getattr(self,"ranked_game",False):
+  if rt_pressed and self.running and not self.paused:
    self.goalkeeper_action("dive") if self.is_goalkeeper else self.tackle()
   if pressed(0x0100) and self.running and not self.paused:self.request_ball()
-  if pressed(0x0200) and self.running and not self.paused and not getattr(self,"ranked_game",False):
+  if pressed(0x0200) and self.running and not self.paused:
    if self.goal_t>0:self.celebration_name=self.default_profile().get("celebration","Classica");self.celebration_t=10.
    else:self.emote_t=.85
   if pressed(0x0010) and self.running and not getattr(self,"ranked_game",False):
@@ -2458,9 +2398,8 @@ class Game:
   self.keys.clear();self.toast="VOCÊ VOLTOU A SER JOGADOR!";self.toast_t=1.5
 
  def press(self,e):
-  if getattr(self,"ranked_game",False):
-   if 830<=e.x<=985 and 555<=e.y<=610:self.open_match_chat();return
-   self.ranked_charging=True;self.ranked_charge=0.;return
+  if getattr(self,"ranked_game",False) and 830<=e.x<=985 and 555<=e.y<=610:
+   self.open_match_chat();return
   if self.running and not self.paused:
    if getattr(self,"user_is_goalkeeper",False) and 810<=e.x<=980 and 565<=e.y<=605:
     self.return_to_player();return
@@ -2468,12 +2407,6 @@ class Game:
     self.request_ball();return
    self.charging=True;self.charge=0
  def release(self,e):
-  if getattr(self,"ranked_game",False) and self.ranked_charging:
-   self.ranked_charging=False;p=self.ps[self.active];b=self.ball
-   if math.hypot(p.x-b["x"],p.y-b["y"])<58:
-    dx=e.x-p.x;dy=e.y-p.y;n=math.hypot(dx,dy) or 1.;power=430.;b.update(x=p.x+dx/n*34,y=p.y+dy/n*34,vx=dx/n*power,vy=dy/n*power,o=None)
-    if self.ranked_side=="b":self.ranked_pending_kick=(dx/n,dy/n,power)
-   return
   if self.running and self.charging and not self.paused:self.charging=False;self.shoot()
  def passing(self,e):
   if not self.running or self.paused:return
@@ -2484,15 +2417,6 @@ class Game:
    q=max(mates,key=lambda z:(z.x-p.x)*x+(z.y-p.y)*y);self.lastpass=p;self.kick(p,q.x-p.x,q.y-p.y,450);self.finish_temporary_goal_kick()
  def down(self,e):
   k=e.keysym.lower();was_down=k in self.keys;self.keys.add(k)
-  if getattr(self,"ranked_game",False):
-   if k=="escape" and self.running:
-    self.paused=not self.paused;self.last=time.perf_counter();self.keys.clear()
-    return
-   if k=="e":
-    p=self.ps[self.active];other=self.ps[1-self.active]
-    if math.hypot(p.x-other.x,p.y-other.y)<55 and math.hypot(p.x-self.ball["x"],p.y-self.ball["y"])>24:
-     self.ball["o"]=None;self.ball["vx"]=(other.x-p.x)*5;self.ball["vy"]=(other.y-p.y)*5
-   return
   if k==self.keybinds.get("shoot","f") and self.running and not self.paused:
    self.charging=True;self.charge=0
   if k==self.keybinds.get("pass","v") and self.running and not self.paused:self.passing(None)
@@ -2530,6 +2454,9 @@ class Game:
   return (x/n,y/n) if n>8 else ((1 if p.t==0 else -1),0)
  def kick(self,p,dx,dy,power):
   b=self.ball;n=math.hypot(dx,dy) or 1;dx/=n;dy/=n;b.update(x=p.x+dx*23,y=p.y+dy*23,o=None,vx=dx*power,vy=dy*power);self.lasttouch=p
+  if getattr(self,"ranked_game",False):
+   self.ranked_last_touch_side="a" if p.t==0 else "b"
+   if getattr(self,"ranked_side","a")=="b" and p is self.ps[self.active]:self.ranked_pending_kick=(dx,dy,power)
  def request_ball(self):
   if not self.running or self.paused:return
   p=self.ps[self.active];holder=self.ball["o"]
@@ -2552,7 +2479,7 @@ class Game:
   if getattr(self,"temporary_goalkeeper",False):
    self.active=getattr(self,"setpiece_return_active",3);self.is_goalkeeper=False;self.temporary_goalkeeper=False
  def switch(self):
-  if getattr(self,"is_goalkeeper",False):return
+  if getattr(self,"ranked_game",False) or getattr(self,"is_goalkeeper",False):return
   opts=[p for p in self.ps if p.t==0 and not p.gk];self.active=self.ps.index(min(opts,key=lambda p:math.hypot(p.x-self.ball["x"],p.y-self.ball["y"])))
  def tackle(self):
   if self.tackle_cd>0:return
@@ -2586,6 +2513,19 @@ class Game:
   dx=x-p.x;dy=y-p.y;n=math.hypot(dx,dy) or 1;p.vx+=(dx/n*s-p.vx)*min(1,dt*5);p.vy+=(dy/n*s-p.vy)*min(1,dt*5)
  def ai(self,dt):
   b=self.ball;o=b["o"]
+  if getattr(self,"ranked_game",False):
+   for keeper in (q for q in self.ps if q.gk):
+    goal_x=105 if keeper.t==0 else 895;predicted_y=b["y"]
+    if b.get("o") is None and abs(b.get("vx",0.))>1:
+     toward=(b["vx"]<0 if keeper.t==0 else b["vx"]>0)
+     if toward:
+      travel=max(0.,(goal_x-b["x"])/b["vx"]);predicted_y+=b["vy"]*min(.65,abs(travel))
+    predicted_y=max(100.,min(550.,predicted_y));keeper.x=goal_x
+    keeper.y+=max(-245.*dt,min(245.*dt,predicted_y-keeper.y));keeper.leap_t=max(0.,getattr(keeper,"leap_t",0.)-dt)
+    incoming=(b.get("o") is None and (b["vx"]<0 if keeper.t==0 else b["vx"]>0) and abs(b["x"]-goal_x)<390)
+    if incoming and keeper.leap_t<=0:keeper.leap_t=.58;keeper.dive_dir=(0.,1. if predicted_y>keeper.y else -1.)
+    if o is keeper:self.kick(keeper,1 if keeper.t==0 else -1,random.uniform(-.28,.28),485)
+   return
   for p in self.ps:
    if p is self.ps[self.active]:continue
    if p.gk:
@@ -2667,6 +2607,11 @@ class Game:
   else:candidates=[q for q in self.ps if q.t==team and not q.gk]
   if not candidates:candidates=[q for q in self.ps if q.t==team]
   kicker=min(candidates,key=lambda q:math.hypot(q.x-x,q.y-y))
+  if getattr(self,"ranked_game",False):
+   for actor in self.ps:actor.vx=0.;actor.vy=0.
+   kicker.x=x;kicker.y=y;self.ball.update(x=x,y=y,o=kicker,vx=0.,vy=0.);self.lasttouch=kicker;self.lastpass=None
+   self.setpiece_t=1.0;self.setpiece_kind=kind;self.ranked_setpiece={"team":team,"x":x,"y":y,"kind":kind,"at":time.time()};self.ranked_status=kind+"!"
+   return
   for actor in self.ps:actor.vx=0.;actor.vy=0.
   kicker.x=x;kicker.y=y
   self.ball.update(x=x,y=y,o=kicker,vx=0.,vy=0.)
@@ -2679,6 +2624,12 @@ class Game:
   self.toast=kind+(" PARA VOCÊ!" if team==0 else "!");self.toast_t=1.35
  def goal(self,t):
   self.score[t]+=1
+  if getattr(self,"ranked_game",False):
+   self.goal_team=t;self.goal_t=0.;self.toast="GOOOOOOL!";self.toast_t=1.2;self.spawn_particles(500,300,110)
+   for actor in self.ps:actor.vx=0.;actor.vy=0.
+   self.ball.update(x=500.,y=325.,vx=0.,vy=0.,o=None);self.ranked_last_touch_side="a" if t==0 else "b"
+   self.ranked_setpiece={"team":1-t,"x":500.,"y":325.,"kind":"SAIDA","at":time.time()};self.ranked_status="SA?DA AP?S GOL"
+   return
   if abs(self.score[0]-self.score[1])>=7:
    self.mercy_pending=True
   self.goal_team=t
@@ -2707,6 +2658,11 @@ class Game:
   if getattr(self,"mercy_pending",False):
    self.root.after(120,lambda:self.finish_normal_match("MERCY RULE"))
  def finish_normal_match(self,reason="TEMPO ESGOTADO"):
+  if getattr(self,"ranked_game",False):
+   if self.ranked_side=="a" and not self.ranked_finish_sent:
+    self.ranked_finish_sent=True;self.ranked_status="FINALIZANDO RESULTADO...";self.ranked_sync()
+   else:self.ranked_status="AGUARDANDO RESULTADO DO SERVIDOR"
+   return
   if getattr(self,"match_result_shown",False):return
   self.match_result_shown=True;self.running=False;self.paused=False;self.ranked_game=False
   stats=self.stats();stats["matches"]=int(stats.get("matches",0))+1
@@ -2795,7 +2751,8 @@ class Game:
    self.lasttouch=kickoff;self.lastpass=None
    self.toast="SAÍDA!"
    self.toast_t=.8
-  self.clock=max(0.,self.clock-dt);self.anim_t+=dt;self.playtime_save_t=getattr(self,"playtime_save_t",0.)+dt;self.stats()["playtime_seconds"]=self.stats().get("playtime_seconds",0.)+dt
+  if not getattr(self,"ranked_game",False) or self.ranked_side=="a":self.clock=max(0.,self.clock-dt)
+  self.anim_t+=dt;self.playtime_save_t=getattr(self,"playtime_save_t",0.)+dt;self.stats()["playtime_seconds"]=self.stats().get("playtime_seconds",0.)+dt
   if self.playtime_save_t>=15.:self.playtime_save_t=0.;self.save()
   self.tackle_cd=max(0.,self.tackle_cd-dt);self.dribble_cd=max(0.,self.dribble_cd-dt);self.slide_t=max(0.,self.slide_t-dt);self.dribble_t=max(0.,self.dribble_t-dt);self.gk_action_t=max(0.,getattr(self,"gk_action_t",0.)-dt);self.emote_t=max(0.,getattr(self,"emote_t",0.)-dt)
   for actor in self.ps:
@@ -2830,7 +2787,8 @@ class Game:
    toward=(b["vx"]<0 if keep.t==0 else b["vx"]>0)
    save_radius=(31 if getattr(keep,"leap_t",0)>0 else 23) if keep.t==1 else (39 if getattr(keep,"leap_t",0)>0 else 28)
    if keeper_dist<save_radius and toward:
-    if keep.t==0:self.stats()["saves"]+=1;self.save()
+    if (not getattr(self,"ranked_game",False) and keep.t==0) or (getattr(self,"ranked_game",False) and keep.t==(0 if self.ranked_side=="a" else 1)):
+     self.stats()["saves"]+=1;self.save()
     shot_speed=math.hypot(b["vx"],b["vy"])
     if shot_speed<250:b.update(o=keep,vx=0.,vy=0.)
     else:
@@ -2845,20 +2803,22 @@ class Game:
      q=min(near,key=lambda q:math.hypot(q.x-b["x"],q.y-b["y"]));b.update(o=q,vx=0,vy=0)
      if q is not self.lasttouch and q.t==self.lasttouch.t:self.lastpass=self.lasttouch
      self.lasttouch=q
+     if getattr(self,"ranked_game",False):self.ranked_last_touch_side="a" if q.t==0 else "b"
   # Gol s? vale quando a bola inteira cruza a linha entre as traves.
   ball_radius=9.
   goal_y_min=242.+ball_radius;goal_y_max=408.-ball_radius
-  if b["x"]<25. and goal_y_min<=b["y"]<=goal_y_max:self.goal(1)
-  elif b["x"]>975. and goal_y_min<=b["y"]<=goal_y_max:self.goal(0)
-  elif b["x"]<25. or b["x"]>975.:
-   attacking=1 if b["x"]<65 else 0
-   defender=1-attacking
-   if self.lasttouch is not None and self.lasttouch.t==defender:
-    cx=918 if attacking==0 else 82;cy=96 if b["y"]<325 else 554
-    self.restart_set_piece("ESCANTEIO",attacking,cx,cy)
-   else:
-    gx=105 if defender==0 else 895
-    self.restart_set_piece("TIRO DE META",defender,gx,325)
+  if not getattr(self,"ranked_game",False) or self.ranked_side=="a":
+   if b["x"]<25. and goal_y_min<=b["y"]<=goal_y_max:self.goal(1)
+   elif b["x"]>975. and goal_y_min<=b["y"]<=goal_y_max:self.goal(0)
+   elif b["x"]<25. or b["x"]>975.:
+    attacking=1 if b["x"]<65 else 0;defender=1-attacking
+    last_team=(0 if self.ranked_last_touch_side=="a" else 1) if getattr(self,"ranked_game",False) else (self.lasttouch.t if self.lasttouch is not None else None)
+    if last_team==defender:
+     cx=918 if attacking==0 else 82;cy=96 if b["y"]<325 else 554
+     self.restart_set_piece("ESCANTEIO",attacking,cx,cy)
+    else:
+     gx=105 if defender==0 else 895
+     self.restart_set_piece("TIRO DE META",defender,gx,325)
   self.toast_t=max(0,self.toast_t-dt)
  def draw(self):
   c=self.c;c.delete("all")
@@ -2977,6 +2937,13 @@ class Game:
    if icon:c.create_image(303,113,image=icon)
    c.create_text(500,114,text=("DE "+self.goal_scorer.upper()) if self.goal_team==0 else ("GOL DO "+team.upper()),font=("Arial",10,"bold"),fill="white")
    c.create_text(690,114,text=f"{self.score[0]} x {self.score[1]}",font=("Arial",11,"bold"),fill="#7ce7ff")
+  if getattr(self,"ranked_game",False):
+   c.create_rectangle(300,2,700,20,fill="#101a2b",outline="#7ce7ff",width=1)
+   ping_label=f"PING {self.ping_ms:.0f} ms" if self.ping_ms is not None else "PING --"
+   sync_value=getattr(self,"_ranked_sync_ms",None);sync_label=f"SYNC {sync_value:.0f} ms" if sync_value is not None else "SYNC --"
+   c.create_text(500,11,text=f"{ping_label}  |  {sync_label}  |  RANQUEADA 1V1",font=("Arial",8,"bold"),fill="#9fffd0")
+   c.create_rectangle(810,565,980,605,fill="#354978",outline="#7ce7ff",width=3)
+   c.create_text(895,585,text="CHAT / EMOJIS",font=("Arial",9,"bold"),fill="white")
   if self.paused:self.draw_pause_menu()
   if self.toast_t and self.goal_t<=0:c.create_text(500,110,text=self.toast,font=("Arial",25,"bold"),fill="#f4ffb5")
  def update_discord_presence(self):
@@ -3055,12 +3022,11 @@ class Game:
    if self.settings.get("particles",True) and not self.settings.get("reduce_motion",False) and random.random()<.18 and getattr(self,"ps",None):
     actor=self.ps[self.active]
     if math.hypot(actor.vx,actor.vy)>180:self.spawn_particles(actor.x,actor.y+12,2)
-   if getattr(self,"ranked_game",False):self.update_ranked(dt);self.draw_ranked()
+   if getattr(self,"ranked_game",False):self.update_ranked(dt);self.draw()
    else:self.update(dt);self.draw()
   elif in_match:
    # Continua desenhando o menu de pausa, mas sem simular ou consultar controle.
-   if getattr(self,"ranked_game",False):self.draw_ranked()
-   else:self.draw()
+   self.draw()
   if now>=getattr(self,"_presence_refresh_at",0.0):
    self._presence_refresh_at=now+1.0
    self.update_discord_presence()
