@@ -20,8 +20,8 @@ TEAM_COLORS={
  "Bragantino":("#ffffff","#d71920"),"Goiás":("#087a45","#ffffff")}
 TEAM_ABBR={"Flamengo":"FLA","Palmeiras":"PAL","São Paulo":"SPFC","Corinthians":"SCCP","Santos":"SAN","Vasco":"VAS","Botafogo":"BOT","Fluminense":"FLU","Grêmio":"GRE","Internacional":"INT","Atlético-MG":"CAM","Cruzeiro":"CRU","Bahia":"BAH","Fortaleza":"FOR","Sport":"SPT","Ceará":"CEA","Vitória":"VIT","Athletico-PR":"CAP","Bragantino":"RBB","Goiás":"GOI"}
 
-GAME_VERSION = '3.4.0'
-UPDATE_HISTORY = [('aaa3278', '2026-12-03', 'Primeira versão jogável do Supercopa Pixel'), ('f0e606c', '2026-12-03', 'Preparação do projeto e estrutura para hospedagem'), ('e324b38', '2026-12-03', 'Banco de dados PostgreSQL na nuvem'), ('2ada376', '2026-12-03', 'Configuração de hospedagem no Render'), ('9034d93', '2026-12-03', 'Conta proprietária e indicador de ping'), ('de76746', '2026-12-03', 'Primeiro pacote executável para Windows'), ('436811a', '2026-12-03', 'Lobby online e patente Bronze I'), ('8e1b323', '2026-12-03', 'Versão portátil para Windows'), ('bf45eb1', '2026-12-03', 'Modo ranqueado online 1v1'), ('74d3420', '2026-12-03', 'Melhorias na fila e na tela ranqueada'), ('83920b0', '2026-12-03', 'Sincronização dos chutes entre adversários'), ('6055fa6', '2026-12-03', 'Build Windows com modo ranqueado'), ('f870be7', '2026-12-03', 'Correções de acentuação e textos'), ('a3dcd5f', '2026-12-03', 'Conexão automática e central de configurações'), ('708f6b2', '2026-12-03', 'Trilha original, partículas e editor de controles'), ('767f1d3', '2026-12-03', 'Suporte a controles XInput'), ('95cfa6a', '2026-12-03', 'Ajustes dos analógicos e do gamepad'), ('37d6d24', '2026-12-03', 'Login salvo e correções de codificação'), ('70f2bee', '2026-12-03', 'Correção do último texto corrompido'), ('edec73f', '2026-12-03', 'Executável atualizado com login salvo'), ('690389f', '2026-12-03', 'Correção de símbolos e textos'), ('a8dca1c', '2026-12-03', 'Correção de caracteres e máscara de senha'), ('ec1f26e', '2026-12-03', 'Rankings globais e melhorias na corrida e nos gols'), ('2fef3df', '2026-12-03', 'Criação da versão Android'), ('a49d151', '2026-12-03', 'Correções nos tiros de meta e pênaltis'), ('52794c6', '2026-12-03', 'Compilação do APK Android'), ('69324b4', '2026-12-04', 'Correção das ferramentas de compilação Android'), ('f6253bf', '2026-12-04', 'Reinícios do goleiro e torcida animada'), ('bf911fd', '2026-12-04', 'Build Windows com goleiro e torcida'), ('69bfb81', '2026-12-04', 'Automação da compilação do APK no Codemagic'), ('821e24b', '2026-12-04', 'Primeira compilação Android pelo Codemagic'), ('786ab79', '2026-12-04', 'Otimização do render e FPS máximo como padrão'), ('4758f77', '2026-12-04', 'Correção da leitura do controle no ciclo de frames'), ('b5b8eef', '2026-12-04', 'Torcida otimizada e redução de picos de latência'), ('306522a', '2026-12-04', 'Verificação da nuvem e inicialização silenciosa no Discord'), ('2cb678b', '2026-12-04', 'Perfis sociais e ping no lobby'), ('aba7d69', '2026-12-04', 'Redesign do lobby e correção da carteira'), ('1285f7e', '2026-12-04', 'Acabamento da interface e insígnias da conta proprietária'), ('8d6995b', '2026-12-04', 'Editor de corte de avatar e medição de ping'), ('66d226f', '2026-12-04', 'Ajuste automático das imagens, gols restaurados e otimização'), ('ba267d1', '2026-12-04', 'Restauração dos gols e limpeza visual da torcida'), ('d824005', '2026-12-04', 'Área dos gols livre e traves redesenhadas'), ('a8eab27', '2026-12-04', 'Gols ampliados, cosméticos, comemorações e insígnias'), ('11ca534', '2026-12-04', 'Corredor dos gols ampliado na arquibancada'), ('f91e68a', '2026-12-04', 'Menu de pausa renovado para partidas online e offline'), ('dca0c85', '2026-12-05', 'Recompensas do passe salvas na nuvem'), ('04a609f', '2026-12-05', 'Pacotes Windows atualizados para o passe'), ('8b36f32', '2026-12-05', 'Recuperação das recompensas locais ao entrar'), ('76d138a', '2026-12-05', 'Builds Windows com recuperação do passe'), ('ab5a89c', '2026-12-05', 'Melhoria na cadência dos frames e redução do custo de renderização'), ('6932a48', '2026-12-05', 'Builds Windows após otimização de desempenho'), ('70a27c0', '2026-12-05', 'Organização de arquivos antigos de desenvolvimento'), ('1aaf377', '2026-12-05', 'Central social, lojas com rolagem e desafio de goleiro'), ('42a1b49', '2026-12-05', 'Pacotes Windows da super atualização social'), ('5757d05', '2026-12-05', 'Chat ranqueado e de squad com loja de reações'), ('58fe407', '2026-12-05', 'Reações com emojis exibidas sobre os jogadores'), ('60664c9', '2026-12-05', 'Correção do limitador de FPS e ações de configurações'), ('players340', '2026-12-05', 'Diretório global de jogadores, filtros online/ranqueados e perfis públicos protegidos')]
+GAME_VERSION = '3.5.0'
+UPDATE_HISTORY = [('aaa3278', '2026-12-03', 'Primeira versão jogável do Supercopa Pixel'), ('f0e606c', '2026-12-03', 'Preparação do projeto e estrutura para hospedagem'), ('e324b38', '2026-12-03', 'Banco de dados PostgreSQL na nuvem'), ('2ada376', '2026-12-03', 'Configuração de hospedagem no Render'), ('9034d93', '2026-12-03', 'Conta proprietária e indicador de ping'), ('de76746', '2026-12-03', 'Primeiro pacote executável para Windows'), ('436811a', '2026-12-03', 'Lobby online e patente Bronze I'), ('8e1b323', '2026-12-03', 'Versão portátil para Windows'), ('bf45eb1', '2026-12-03', 'Modo ranqueado online 1v1'), ('74d3420', '2026-12-03', 'Melhorias na fila e na tela ranqueada'), ('83920b0', '2026-12-03', 'Sincronização dos chutes entre adversários'), ('6055fa6', '2026-12-03', 'Build Windows com modo ranqueado'), ('f870be7', '2026-12-03', 'Correções de acentuação e textos'), ('a3dcd5f', '2026-12-03', 'Conexão automática e central de configurações'), ('708f6b2', '2026-12-03', 'Trilha original, partículas e editor de controles'), ('767f1d3', '2026-12-03', 'Suporte a controles XInput'), ('95cfa6a', '2026-12-03', 'Ajustes dos analógicos e do gamepad'), ('37d6d24', '2026-12-03', 'Login salvo e correções de codificação'), ('70f2bee', '2026-12-03', 'Correção do último texto corrompido'), ('edec73f', '2026-12-03', 'Executável atualizado com login salvo'), ('690389f', '2026-12-03', 'Correção de símbolos e textos'), ('a8dca1c', '2026-12-03', 'Correção de caracteres e máscara de senha'), ('ec1f26e', '2026-12-03', 'Rankings globais e melhorias na corrida e nos gols'), ('2fef3df', '2026-12-03', 'Criação da versão Android'), ('a49d151', '2026-12-03', 'Correções nos tiros de meta e pênaltis'), ('52794c6', '2026-12-03', 'Compilação do APK Android'), ('69324b4', '2026-12-04', 'Correção das ferramentas de compilação Android'), ('f6253bf', '2026-12-04', 'Reinícios do goleiro e torcida animada'), ('bf911fd', '2026-12-04', 'Build Windows com goleiro e torcida'), ('69bfb81', '2026-12-04', 'Automação da compilação do APK no Codemagic'), ('821e24b', '2026-12-04', 'Primeira compilação Android pelo Codemagic'), ('786ab79', '2026-12-04', 'Otimização do render e FPS máximo como padrão'), ('4758f77', '2026-12-04', 'Correção da leitura do controle no ciclo de frames'), ('b5b8eef', '2026-12-04', 'Torcida otimizada e redução de picos de latência'), ('306522a', '2026-12-04', 'Verificação da nuvem e inicialização silenciosa no Discord'), ('2cb678b', '2026-12-04', 'Perfis sociais e ping no lobby'), ('aba7d69', '2026-12-04', 'Redesign do lobby e correção da carteira'), ('1285f7e', '2026-12-04', 'Acabamento da interface e insígnias da conta proprietária'), ('8d6995b', '2026-12-04', 'Editor de corte de avatar e medição de ping'), ('66d226f', '2026-12-04', 'Ajuste automático das imagens, gols restaurados e otimização'), ('ba267d1', '2026-12-04', 'Restauração dos gols e limpeza visual da torcida'), ('d824005', '2026-12-04', 'Área dos gols livre e traves redesenhadas'), ('a8eab27', '2026-12-04', 'Gols ampliados, cosméticos, comemorações e insígnias'), ('11ca534', '2026-12-04', 'Corredor dos gols ampliado na arquibancada'), ('f91e68a', '2026-12-04', 'Menu de pausa renovado para partidas online e offline'), ('dca0c85', '2026-12-05', 'Recompensas do passe salvas na nuvem'), ('04a609f', '2026-12-05', 'Pacotes Windows atualizados para o passe'), ('8b36f32', '2026-12-05', 'Recuperação das recompensas locais ao entrar'), ('76d138a', '2026-12-05', 'Builds Windows com recuperação do passe'), ('ab5a89c', '2026-12-05', 'Melhoria na cadência dos frames e redução do custo de renderização'), ('6932a48', '2026-12-05', 'Builds Windows após otimização de desempenho'), ('70a27c0', '2026-12-05', 'Organização de arquivos antigos de desenvolvimento'), ('1aaf377', '2026-12-05', 'Central social, lojas com rolagem e desafio de goleiro'), ('42a1b49', '2026-12-05', 'Pacotes Windows da super atualização social'), ('5757d05', '2026-12-05', 'Chat ranqueado e de squad com loja de reações'), ('58fe407', '2026-12-05', 'Reações com emojis exibidas sobre os jogadores'), ('60664c9', '2026-12-05', 'Correção do limitador de FPS e ações de configurações'), ('players340', '2026-12-05', 'Diretório global de jogadores, filtros online/ranqueados e perfis públicos protegidos'), ('gifts350', '2026-12-05', 'Central OWNER de presentes com moedas, rubis, cosméticos, emotes e reações')]
 
 def calculate_frame_schedule(limit,frame_start,frame_end,previous_deadline=0.0,previous_mode=None):
  normalized=str(limit).strip().lower()
@@ -42,7 +42,7 @@ class Game:
   self.timer_resolution_active=False
   self._presence_refresh_at=0.0
   self.c=tk.Canvas(root,width=W,height=H,highlightthickness=0,bg="#101426");self.c.pack(expand=True)
-  self.keys=set();self.mouse=(850,325);self.running=False;self.paused=False;self.last=time.perf_counter();self.fps=0.0;self.fps_frames=0;self.fps_stamp=self.last;self.ping_ms=None;self.display_mode="window";self.user="";self.profiles={};self.cloud_token=None;self.cloud_sync_lock=threading.Lock();self.cloud_config_path=BASE/"cloud_config.json"
+  self.keys=set();self.mouse=(850,325);self.running=False;self.paused=False;self.last=time.perf_counter();self.fps=0.0;self.fps_frames=0;self.fps_stamp=self.last;self.ping_ms=None;self.display_mode="window";self.user="";self.profiles={};self.cloud_token=None;self.is_owner=False;self.cloud_sync_lock=threading.Lock();self.cloud_config_path=BASE/"cloud_config.json"
   DEFAULT_API_URL="https://supercopa-pixel-api.onrender.com"
   try:self.cloud_url=json.loads(self.cloud_config_path.read_text(encoding="utf8")).get("api_url","").strip().rstrip("/")
   except:self.cloud_url=""
@@ -208,7 +208,7 @@ class Game:
    except:message=str(e)
    raise RuntimeError(message)
  def logout(self):
-  self.cloud_token=None;self.user="";self.presence_started=False
+  self.cloud_token=None;self.user="";self.is_owner=False;self.presence_started=False
   self.menu("login")
  def configure_cloud(self):
   value=simpledialog.askstring("Servidor Supercopa Pixel","Cole a URL HTTPS da API publicada no Render:",initialvalue=self.cloud_url or "https://")
@@ -453,6 +453,86 @@ class Game:
   entry.bind("<Return>",lambda e:run_search())
   self._social_button(body,"FECHAR",win.destroy).pack(anchor="e",pady=(9,0))
   entry.focus_set()
+ def owner_gift_dialog(self):
+  if not self.cloud_token or not self.is_owner:
+   messagebox.showerror("Acesso negado","Somente a conta OWNER pode abrir esta central.",parent=self.root);return
+  win,body=self._social_window("CENTRAL OWNER • PRESENTES","Envie moedas, rubis, acessórios, comemorações, dribles e reações para qualquer jogador",760,690)
+  win.minsize(650,600)
+  tk.Label(body,text="DESTINATÁRIO",bg="#101426",fg="#8feaff",font=("Arial",9,"bold")).pack(anchor="w",pady=(8,4))
+  target=tk.StringVar()
+  target_box=ttk.Combobox(body,textvariable=target,state="readonly",font=("Arial",10))
+  target_box.pack(fill="x",ipady=5)
+  tk.Label(body,text="TIPO DE PRESENTE",bg="#101426",fg="#8feaff",font=("Arial",9,"bold")).pack(anchor="w",pady=(12,4))
+  kinds={"Moedas (Hubi)":"coins","Rubis":"rubies","Acessório":"accessory","Comemoração / Emote":"celebration","Drible":"dribble","Reação / Emoji":"emoji"}
+  kind=tk.StringVar(value="Moedas (Hubi)")
+  kind_box=ttk.Combobox(body,textvariable=kind,values=list(kinds),state="readonly",font=("Arial",10));kind_box.pack(fill="x",ipady=5)
+  item_label=tk.Label(body,text="ITEM",bg="#101426",fg="#8feaff",font=("Arial",9,"bold"))
+  item_label.pack(anchor="w",pady=(12,4))
+  item=tk.StringVar()
+  item_box=ttk.Combobox(body,textvariable=item,state="readonly",font=("Arial",10))
+  item_box.pack(fill="x",ipady=5)
+  amount_label=tk.Label(body,text="QUANTIDADE",bg="#101426",fg="#8feaff",font=("Arial",9,"bold"))
+  amount_label.pack(anchor="w",pady=(12,4))
+  amount=tk.StringVar(value="1000")
+  amount_entry=tk.Entry(body,textvariable=amount,bg="#202849",fg="white",insertbackground="white",font=("Arial",11),relief="flat")
+  amount_entry.pack(fill="x",ipady=7)
+  status=tk.Label(body,text="Carregando jogadores e histórico...",bg="#101426",fg="#aebbd5",font=("Arial",8,"bold"),wraplength=680,justify="left")
+  status.pack(anchor="w",pady=(10,6))
+  history=tk.Listbox(body,bg="#151e36",fg="#dce8ff",font=("Consolas",9),height=7,relief="flat",highlightthickness=1,highlightbackground="#40598c")
+  history.pack(fill="both",expand=True,pady=(4,8))
+  catalog={"accessory":self.ACCESSORIES,"celebration":self.CELEBRATIONS,"dribble":self.DRIBBLES,"emoji":[x[0] for x in self.EMOJI_ITEMS]}
+  def update_kind(*_):
+   k=kinds.get(kind.get(),"coins")
+   if k in ("coins","rubies"):
+    item_label.pack_forget();item_box.pack_forget();amount_label.pack(anchor="w",pady=(12,4));amount_entry.pack(fill="x",ipady=7);amount.set("1000" if k=="coins" else "100")
+   else:
+    amount_label.pack_forget();amount_entry.pack_forget();item_label.pack(anchor="w",pady=(12,4));item_box.pack(fill="x",ipady=5)
+    item_box["values"]=catalog[k]
+    item.set(catalog[k][0] if catalog[k] else "")
+  kind_box.bind("<<ComboboxSelected>>",update_kind)
+  def load():
+   def players_done(rows,error):
+    if not win.winfo_exists():return
+    if error:status.config(text="Erro ao carregar jogadores: "+str(error)[:120],fg="#ff9b83");return
+    names=[r.get("username","") for r in (rows or [])]
+    target_box["values"]=names
+    if names:target.set(names[0]);status.config(text=f"{len(names)} jogadores disponíveis para receber presentes.",fg="#9ef2b0")
+    else:status.config(text="Nenhum outro jogador encontrado.",fg="#ffbf78")
+   self.cloud_async("GET","/players?mode=all",callback=players_done)
+   def history_done(rows,error):
+    if not win.winfo_exists():return
+    history.delete(0,"end")
+    if error:history.insert("end","Histórico indisponível: "+str(error)[:90]);return
+    labels={"coins":"MOEDAS","rubies":"RUBIS","accessory":"ACESSÓRIO","celebration":"EMOTE","dribble":"DRIBLE","emoji":"REAÇÃO"}
+    for g in rows or []:
+     desc=f"{g.get('amount',1):,} {labels.get(g.get('kind'),g.get('kind','PRESENTE')).replace(',','.')} " if g.get("kind") in ("coins","rubies") else f"{labels.get(g.get('kind'),g.get('kind','PRESENTE'))}: {g.get('item','')}"
+     history.insert("end",f"#{g.get('id')}  {g.get('receiver')}  ←  {desc}")
+    if not rows:history.insert("end","Nenhum presente enviado ainda.")
+   self.cloud_async("GET","/owner/gifts",callback=history_done)
+  def send():
+   name=target.get()
+   if not name:messagebox.showwarning("Presente","Escolha um jogador.",parent=win);return
+   k=kinds.get(kind.get(),"coins")
+   selected=item.get() if k not in ("coins","rubies") else ""
+   try:qty=int(amount.get()) if k in ("coins","rubies") else 1
+   except ValueError:messagebox.showwarning("Quantidade","Digite um número inteiro válido.",parent=win);return
+   if qty<1 or qty>1000000000:messagebox.showwarning("Quantidade","Use um valor entre 1 e 1.000.000.000.",parent=win);return
+   if k not in ("coins","rubies") and not selected:messagebox.showwarning("Presente","Escolha um item.",parent=win);return
+   desc=f"{qty:,} "+("Hubi" if k=="coins" else "rubis") if k in ("coins","rubies") else selected
+   if not messagebox.askyesno("Confirmar presente",f"Enviar {desc} para {name}?\n\nA entrega será registrada no histórico.",parent=win):return
+   status.config(text="ENTREGANDO PRESENTE...",fg="#8feaff")
+   def done(result,error):
+    if not win.winfo_exists():return
+    if error:status.config(text="Não foi possível entregar: "+str(error)[:150],fg="#ff9b83");return
+    status.config(text=f" PRESENTE ENTREGUE PARA {name.upper()}!",fg="#9ef2b0")
+    self.root.bell()
+    load()
+   self.cloud_async("POST","/owner/gift",{"username":name,"kind":k,"item":selected,"amount":qty},callback=done)
+  actions=tk.Frame(body,bg="#101426");actions.pack(fill="x",pady=(4,0))
+  self._social_button(actions,"ENVIAR PRESENTE",send,True).pack(side="left")
+  self._social_button(actions,"ATUALIZAR",load).pack(side="left",padx=8)
+  self._social_button(actions,"FECHAR",win.destroy).pack(side="right")
+  update_kind();load()
  def players_directory_dialog(self):
   if not self.cloud_token:
    messagebox.showinfo("Jogadores","Entre na sua conta online primeiro.",parent=self.root);return
@@ -790,6 +870,27 @@ class Game:
    try:self.root.after(0,finish)
    except Exception:pass
   threading.Thread(target=worker,daemon=True).start()
+  def check_gift_inbox(self):
+   if not self.cloud_token:return
+   p=self.default_profile()
+   after_id=int(p.get("last_gift_id",0) or 0)
+   def done(data,error):
+    if error or not isinstance(data,dict):return
+    gifts=data.get("gifts") or []
+    profile=data.get("profile") or {}
+    for key in ("coins","rubies","inventory","owned_celebrations","owned_dribbles","owned_emojis"):
+     if key in profile:p[key]=profile[key]
+    if gifts:
+     p["last_gift_id"]=max(int(g.get("id",0)) for g in gifts)
+     self.save()
+     if getattr(self,"screen","")=="lobby":
+      labels={"coins":"Hubi/moedas","rubies":"rubis","accessory":"acessório","celebration":"emote","dribble":"drible","emoji":"reação"}
+      summary=[]
+      for g in gifts:
+       if g.get("kind") in ("coins","rubies"):summary.append(f"{int(g.get('amount',1)):,} {labels.get(g.get('kind'))}".replace(",","." ))
+       else:summary.append(f"{labels.get(g.get('kind'),'presente')}: {g.get('item','')}")
+      messagebox.showinfo("Você recebeu um presente!", "Presente(s) enviado(s) pelo OWNER:\n\n"+"\n".join(summary[:10]),parent=self.root)
+   self.cloud_async("GET","/gifts/inbox?after_id="+str(after_id),callback=done)
  def start_presence(self):
   if getattr(self,"presence_started",False):return
   self.presence_started=True
@@ -1091,7 +1192,8 @@ class Game:
     else:self.profiles[name]=cloud_profile
     # Use the server-issued immutable player ID, not a PC-local random ID.
     self.profiles[name]["id"]=cloud_me.get("player_id",result.get("player_id",self.profiles[name].get("id","--")))
-    if cloud_me.get("role")=="owner":
+    self.is_owner=cloud_me.get("role")=="owner"
+    if self.is_owner:
      badges=self.profiles[name].setdefault("badges",[])
      if "OWNER" not in badges:badges.append("OWNER")
     self.user=name;self.default_profile()
@@ -1194,6 +1296,8 @@ class Game:
    for i,(label,fn) in enumerate(buttons):
     col=i%5;row=i//5;x=120+col*190;y=415+row*72
     c.create_window(x,y,window=self.btn(label,fn),width=178,height=46)
+   if self.is_owner and self.cloud_token:
+    c.create_window(500,620,window=self.btn("OWNER  •  PRESENTEAR JOGADOR",self.owner_gift_dialog),width=300,height=34)
    c.create_window(880,620,window=self.btn("SAIR DA CONTA",self.logout),width=180,height=30)
    self.root.after(250,self.lobby_ping_refresh)
   elif screen=="emojis":

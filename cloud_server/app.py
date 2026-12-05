@@ -11,7 +11,7 @@ DATABASE_URL=os.environ["DATABASE_URL"].replace("postgres://","postgresql://",1)
 TOKEN_SECRET=os.environ["TOKEN_SECRET"]
 RANKS=["Bronze","Prata","Ouro","Platina","Diamante","Elite"]
 DIVISIONS=["I","II","III"]
-app=FastAPI(title="Supercopa Pixel Cloud API",version="1.1.0")
+app=FastAPI(title="Supercopa Pixel Cloud API",version="1.2.0")
 app.add_middleware(CORSMiddleware,allow_origins=["*"],allow_methods=["*"],allow_headers=["*"])
 
 def db():
@@ -74,6 +74,15 @@ def init_db():
           receiver TEXT NOT NULL REFERENCES players(username) ON DELETE CASCADE,
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
           PRIMARY KEY(giver,receiver));
+         CREATE TABLE IF NOT EXISTS owner_gifts(
+          id BIGSERIAL PRIMARY KEY,
+          sender TEXT NOT NULL REFERENCES players(username),
+          receiver TEXT NOT NULL REFERENCES players(username),
+          kind TEXT NOT NULL,
+          item TEXT NOT NULL DEFAULT '',
+          amount BIGINT NOT NULL DEFAULT 1,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+         CREATE INDEX IF NOT EXISTS owner_gifts_receiver_created ON owner_gifts(receiver,created_at DESC);
         """)
 init_db()
 
@@ -151,6 +160,11 @@ class RankedStateUpdate(BaseModel):
     kick_power:Optional[float]=Field(default=None,ge=100,le=900)
 class ProfileUpdate(BaseModel):
     profile:dict
+class OwnerGift(BaseModel):
+    username:str=Field(min_length=3,max_length=16,pattern=r"^[A-Za-z0-9_]+$")
+    kind:str=Field(min_length=4,max_length=16)
+    item:str=Field(default="",max_length=80)
+    amount:int=Field(default=1,ge=1,le=1000000000)
 class InviteAccept(BaseModel):
     invite_id:str
 class SquadJoinRequest(BaseModel):
@@ -268,6 +282,60 @@ def players_directory(q:str="",mode:str="all",authorization:Optional[str]=Header
         result.append({"username":r["username"],"player_id":r["player_id"],"profile":profile,
           "rank":rank_for(r["rank_points"]),"online":r["last_seen"]>now-90,"likes":r["likes"]})
     return result
+
+GIFT_DRIBBLES={"Pedalada","Elástico","Chapéu","Corte Seco","Caneta","Lambreta","Giro 360","Finta Relâmpago","Drible Fantasma","Corte Croqueta","Pedalada Dupla","Elástico Invertido","Finta Neon","Giro do Rei","Chapéu Duplo"}
+GIFT_CELEBRATIONS={"Clássica","Salto do Craque","Deslizada","Coração","Dança Neon","Rei do Campo","Raio Vitorioso","Giro Cósmico","Pose de Lenda","Chuva de Estrelas","Dança Pixel","Soco no Ar","Congelou","Explosão Neon","Coração Dourado","Toque de Mágica"}
+GIFT_ACCESSORIES={"Boné Neon","Coroa Dourada","Coroa Rubi","Coroa Safira","Coroa Esmeralda","Chifres de Fogo","Chifres de Gelo","Orelhas de Gato","Orelhas de Coelho","Máscara Ninja","Máscara Oni","Óculos Pixel","Óculos Estrela","Óculos Dourados","Fone Gamer","Headset Neon","Tiara Rosa","Tiara Celeste","Bandana Vermelha","Bandana Azul","Capuz Sombrio","Capuz Fantasma","Halo Celestial","Asas de Anjo","Asas Demoníacas","Mochila Foguete","Mochila Dragão","Mochila Tubarão","Espada nas Costas","Katana Neon","Aura de Raios","Aura de Fogo","Aura de Gelo","Aura Cósmica","Rastro de Estrelas","Rastro de Chamas","Luvas Douradas","Luvas de Boxe","Bracelete Rubi","Bracelete Safira","Cachecol de Inverno","Cachecol Flamejante","Capa Real","Capa Sombria","Capa Galáctica","Ombreira Dourada","Ombreira Espinhosa","Asas Cyber","Coroa Pixel","Chapéu de Mago","Chapéu Pirata","Chapéu de Cowboy","Máscara de Raposa","Máscara de Lobo","Máscara de Dragão","Pet Mini Slime","Pet Mini Fantasma","Pet Mini Dragão","Pet Capivara","Pet Foguinho","Partículas Rosa","Partículas Azuis","Partículas Douradas","Partículas Arco-Íris","Capacete Cyber","Coroa de Cristal","Chapéu Samurai","Chapéu de Chef","Chapéu de Festa","Máscara Tech","Máscara de Caveira","Óculos VR","Óculos Coração","Óculos Estilo","Chifres Galácticos","Orelhas de Raposa","Orelhas de Urso","Aurora Boreal","Aura Elétrica","Aura Sombria","Aura Solar","Rastro de Neon","Rastro Congelante","Mochila Jetpack","Mochila Tática","Escudo nas Costas","Arco de Energia","Asas de Fênix","Asas de Cristal","Capa de Lenda","Capa de Fênix","Cachecol Neon","Gravata Dourada","Colar de Rubi","Luvas Neon","Luvas de Gelo","Manoplas Cyber","Ombreira Neon","Ombreira de Dragão","Pet Corujinha","Pet Raposinha","Pet Pinguim","Pet Robô","Pet Estrelinha"}
+@app.post("/owner/gift")
+def owner_gift(data:OwnerGift,authorization:Optional[str]=Header(None)):
+    sender=current_user(authorization)
+    if sender==data.username:raise HTTPException(400,"Escolha outro jogador para receber o presente")
+    if data.kind not in {"coins","rubies","accessory","celebration","dribble","emoji"}:
+        raise HTTPException(400,"Tipo de presente inválido")
+    if data.kind in {"coins","rubies"}:
+        if data.item:raise HTTPException(400,"Moedas e rubis não precisam de item")
+        item=""
+    else:
+        if data.amount!=1:raise HTTPException(400,"Itens cosméticos são enviados individualmente")
+        allowed={"accessory":GIFT_ACCESSORIES,"celebration":GIFT_CELEBRATIONS,"dribble":GIFT_DRIBBLES,"emoji":set(EMOJI_CATALOG)}[data.kind]
+        if data.item not in allowed:raise HTTPException(400,"Item não encontrado no catálogo")
+        item=data.item
+    with db() as c:
+        actor=c.execute("SELECT role FROM players WHERE username=%s",(sender,)).fetchone()
+        if not actor or actor["role"]!="owner":raise HTTPException(403,"Somente a conta OWNER pode enviar presentes")
+        target=c.execute("SELECT profile FROM players WHERE username=%s FOR UPDATE",(data.username,)).fetchone()
+        if not target:raise HTTPException(404,"Jogador não encontrado")
+        profile=dict(target["profile"] or {})
+        if data.kind in {"coins","rubies"}:
+            profile[data.kind]=int(profile.get(data.kind,0))+data.amount
+        else:
+            field={"accessory":"inventory","celebration":"owned_celebrations","dribble":"owned_dribbles","emoji":"owned_emojis"}[data.kind]
+            owned=list(profile.get(field) or (["Sem acessório"] if field=="inventory" else []))
+            if item in owned:raise HTTPException(409,"Esse jogador já possui esse item")
+            owned.append(item);profile[field]=owned
+        c.execute("UPDATE players SET profile=%s::jsonb WHERE username=%s",(json.dumps(profile,ensure_ascii=False),data.username))
+        gift=c.execute("INSERT INTO owner_gifts(sender,receiver,kind,item,amount) VALUES(%s,%s,%s,%s,%s) RETURNING id,created_at",(sender,data.username,data.kind,item,data.amount)).fetchone()
+    return {"sent":True,"gift_id":gift["id"],"receiver":data.username,"kind":data.kind,"item":item,"amount":data.amount,"created_at":gift["created_at"].isoformat()}
+
+@app.get("/owner/gifts")
+def owner_gift_history(authorization:Optional[str]=Header(None)):
+    u=current_user(authorization)
+    with db() as c:
+        actor=c.execute("SELECT role FROM players WHERE username=%s",(u,)).fetchone()
+        if not actor or actor["role"]!="owner":raise HTTPException(403,"Somente a conta OWNER pode consultar os presentes")
+        rows=c.execute("SELECT id,receiver,kind,item,amount,created_at FROM owner_gifts WHERE sender=%s ORDER BY id DESC LIMIT 40",(u,)).fetchall()
+    return [{"id":r["id"],"receiver":r["receiver"],"kind":r["kind"],"item":r["item"],"amount":r["amount"],"created_at":r["created_at"].isoformat()} for r in rows]
+
+@app.get("/gifts/inbox")
+def gifts_inbox(after_id:int=0,authorization:Optional[str]=Header(None)):
+    u=current_user(authorization)
+    with db() as c:
+        gifts=c.execute("SELECT id,sender,kind,item,amount,created_at FROM owner_gifts WHERE receiver=%s AND id>%s ORDER BY id LIMIT 30",(u,max(0,after_id))).fetchall()
+        row=c.execute("SELECT profile FROM players WHERE username=%s",(u,)).fetchone()
+    profile=row["profile"] or {}
+    keys={"coins","rubies","inventory","owned_celebrations","owned_dribbles","owned_emojis"}
+    return {"gifts":[{"id":g["id"],"sender":g["sender"],"kind":g["kind"],"item":g["item"],"amount":g["amount"],"created_at":g["created_at"].isoformat()} for g in gifts],
+      "profile":{k:profile[k] for k in keys if k in profile}}
 
 @app.get("/players/search")
 def players_search(q:str,authorization:Optional[str]=Header(None)):
