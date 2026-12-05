@@ -26,8 +26,10 @@ TEAM_COLORS={
  "Bragantino":("#ffffff","#d71920"),"Goiás":("#087a45","#ffffff")}
 TEAM_ABBR={"Flamengo":"FLA","Palmeiras":"PAL","São Paulo":"SPFC","Corinthians":"SCCP","Santos":"SAN","Vasco":"VAS","Botafogo":"BOT","Fluminense":"FLU","Grêmio":"GRE","Internacional":"INT","Atlético-MG":"CAM","Cruzeiro":"CRU","Bahia":"BAH","Fortaleza":"FOR","Sport":"SPT","Ceará":"CEA","Vitória":"VIT","Athletico-PR":"CAP","Bragantino":"RBB","Goiás":"GOI"}
 
-GAME_VERSION = '4.7.2'
+GAME_VERSION = '4.8.0'
 UPDATE_HISTORY = [
+ ('v4.8.0','2026-12-05','Ranqueada reconstru?da: estado ?nico no PostgreSQL, sincroniza??o de posse, chute, placar e sa?da'),
+ ('v4.8.0','2026-12-05','Ranqueada reconstru?da: estado ?nico no PostgreSQL, sincroniza??o de posse, chute, placar e sa?da'),
  ('v4.7.2','2026-12-05','Ajustes finais de acentuacao no inventario, cartas e catalogo de clubes e selecoes'),
  ('v4.7.1','2026-12-05','Textos corrigidos, carta redesenhada e provador de personagem giratório'),
  ('v4.7.0','2026-12-05','Inventário por categorias, Card Market com 120 cartas e carta OWNER'),
@@ -1228,7 +1230,7 @@ class Game:
   self.ps[0].gk=False;self.ps[1].gk=False;self.ps[2].gk=True;self.ps[3].gk=True
   self.active=0 if self.ranked_side=="a" else 1
   self.ball={"x":500.,"y":325.,"vx":0.,"vy":0.,"o":None};self.lasttouch=None;self.lastpass=None
-  self.ranked_last_touch_side="a";self.ranked_setpiece=None;self.ranked_last_setpiece_at=0.;self.ranked_last_sync=0.;self.ranked_sync_busy=False;self.ranked_done=False;self.ranked_status="AO VIVO";self.ranked_finish_sent=False;self.ranked_pending_kick=None;self.ranked_last_kick=0.;self.ranked_result=None;self.ranked_mercy_pending=False
+  self.ranked_last_touch_side="a";self.ranked_setpiece=None;self.ranked_last_setpiece_at=0.;self.ranked_last_sync=0.;self.ranked_sync_busy=False;self.ranked_done=False;self.ranked_status="AO VIVO";self.ranked_finish_sent=False;self.ranked_pending_kick=None;self.ranked_last_kick=0.;self.ranked_last_kick_seq=0;self.ranked_result=None;self.ranked_mercy_pending=False
   self.last=time.perf_counter();self.keys.clear();self.screen="ranked_match";self.root.focus_force();self.c.focus_set()
  def ranked_ping_probe(self):
   if not getattr(self,"ranked_game",False) or not self.cloud_token or getattr(self,"_ranked_ping_probe_busy",False):return
@@ -1278,16 +1280,19 @@ class Game:
      if pending_kick and self.ranked_pending_kick==pending_kick:self.ranked_pending_kick=None
      st=state.get("state") or {};opp="b" if side=="a" else "a";remote=st.get(opp,{})
      if remote:
-      q=self.ps[1 if side=="a" else 0];q.x=float(remote.get("x",q.x));q.y=float(remote.get("y",q.y))
+      q=self.ps[1 if side=="a" else 0]
+      target_x=float(remote.get("x",q.x));target_y=float(remote.get("y",q.y))
+      q.x+=max(-90.,min(90.,target_x-q.x));q.y+=max(-90.,min(90.,target_y-q.y))
      self.ranked_last_touch_side=st.get("last_touch_side",getattr(self,"ranked_last_touch_side","a"))
      ball=st.get("ball",{})
      owner_side=st.get("ball_owner_side")
-     # Nunca sobrescreva a bola local com um snapshot atrasado enquanto este
-     # cliente for a autoridade da posse. Bola livre pertence ao lado A.
-     ball_authority=owner_side or "a"
+     # A autoridade continua com quem chutou, mesmo quando a bola est? livre.
+     # Isso impede o lado A de apagar um chute do lado B com um snapshot antigo.
+     ball_authority=st.get("ball_authority_side",owner_side or "a")
      if ball and ball_authority!=side:
       owner_index=0 if owner_side=="a" else 1 if owner_side=="b" else None
       owner_player=self.ps[owner_index] if owner_index is not None else None
+      if owner_player is not None:self.lasttouch=owner_player
       self.ball.update(x=float(ball.get("x",self.ball["x"])),y=float(ball.get("y",self.ball["y"])),vx=float(ball.get("vx",0)),vy=float(ball.get("vy",0)),o=owner_player)
      if side!="a":
       self.score=list(st.get("score",[0,0]));server_remaining=float(st.get("time",180));server_updated=float(st.get("last_update",time.time()));self.clock=max(0.,server_remaining-max(0.,time.time()-server_updated))
@@ -2847,6 +2852,8 @@ class Game:
  def goal(self,t):
   self.score[t]+=1
   if getattr(self,"ranked_game",False):
+   scorer=self.lasttouch if self.lasttouch is not None and self.lasttouch.t==t else None
+   assister=self.lastpass if self.lastpass is not None and self.lastpass.t==t and self.lastpass is not scorer else None
    self.goal_team=t;self.goal_t=0.;self.toast="GOOOOOOL!";self.toast_t=1.2;self.spawn_particles(500,300,110)
    kickoff_side=1-t
    # Reposiciona os quatro atletas: o time que sofreu o gol recebe a saida no meio.
@@ -2861,10 +2868,11 @@ class Game:
    local_team=0 if self.ranked_side=="a" else 1
    if t==local_team:
     stats=self.stats()
-    if self.lasttouch and self.lasttouch.t==local_team:stats["goals"]+=1
-    if self.lastpass and self.lastpass.t==local_team and self.lastpass is not self.lasttouch:stats["assists"]+=1
+    if scorer is not None:stats["goals"]+=1
+    if assister is not None:stats["assists"]+=1
     self.save();self.root.after(250,self.show_goal_card)
    self.ranked_setpiece={"team":kickoff_side,"x":500.,"y":325.,"kind":"SAIDA","at":time.time()};self.ranked_status="SAIDA APOS GOL"
+   self.ranked_last_sync=0.0
    return
   if abs(self.score[0]-self.score[1])>=7:
    self.mercy_pending=True

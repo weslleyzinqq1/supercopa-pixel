@@ -1,3 +1,12 @@
+## Versao 4.8.0
+
+- Reconstruido o protocolo ranqueado 1v1 com PostgreSQL como estado unico compartilhado entre todas as instancias da Fly.io.
+- Atualizacao atomica por jogador, com protecao contra sobrescrita da posicao do adversario.
+- Autoridade explicita da bola durante posse, chute e bola livre; lado A nao apaga mais o chute do lado B.
+- Saida apos gol idempotente, sincronizada para os dois clientes.
+- Resultado final e variacao de pontos retornados aos dois jogadores.
+- Corrigida a atribuicao de gols/assistencias antes de limpar o ultimo toque.
+
 ## Versao 4.7.2
 
 - Ajustes finais de acentuacao no inventario, Card Market, nomes de clubes e selecoes.

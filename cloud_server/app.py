@@ -14,7 +14,7 @@ DATABASE_URL=os.environ["DATABASE_URL"].replace("postgres://","postgresql://",1)
 TOKEN_SECRET=os.environ["TOKEN_SECRET"]
 RANKS=["Bronze","Prata","Ouro","Platina","Diamante","Elite"]
 DIVISIONS=["I","II","III"]
-app=FastAPI(title="Supercopa Pixel Cloud API",version="1.13.4")
+app=FastAPI(title="Supercopa Pixel Cloud API",version="1.14.0")
 app.add_middleware(CORSMiddleware,allow_origins=["*"],allow_methods=["*"],allow_headers=["*"])
 
 # Reutiliza conexÃµes PostgreSQL entre requisiÃ§Ãµes da partida ranqueada.
@@ -232,7 +232,7 @@ class SquadJoinAccept(BaseModel):
     username:str=Field(min_length=3,max_length=16)
 
 @app.get("/health")
-def health(): return {"ok":True,"service":"Supercopa Pixel Cloud","version":"1.13.4","game_version":"4.7.2","ranks":RANKS}
+def health(): return {"ok":True,"service":"Supercopa Pixel Cloud","version":"1.14.0","game_version":"4.8.0","ranks":RANKS}
 @app.post("/register")
 def register(data:Credentials):
     salt=secrets.token_hex(16); hashed=pw_hash(data.password,salt); pid="SC-"+secrets.token_hex(4).upper()
@@ -822,7 +822,7 @@ def _ranked_try_match(c,u,enqueue=False):
         return {"queued":True,"rank":rank_for(me["rank_points"]),"match_found":False,"message":"Na fila 1v1 • esperando outro jogador (sem bots)."}
     mid=secrets.token_hex(12)
     c.execute("DELETE FROM ranked_queue WHERE username IN (%s,%s)",(u,opponent["username"]))
-    initial={"a":{"x":180,"y":325},"b":{"x":820,"y":325},"ball":{"x":500,"y":325,"vx":0,"vy":0},"ball_owner_side":None,"score":[0,0],"time":180,"last_update":now}
+    initial={"a":{"x":180,"y":325},"b":{"x":820,"y":325},"ball":{"x":500,"y":325,"vx":0,"vy":0},"ball_owner_side":None,"ball_authority_side":"a","score":[0,0],"time":180,"last_update":now}
     c.execute("INSERT INTO ranked_matches(id,player_a,player_b,status,state) VALUES(%s,%s,%s,'playing',%s::jsonb)",(mid,u,opponent["username"],json.dumps(initial)))
     with RANKED_CACHE_LOCK:
         RANKED_CACHE[mid]={"player_a":u,"player_b":opponent["username"],"status":"playing","state":copy.deepcopy(initial),"persist_at":time.monotonic()}
@@ -842,68 +842,81 @@ def ranked_status(authorization:Optional[str]=Header(None)):
         c.execute("SELECT pg_advisory_xact_lock(%s)",(20261205,))
         return _ranked_try_match(c,u,enqueue=False)
 
+
 @app.get("/ranked/state/{match_id}")
 def ranked_state_get(match_id:str,authorization:Optional[str]=Header(None)):
     u=current_user(authorization)
-    cached=_load_ranked_cache(match_id)
-    if not cached or u not in (cached["player_a"],cached["player_b"]):
-        raise HTTPException(404,"Partida nÃ£o encontrada")
-    with RANKED_CACHE_LOCK:
-        return {"status":cached["status"],"side":"a" if u==cached["player_a"] else "b","state":copy.deepcopy(cached["state"])}
+    with db() as c:
+        row=c.execute("SELECT player_a,player_b,status,state FROM ranked_matches WHERE id=%s",(match_id,)).fetchone()
+        if not row or u not in (row["player_a"],row["player_b"]):
+            raise HTTPException(404,"Partida n?o encontrada")
+        return {"status":row["status"],"side":"a" if u==row["player_a"] else "b","state":copy.deepcopy(row["state"] or {})}
+
+def _ranked_merge_state(state,side,data,now):
+    state=copy.deepcopy(state or {})
+    state.setdefault("a",{"x":180.0,"y":325.0})
+    state.setdefault("b",{"x":820.0,"y":325.0})
+    state.setdefault("ball",{"x":500.0,"y":325.0,"vx":0.0,"vy":0.0})
+    state.setdefault("score",[0,0]);state.setdefault("time",180.0)
+    state.setdefault("ball_authority_side","a");state.setdefault("ball_owner_side",None)
+    state[side]={"x":float(data.x),"y":float(data.y),"updated":now}
+    if side=="a":
+        state["score"]=[int(data.score_a),int(data.score_b)]
+        state["time"]=float(data.remaining);state["last_update"]=now
+        owner=data.ball_owner_side
+        incoming_setpiece_at=float(data.setpiece.get("at",0) or 0) if data.setpiece else 0.0
+        current_setpiece_at=float((state.get("setpiece") or {}).get("at",0) or 0)
+        if data.setpiece and incoming_setpiece_at>current_setpiece_at:
+            state["setpiece"]=dict(data.setpiece)
+            state["ball"]={"x":float(data.setpiece.get("x",500.0)),"y":float(data.setpiece.get("y",325.0)),"vx":0.0,"vy":0.0}
+            state["ball_owner_side"]=None;state["ball_authority_side"]="a"
+        elif owner=="a":
+            state["ball"]={"x":float(data.ball_x),"y":float(data.ball_y),"vx":float(data.ball_vx),"vy":float(data.ball_vy)}
+            state["ball_owner_side"]="a";state["ball_authority_side"]="a"
+        elif owner=="b":
+            state["ball_owner_side"]="b";state["ball_authority_side"]="b"
+        elif state.get("ball_authority_side","a")=="a":
+            state["ball"]={"x":float(data.ball_x),"y":float(data.ball_y),"vx":float(data.ball_vx),"vy":float(data.ball_vy)}
+            state["ball_owner_side"]=None
+        if data.last_touch_side:state["last_touch_side"]=data.last_touch_side
+    else:
+        owner=data.ball_owner_side
+        if owner=="b":
+            state["ball"]={"x":float(data.ball_x),"y":float(data.ball_y),"vx":float(data.ball_vx),"vy":float(data.ball_vy)}
+            state["ball_owner_side"]="b";state["ball_authority_side"]="b"
+            if data.last_touch_side:state["last_touch_side"]=data.last_touch_side
+        elif owner=="a":
+            state["ball_owner_side"]="a";state["ball_authority_side"]="a"
+        elif owner is None and state.get("ball_authority_side","a")=="b":
+            state["ball"]={"x":float(data.ball_x),"y":float(data.ball_y),"vx":float(data.ball_vx),"vy":float(data.ball_vy)}
+            state["ball_owner_side"]=None
+        if data.kick_power is not None:
+            state["kick_seq"]=int(state.get("kick_seq",0))+1
+            state["kick"]={"seq":state["kick_seq"],"side":"b","x":float(data.ball_x),"y":float(data.ball_y),"dx":float(data.kick_dx or 0.0),"dy":float(data.kick_dy or 0.0),"power":float(data.kick_power),"at":now}
+            state["ball"]={"x":float(data.ball_x),"y":float(data.ball_y),"vx":float(data.ball_vx),"vy":float(data.ball_vy)}
+            state["ball_owner_side"]=None;state["ball_authority_side"]="b";state["last_touch_side"]="b"
+    state["server_updated"]=now
+    return state
 
 @app.post("/ranked/state/{match_id}")
 def ranked_state_put(match_id:str,data:RankedStateUpdate,authorization:Optional[str]=Header(None)):
-    u=current_user(authorization)
-    cached=_load_ranked_cache(match_id)
-    if not cached or u not in (cached["player_a"],cached["player_b"]):
-        raise HTTPException(404,"Partida nÃ£o encontrada")
-    now=time.time()
-    mono=time.monotonic();refresh_presence=False
-    with RANKED_CACHE_LOCK:
-        if mono-RANKED_PRESENCE_TOUCH.get(u,0.0)>=5.0:
-            RANKED_PRESENCE_TOUCH[u]=mono;refresh_presence=True
-    if refresh_presence:
-        with db() as c:c.execute("UPDATE players SET last_seen=%s WHERE username=%s",(now,u))
-    persist_snapshot=None
-    with RANKED_CACHE_LOCK:
-        if cached["status"]!="playing":
-            # O encerramento/recompensa continua sendo validado no PostgreSQL.
-            completed = cached["status"]=="completed"
-            if not completed: raise HTTPException(409,"Partida encerrada")
-            with db() as c:
+    u=current_user(authorization);now=time.time()
+    with db() as c:
+        row=c.execute("SELECT player_a,player_b,status,state FROM ranked_matches WHERE id=%s FOR UPDATE",(match_id,)).fetchone()
+        if not row or u not in (row["player_a"],row["player_b"]):
+            raise HTTPException(404,"Partida n?o encontrada")
+        side="a" if u==row["player_a"] else "b"
+        if row["status"]!="playing":
+            if row["status"]=="completed":
                 mr=c.execute("SELECT winner,loser,winner_delta,loser_delta FROM match_results WHERE id=%s",(match_id,)).fetchone()
                 player=c.execute("SELECT rank_points FROM players WHERE username=%s",(u,)).fetchone()
-            delta=(mr["winner_delta"] if mr and (mr["winner"]==u or mr["winner"]=="draw") else mr["loser_delta"] if mr and mr["loser"]==u else 0)
-            return {"saved":False,"status":"completed","state":copy.deepcopy(cached["state"]),"result":{"points_delta":delta,"rank":rank_for(player["rank_points"]) if player else {}}}
-        side="a" if u==cached["player_a"] else "b"
-        if side=="a":
-            patch={"a":{"x":data.x,"y":data.y,"updated":now},
-                   "score":[data.score_a,data.score_b],"time":data.remaining,"last_update":now}
-            if data.ball_owner_side!="b" and cached["state"].get("ball_owner_side")!="b":
-                patch["ball"]={"x":data.ball_x,"y":data.ball_y,"vx":data.ball_vx,"vy":data.ball_vy}
-                patch["ball_owner_side"]=data.ball_owner_side
-            if data.last_touch_side:patch["last_touch_side"]=data.last_touch_side
-            if data.setpiece:patch["setpiece"]=data.setpiece
-        else:
-            patch={"b":{"x":data.x,"y":data.y,"updated":now}}
-            if data.ball_owner_side=="b" or cached["state"].get("ball_owner_side")=="b":
-                patch["ball"]={"x":data.ball_x,"y":data.ball_y,"vx":data.ball_vx,"vy":data.ball_vy}
-                patch["ball_owner_side"]=data.ball_owner_side
-                if data.last_touch_side:patch["last_touch_side"]=data.last_touch_side
-            if data.kick_power is not None:
-                patch["kick"]={"dx":data.kick_dx or 0.0,"dy":data.kick_dy or 0.0,"power":data.kick_power,"at":now}
-                patch["ball"]={"x":data.ball_x,"y":data.ball_y,"vx":data.ball_vx,"vy":data.ball_vy}
-                patch["ball_owner_side"]=None
-                patch["last_touch_side"]="b"
-        cached["state"].update(patch)
-        state_snapshot=copy.deepcopy(cached["state"])
-        if time.monotonic()-cached["persist_at"]>=2.0:
-            cached["persist_at"]=time.monotonic()
-            persist_snapshot=state_snapshot
-    if persist_snapshot is not None:
-        try:RANKED_PERSIST_POOL.submit(_persist_ranked_snapshot,match_id,persist_snapshot)
-        except Exception as exc:print("Ranked snapshot queue:",exc)
-    return {"saved":True,"side":side,"status":"playing","state":state_snapshot}
+                delta=(mr["winner_delta"] if mr and (mr["winner"]==u or mr["winner"]=="draw") else mr["loser_delta"] if mr and mr["loser"]==u else 0)
+                return {"saved":False,"side":side,"status":"completed","state":copy.deepcopy(row["state"] or {}),"result":{"points_delta":delta,"rank":rank_for(player["rank_points"]) if player else {}}}
+            raise HTTPException(409,"Partida encerrada")
+        state=_ranked_merge_state(row["state"],side,data,now)
+        c.execute("UPDATE ranked_matches SET state=%s::jsonb,updated_at=NOW() WHERE id=%s AND status='playing'",(json.dumps(state,separators=(",",":")),match_id))
+        c.execute("UPDATE players SET last_seen=%s WHERE username=%s",(now,u))
+    return {"saved":True,"side":side,"status":"playing","state":state}
 
 @app.post("/ranked/finish/{match_id}")
 def ranked_finish(match_id:str,authorization:Optional[str]=Header(None)):
@@ -911,10 +924,6 @@ def ranked_finish(match_id:str,authorization:Optional[str]=Header(None)):
     with db() as c:
         m=c.execute("SELECT player_a,player_b,status,state FROM ranked_matches WHERE id=%s FOR UPDATE",(match_id,)).fetchone()
         if not m or u!=m["player_a"]:raise HTTPException(403,"Somente o servidor da partida pode finalizar")
-        with RANKED_CACHE_LOCK:
-            cached=RANKED_CACHE.get(match_id)
-            if cached and cached["player_a"]==m["player_a"]:
-                m["state"]=copy.deepcopy(cached["state"])
         if m["status"]=="completed":
             mr=c.execute("SELECT winner,loser,winner_delta,loser_delta FROM match_results WHERE id=%s",(match_id,)).fetchone()
             player=c.execute("SELECT rank_points FROM players WHERE username=%s",(u,)).fetchone()
@@ -945,10 +954,6 @@ def ranked_finish(match_id:str,authorization:Optional[str]=Header(None)):
         c.execute("UPDATE ranked_matches SET state=%s::jsonb,status='completed',updated_at=NOW() WHERE id=%s",(json.dumps(state,separators=(",",":")),match_id))
         player=c.execute("SELECT rank_points FROM players WHERE username=%s",(u,)).fetchone()
         delta=da if u==m["player_a"] else dbp
-    with RANKED_CACHE_LOCK:
-        cached=RANKED_CACHE.get(match_id)
-        if cached:
-            cached["state"]=copy.deepcopy(state);cached["status"]="completed"
     return {"completed":True,"score":[a,b],"points_delta":delta,"points_by_side":{"a":da,"b":dbp},"rank":rank_for(player["rank_points"]) if player else {}}
 
 @app.post("/ranked/leave")
