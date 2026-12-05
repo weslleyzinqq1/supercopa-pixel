@@ -1,0 +1,46 @@
+name: Build and publish Windows release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          if (Test-Path requirements-desktop.txt) {
+            python -m pip install -r requirements-desktop.txt
+          }
+          python -m pip install pyinstaller
+
+      - name: Build executable
+        run: python -m PyInstaller --noconfirm SupercopaPixel.spec
+
+      - name: Package ZIP
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "dist/SupercopaPixel/*", "LEIA-ME.txt" -DestinationPath "SupercopaPixel-Windows-$($env:GITHUB_REF_NAME.TrimStart('v')).zip" -CompressionLevel Optimal
+
+      - name: Publish release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          files: SupercopaPixel-Windows-*.zip
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
