@@ -14,7 +14,7 @@ DATABASE_URL=os.environ["DATABASE_URL"].replace("postgres://","postgresql://",1)
 TOKEN_SECRET=os.environ["TOKEN_SECRET"]
 RANKS=["Bronze","Prata","Ouro","Platina","Diamante","Elite"]
 DIVISIONS=["I","II","III"]
-app=FastAPI(title="Supercopa Pixel Cloud API",version="1.10.5")
+app=FastAPI(title="Supercopa Pixel Cloud API",version="1.11.0")
 app.add_middleware(CORSMiddleware,allow_origins=["*"],allow_methods=["*"],allow_headers=["*"])
 
 # Reutiliza conexÃµes PostgreSQL entre requisiÃ§Ãµes da partida ranqueada.
@@ -35,6 +35,7 @@ def db():
 # a cada pacote. O banco recebe snapshots em segundo plano a cada ~2 segundos.
 RANKED_CACHE = {}
 RANKED_CACHE_LOCK = threading.RLock()
+RANKED_PRESENCE_TOUCH = {}
 RANKED_PERSIST_POOL = ThreadPoolExecutor(max_workers=1, thread_name_prefix="ranked-persist")
 
 def _load_ranked_cache(match_id):
@@ -229,7 +230,7 @@ class SquadJoinAccept(BaseModel):
     username:str=Field(min_length=3,max_length=16)
 
 @app.get("/health")
-def health(): return {"ok":True,"service":"Supercopa Pixel Cloud","version":"1.10.5","game_version":"4.4.8","ranks":RANKS}
+def health(): return {"ok":True,"service":"Supercopa Pixel Cloud","version":"1.11.0","game_version":"4.5.0","ranks":RANKS}
 @app.post("/register")
 def register(data:Credentials):
     salt=secrets.token_hex(16); hashed=pw_hash(data.password,salt); pid="SC-"+secrets.token_hex(4).upper()
@@ -646,32 +647,38 @@ def _ranked_try_match(c,u,enqueue=False):
     me=c.execute("SELECT rank_points,role FROM players WHERE username=%s",(u,)).fetchone()
     if not me: raise HTTPException(404,"Conta não encontrada")
     now=time.time()
+    # Cada consulta da fila/status confirma a presenca ativa do cliente.
+    c.execute("UPDATE players SET last_seen=%s WHERE username=%s",(now,u))
     c.execute("DELETE FROM ranked_queue WHERE queued_at < %s",(now-900,))
     stale=c.execute("""UPDATE ranked_matches m SET status='cancelled'
         WHERE (m.player_a=%s OR m.player_b=%s) AND m.status IN ('waiting','playing')
           AND EXISTS (SELECT 1 FROM players op WHERE op.username=CASE WHEN m.player_a=%s THEN m.player_b ELSE m.player_a END AND COALESCE(op.last_seen,0)<=%s)
-        RETURNING id""",(u,u,u,now-40)).fetchall()
+        RETURNING id""",(u,u,u,now-12)).fetchall()
     if stale:
         with RANKED_CACHE_LOCK:
             for old_match in stale:RANKED_CACHE.pop(old_match["id"],None)
-    active=c.execute("""SELECT m.id,m.player_a,m.player_b,m.status FROM ranked_matches m
-        JOIN players op ON op.username=CASE WHEN m.player_a=%s THEN m.player_b ELSE m.player_a END
-        WHERE (m.player_a=%s OR m.player_b=%s) AND m.status IN ('waiting','playing') AND COALESCE(op.last_seen,0)>%s
+    # O adversario que criou a partida ja saiu da fila; entrega a mesma partida
+    # ao outro cliente enquanto a criacao e a presenca de jogo ainda sao recentes.
+    active=c.execute("""SELECT m.id,m.player_a,m.player_b,m.status
+        FROM ranked_matches m JOIN players op
+          ON op.username=CASE WHEN m.player_a=%s THEN m.player_b ELSE m.player_a END
+        WHERE (m.player_a=%s OR m.player_b=%s) AND m.status='playing'
+          AND m.created_at>NOW()-INTERVAL '45 seconds' AND COALESCE(op.last_seen,0)>%s
           AND COALESCE(LOWER(op.role),'player') IN ('player','owner')
           AND LOWER(op.username) NOT IN ('bot','supercopa_bot','npc','cpu','ia')
           AND LOWER(op.username) !~ '^(bot|cpu|npc|ia|ai)[_-]?'
           AND COALESCE(op.profile->>'is_bot','false')<>'true'
           AND COALESCE(op.profile->>'bot','false')<>'true'
-        ORDER BY m.created_at DESC LIMIT 1""",(u,u,u,now-40)).fetchone()
+        ORDER BY m.created_at DESC LIMIT 1""",(u,u,u,now-12)).fetchone()
     if active:
         active_opponent=active["player_b"] if active["player_a"]==u else active["player_a"]
-        if active_opponent.lower() in {"bot","supercopa_bot","npc","cpu","ia"}:
-            c.execute("UPDATE ranked_matches SET status='cancelled' WHERE id=%s AND status IN ('waiting','playing')",(active["id"],))
+        return {"queued":False,"match_found":True,"match_id":active["id"],"opponent":active_opponent,"side":"a" if active["player_a"]==u else "b","message":"Partida 1v1 encontrada!"}
+    # Nao reaproveita partidas antigas: podem conter adversarios AFK.
+    if enqueue:
+        old_matches=c.execute("UPDATE ranked_matches SET status='cancelled' WHERE (player_a=%s OR player_b=%s) AND status IN ('waiting','playing') RETURNING id",(u,u)).fetchall()
+        if old_matches:
             with RANKED_CACHE_LOCK:
-                RANKED_CACHE.pop(active["id"],None)
-            active=None
-        else:
-            return {"queued":False,"match_found":active["status"]=="playing","match_id":active["id"],"opponent":active_opponent,"side":"a" if active["player_a"]==u else "b","message":"Partida 1v1 encontrada!"}
+                for old_match in old_matches:RANKED_CACHE.pop(old_match["id"],None)
     if enqueue:
         c.execute("INSERT INTO ranked_queue(username,rank_points,queued_at) VALUES(%s,%s,%s) ON CONFLICT(username) DO UPDATE SET rank_points=EXCLUDED.rank_points,queued_at=EXCLUDED.queued_at",(u,me["rank_points"],now))
     else:
@@ -694,7 +701,7 @@ def _ranked_try_match(c,u,enqueue=False):
         ORDER BY CASE WHEN %s='owner' OR p.role='owner' THEN 0 ELSE 1 END,
                  ABS(q.rank_points-%s),q.queued_at
         LIMIT 1 FOR UPDATE OF q SKIP LOCKED""",
-        (u,now-8,now-40,me["role"],me["rank_points"],me["role"],me["rank_points"])).fetchone()
+        (u,now-8,now-8,me["role"],me["rank_points"],me["role"],me["rank_points"])).fetchone()
     if not opponent:
         return {"queued":True,"rank":rank_for(me["rank_points"]),"match_found":False,"message":"Na fila 1v1 • esperando outro jogador (sem bots)."}
     mid=secrets.token_hex(12)
@@ -735,6 +742,12 @@ def ranked_state_put(match_id:str,data:RankedStateUpdate,authorization:Optional[
     if not cached or u not in (cached["player_a"],cached["player_b"]):
         raise HTTPException(404,"Partida nÃ£o encontrada")
     now=time.time()
+    mono=time.monotonic();refresh_presence=False
+    with RANKED_CACHE_LOCK:
+        if mono-RANKED_PRESENCE_TOUCH.get(u,0.0)>=5.0:
+            RANKED_PRESENCE_TOUCH[u]=mono;refresh_presence=True
+    if refresh_presence:
+        with db() as c:c.execute("UPDATE players SET last_seen=%s WHERE username=%s",(now,u))
     persist_snapshot=None
     with RANKED_CACHE_LOCK:
         if cached["status"]!="playing":

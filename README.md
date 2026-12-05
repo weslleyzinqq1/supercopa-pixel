@@ -1,3 +1,11 @@
+## v4.5.0 ? Super Update: ranqueada, goleiros e sa?da (2026-12-05)
+
+- A fila renova a presen?a do jogador em cada consulta e s? aceita advers?rio que tamb?m renovou fila e presen?a nos ?ltimos 8 segundos.
+- Ao iniciar nova busca, partidas antigas em aberto da conta s?o canceladas; a fila n?o reaproveita partidas antigas com advers?rio AFK.
+- Ap?s cada gol ranqueado, os dois jogadores e os goleiros voltam ?s posi??es de sa?da; o time que sofreu o gol recebe a bola no meio.
+- Goleiros ranqueados ficam na linha do gol e limitados ? pequena ?rea; n?o perseguem jogadores que carregam a bola.
+- API 1.11.0.
+
 ## v4.4.8 — Ranqueada humana, cronômetro e goleiros (2026-12-05)
 
 - Partidas antigas com adversário sem heartbeat recente são canceladas; a fila exige outro jogador consultando ativamente, com presença recente e conta de jogador/OWNER.
