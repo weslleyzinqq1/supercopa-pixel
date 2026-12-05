@@ -1,3 +1,8 @@
+## v4.4.3 ? Revis?o de textos (2026-12-05)
+
+- Corre??o de acentos e caracteres corrompidos em mensagens da interface.
+- Mantidas as corre??es de fila ranqueada, sincroniza??o e FPS da v4.4.2.
+
 ## v4.4.2 ? Corre??es da ranqueada (2026-12-05)
 
 - Fila ranqueada sincronizada: consultas de status tamb?m tentam parear jogadores j? aguardando.
