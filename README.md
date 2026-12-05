@@ -1,3 +1,12 @@
+## v4.4.2 ? Corre??es da ranqueada (2026-12-05)
+
+- Fila ranqueada sincronizada: consultas de status tamb?m tentam parear jogadores j? aguardando.
+- Prote??o transacional contra duas partidas criadas simultaneamente para a mesma fila.
+- Prote??o no cliente contra solicita??es repetidas e inicializa??o duplicada da mesma partida.
+- Menor press?o de sincroniza??o de estado durante a partida para reduzir engasgos de rede.
+- FPS sempre vis?vel durante a ranqueada.
+- Textos de interface revisados; modo mobile n?o foi alterado.
+
 # SuperCopa Pixel
 
 ## Versão 4.4.1
