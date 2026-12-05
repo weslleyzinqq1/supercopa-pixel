@@ -863,6 +863,12 @@ class Game:
    self.draw_match_avatar(q,self.profile() if i==self.active else {},self.anim_t*13+i*2)
    c.create_oval(q.x-18,q.y-25,q.x+18,q.y+25,outline="#f3ff83" if i==self.active else "#ffffff",width=2)
    c.create_text(q.x,q.y-36,text=self.user if i==self.active else self.ranked_opponent,font=("Arial",9,"bold"),fill="white")
+  reaction=getattr(self,"ranked_reaction",None)
+  if reaction and time.perf_counter()-reaction[2]<2.4:
+   target=self.ps[self.active] if reaction[0]==self.user else self.ps[1-self.active]
+   ry=max(82,target.y-78);c.create_oval(target.x-29,ry-25,target.x+29,ry+25,fill="#f4f7ff",outline="#70dfff",width=3)
+   c.create_polygon(target.x-8,ry+21,target.x+5,ry+21,target.x,ry+34,fill="#f4f7ff",outline="#70dfff")
+   c.create_text(target.x,ry,text=self._emoji_glyph(reaction[1]),font=("Segoe UI Emoji",23))
   b=self.ball;c.create_oval(b["x"]-9,b["y"]-9,b["x"]+9,b["y"]+9,fill="#fff4d0",outline="#1b2434",width=2)
   c.create_rectangle(0,0,W,67,fill="#101a2b",outline="#6fe8ff",width=2)
   c.create_text(500,24,text=f"RANQUEADA  •  {self.score[0]} x {self.score[1]}  •  {int(self.clock//60):02d}:{int(self.clock%60):02d}",font=("Arial",15,"bold"),fill="white")
@@ -905,10 +911,12 @@ class Game:
  def _open_chat_window(self,title,endpoint):
   if getattr(self,"chat_window",None) is not None:
    try:
-    if self.chat_window.winfo_exists():self.chat_window.lift();return
+    if self.chat_window.winfo_exists():
+     if getattr(self,"chat_endpoint",None)==endpoint:self.chat_window.lift();return
+     self.chat_window.destroy()
    except Exception:pass
   win,body=self._social_window(title,"Mensagens e reações em tempo real • respeite os outros jogadores",520,560)
-  self.chat_window=win;win.protocol("WM_DELETE_WINDOW",lambda:(setattr(self,"chat_window",None),win.destroy()))
+  self.chat_window=win;self.chat_endpoint=endpoint;win.protocol("WM_DELETE_WINDOW",lambda:(setattr(self,"chat_window",None),win.destroy()))
   log=tk.Frame(body,bg="#151e36");log.pack(fill="both",expand=True)
   txt=tk.Text(log,bg="#151e36",fg="#edf3ff",insertbackground="white",font=("Arial",10),wrap="word",state="disabled",relief="flat",padx=10,pady=10)
   bar=tk.Scrollbar(log,command=txt.yview);txt.configure(yscrollcommand=bar.set);txt.pack(side="left",fill="both",expand=True);bar.pack(side="right",fill="y")
@@ -920,7 +928,8 @@ class Game:
   def append_message(item):
    nonlocal after_id
    after_id=max(after_id,int(item.get("id",0)))
-   sender=item.get("sender","Jogador");body_text=item.get("body","");glyph=self._emoji_glyph(item.get("emoji",""))
+   sender=item.get("sender","Jogador");body_text=item.get("body","");emoji=item.get("emoji","");glyph=self._emoji_glyph(emoji)
+   if emoji and endpoint.startswith("/ranked/chat/"):self.ranked_reaction=(sender,emoji,time.perf_counter())
    txt.configure(state="normal");txt.insert("end",f"{sender}: {body_text} {glyph}\n");txt.see("end");txt.configure(state="disabled")
   def poll():
    nonlocal after_id
