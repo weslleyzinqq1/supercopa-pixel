@@ -2,13 +2,13 @@
 
 Jogo de futebol em pixel art para Windows, feito em Python/Tkinter, com modo local, personalização, progressão e recursos de conta online.
 
-## Executar no Windows
+## Executar no Windows (pacote 3.3.1)
 
-1. Instale Python 3.10 ou superior e marque **Add Python to PATH**.
-2. Baixe/clonе este repositório.
-3. Abra a pasta e execute `JOGAR.bat`.
+1. Baixe `SupercopaPixel-Windows-3.3.1.zip` na área Releases e extraia a pasta completa.
+2. Abra `JOGAR.vbs` ou `SupercopaPixel.exe`.
+3. O executável usa janela gráfica, sem abrir PowerShell/Prompt. O Discord Rich Presence funciona em segundo plano; mantenha o aplicativo Discord aberto.
 
-O iniciador instala automaticamente a dependência opcional de presença do Discord (`pypresence`) na primeira execução.
+Para desenvolvimento a partir do código-fonte, instale Python 3.10 ou superior e execute `JOGAR.bat`.
 
 ## Estrutura
 
