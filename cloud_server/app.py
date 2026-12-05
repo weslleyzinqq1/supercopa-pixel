@@ -42,6 +42,11 @@ def init_db():
           id TEXT PRIMARY KEY, squad_id TEXT NOT NULL REFERENCES squads(id) ON DELETE CASCADE,
           sender TEXT NOT NULL, receiver TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending',
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+        CREATE TABLE IF NOT EXISTS squad_join_requests(
+          id TEXT PRIMARY KEY, squad_id TEXT NOT NULL REFERENCES squads(id) ON DELETE CASCADE,
+          sender TEXT NOT NULL REFERENCES players(username) ON DELETE CASCADE,
+          receiver TEXT NOT NULL REFERENCES players(username) ON DELETE CASCADE,
+          status TEXT NOT NULL DEFAULT 'pending', created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
         CREATE TABLE IF NOT EXISTS ranked_queue(
           username TEXT PRIMARY KEY REFERENCES players(username) ON DELETE CASCADE,
           rank_points INTEGER NOT NULL, queued_at DOUBLE PRECISION NOT NULL);
@@ -138,6 +143,10 @@ class ProfileUpdate(BaseModel):
     profile:dict
 class InviteAccept(BaseModel):
     invite_id:str
+class SquadJoinRequest(BaseModel):
+    squad_id:str=Field(min_length=12,max_length=32)
+class SquadJoinAccept(BaseModel):
+    username:str=Field(min_length=3,max_length=16)
 
 @app.get("/health")
 def health(): return {"ok":True,"service":"Supercopa Pixel Cloud","ranks":RANKS}
@@ -280,7 +289,9 @@ def squad_invite(data:Invite,authorization:Optional[str]=Header(None)):
     with db() as c:
         s=c.execute("SELECT squad_id FROM squad_members WHERE username=%s",(u,)).fetchone()
         if not s:raise HTTPException(400,"Crie ou entre em um squad primeiro")
+        if data.username==u:raise HTTPException(400,"Você não pode convidar a si mesmo")
         if not c.execute("SELECT 1 FROM players WHERE username=%s",(data.username,)).fetchone():raise HTTPException(404,"Jogador não encontrado")
+        if c.execute("SELECT 1 FROM squad_members WHERE username=%s",(data.username,)).fetchone():raise HTTPException(409,"Esse jogador já está em um squad")
         c.execute("INSERT INTO squad_invites(id,squad_id,sender,receiver) VALUES(%s,%s,%s,%s)",(iid,s["squad_id"],u,data.username))
     return {"invite_id":iid,"sent":True}
 @app.get("/squad/invites")
@@ -295,11 +306,76 @@ def squad_accept(data:InviteAccept,authorization:Optional[str]=Header(None)):
         if c.execute("SELECT 1 FROM squad_members WHERE username=%s",(u,)).fetchone():raise HTTPException(409,"Você já está em um squad")
         inv=c.execute("SELECT squad_id FROM squad_invites WHERE id=%s AND receiver=%s AND status='pending'",(data.invite_id,u)).fetchone()
         if not inv:raise HTTPException(404,"Convite não encontrado")
+        c.execute("SELECT id FROM squads WHERE id=%s FOR UPDATE",(inv["squad_id"],)).fetchone()
         count=c.execute("SELECT COUNT(*) AS n FROM squad_members WHERE squad_id=%s",(inv["squad_id"],)).fetchone()["n"]
         if count>=5:raise HTTPException(409,"Squad cheio")
         c.execute("INSERT INTO squad_members(squad_id,username) VALUES(%s,%s)",(inv["squad_id"],u))
         c.execute("UPDATE squad_invites SET status='accepted' WHERE id=%s",(data.invite_id,))
     return {"joined":True}
+@app.get("/squads/search")
+def squads_search(q:str="",authorization:Optional[str]=Header(None)):
+    u=current_user(authorization);term="%"+q.strip()[:32]+"%"
+    with db() as c:
+        rows=c.execute("""SELECT s.id,s.name,s.leader,COUNT(m.username) AS members,
+            COALESCE(p.last_seen,0) AS leader_seen
+            FROM squads s JOIN players p ON p.username=s.leader
+            LEFT JOIN squad_members m ON m.squad_id=s.id
+            WHERE (s.name ILIKE %s OR s.leader ILIKE %s)
+            GROUP BY s.id,s.name,s.leader,p.last_seen
+            HAVING COUNT(m.username)<5
+            ORDER BY (p.last_seen>%s) DESC,COUNT(m.username) DESC,s.name LIMIT 40""",
+            (term,term,time.time()-90)).fetchall()
+    return [{"id":r["id"],"name":r["name"],"leader":r["leader"],"members":r["members"],"leader_online":r["leader_seen"]>time.time()-90} for r in rows]
+@app.post("/squad/request")
+def squad_request(data:SquadJoinRequest,authorization:Optional[str]=Header(None)):
+    u=current_user(authorization);rid=secrets.token_hex(8)
+    with db() as c:
+        if c.execute("SELECT 1 FROM squad_members WHERE username=%s",(u,)).fetchone():raise HTTPException(409,"Você já está em um squad")
+        s=c.execute("SELECT s.leader,(SELECT COUNT(*) FROM squad_members WHERE squad_id=s.id) AS members FROM squads s WHERE s.id=%s",(data.squad_id,)).fetchone()
+        if not s:raise HTTPException(404,"Squad não encontrado")
+        if s["members"]>=5:raise HTTPException(409,"Esse squad está cheio")
+        if s["leader"]==u:raise HTTPException(400,"Você já é líder desse squad")
+        pending=c.execute("SELECT id FROM squad_join_requests WHERE squad_id=%s AND sender=%s AND status='pending'",(data.squad_id,u)).fetchone()
+        if pending:return {"sent":True,"already_pending":True}
+        c.execute("INSERT INTO squad_join_requests(id,squad_id,sender,receiver) VALUES(%s,%s,%s,%s)",(rid,data.squad_id,u,s["leader"]))
+    return {"sent":True,"request_id":rid}
+@app.get("/squad/requests")
+def squad_requests(authorization:Optional[str]=Header(None)):
+    u=current_user(authorization)
+    with db() as c:
+        rows=c.execute("""SELECT r.id,r.squad_id,r.sender,s.name FROM squad_join_requests r
+            JOIN squads s ON s.id=r.squad_id WHERE r.receiver=%s AND r.status='pending'
+            ORDER BY r.created_at DESC""",(u,)).fetchall()
+    return rows
+@app.post("/squad/request/accept")
+def squad_request_accept(data:SquadJoinAccept,authorization:Optional[str]=Header(None)):
+    u=current_user(authorization)
+    with db() as c:
+        req=c.execute("""SELECT r.id,r.squad_id FROM squad_join_requests r
+            WHERE r.sender=%s AND r.receiver=%s AND r.status='pending' FOR UPDATE""",(data.username,u)).fetchone()
+        if not req:raise HTTPException(404,"Pedido de entrada não encontrado")
+        s=c.execute("SELECT leader FROM squads WHERE id=%s FOR UPDATE",(req["squad_id"],)).fetchone()
+        if not s or s["leader"]!=u:raise HTTPException(403,"Somente o líder pode aceitar pedidos")
+        if c.execute("SELECT 1 FROM squad_members WHERE username=%s",(data.username,)).fetchone():
+            c.execute("UPDATE squad_join_requests SET status='accepted' WHERE id=%s",(req["id"],))
+            return {"joined":True,"already_member":True}
+        count=c.execute("SELECT COUNT(*) AS n FROM squad_members WHERE squad_id=%s",(req["squad_id"],)).fetchone()["n"]
+        if count>=5:raise HTTPException(409,"Squad cheio")
+        c.execute("INSERT INTO squad_members(squad_id,username) VALUES(%s,%s)",(req["squad_id"],data.username))
+        c.execute("UPDATE squad_join_requests SET status='accepted' WHERE id=%s",(req["id"],))
+    return {"joined":True}
+@app.post("/squad/leave")
+def squad_leave(authorization:Optional[str]=Header(None)):
+    u=current_user(authorization)
+    with db() as c:
+        s=c.execute("SELECT s.id,s.leader FROM squads s JOIN squad_members m ON m.squad_id=s.id WHERE m.username=%s",(u,)).fetchone()
+        if not s:return {"left":False,"message":"Você não está em um squad"}
+        if s["leader"]==u:
+            c.execute("DELETE FROM squads WHERE id=%s",(s["id"],))
+        else:
+            c.execute("DELETE FROM squad_members WHERE squad_id=%s AND username=%s",(s["id"],u))
+            c.execute("UPDATE squad_join_requests SET status='cancelled' WHERE squad_id=%s AND sender=%s AND status='pending'",(s["id"],u))
+    return {"left":True,"disbanded":s["leader"]==u}
 @app.post("/ranked/queue")
 def ranked_join(authorization:Optional[str]=Header(None)):
     u=current_user(authorization)

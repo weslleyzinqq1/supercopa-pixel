@@ -362,60 +362,297 @@ class Game:
   threading.Thread(target=worker,daemon=True).start()
  def rank_label(self,rank):
   return f"{rank.get('tier','Bronze')} {rank.get('division','I')}"
- def players_search_dialog(self):
+ def _social_window(self,title,subtitle,width=760,height=620):
+  win=tk.Toplevel(self.root);win.title("Supercopa Pixel • "+title);win.geometry(f"{width}x{height}");win.minsize(620,480);win.configure(bg="#101426");win.transient(self.root)
+  head=tk.Frame(win,bg="#202f55",height=88);head.pack(fill="x");head.pack_propagate(False)
+  tk.Label(head,text=title.upper(),bg="#202f55",fg="#f4f7ff",font=("Arial",19,"bold")).pack(anchor="w",padx=22,pady=(15,2))
+  tk.Label(head,text=subtitle,bg="#202f55",fg="#8feaff",font=("Arial",9,"bold")).pack(anchor="w",padx=23)
+  body=tk.Frame(win,bg="#101426");body.pack(fill="both",expand=True,padx=14,pady=12)
+  return win,body
+ def _social_scroll_list(self,parent,bg="#151e36"):
+  shell=tk.Frame(parent,bg=bg);shell.pack(fill="both",expand=True)
+  cv=tk.Canvas(shell,bg=bg,highlightthickness=0,bd=0)
+  bar=tk.Scrollbar(shell,orient="vertical",command=cv.yview)
+  inner=tk.Frame(cv,bg=bg);window=cv.create_window((0,0),window=inner,anchor="nw")
+  inner.bind("<Configure>",lambda e:cv.configure(scrollregion=cv.bbox("all")))
+  cv.bind("<Configure>",lambda e:cv.itemconfigure(window,width=e.width))
+  cv.configure(yscrollcommand=bar.set)
+  cv.pack(side="left",fill="both",expand=True);bar.pack(side="right",fill="y")
+  return inner,cv
+ def _bind_scroll_tree(self,widget,canvas):
+  def wheel(e):
+   if canvas.winfo_exists():
+    canvas.yview_scroll(-1*int(e.delta/120 or (-1 if e.delta<0 else 1)),"units")
+    return "break"
+  try:widget.bind("<MouseWheel>",wheel,add="+")
+  except Exception:pass
+  for child in widget.winfo_children():self._bind_scroll_tree(child,canvas)
+ def _social_button(self,parent,label,command,primary=False):
+  return tk.Button(parent,text=label,command=command,bg="#70dfff" if primary else "#354978",fg="#101426" if primary else "white",activebackground="#9cecff",activeforeground="#101426",font=("Arial",9,"bold"),relief="flat",bd=0,cursor="hand2",padx=12,pady=8)
+ def players_search_dialog(self,invite_to_squad=False):
   if not self.cloud_token:
-   self.c.itemconfigure(self.online_status,text="Entre na conta da nuvem primeiro.");return
-  q=simpledialog.askstring("Pesquisar jogadores","Digite o nome (ou parte do nome):",parent=self.root)
-  if not q or len(q.strip())<2:return
-  self.c.itemconfigure(self.online_status,text="Pesquisando jogadores...")
-  def done(rows,error):
-   if error:
-    self.c.itemconfigure(self.online_status,text="Erro na pesquisa: "+str(error)[:90]);return
-   if not rows:
-    self.c.itemconfigure(self.online_status,text="Nenhum jogador encontrado.");return
-   win=tk.Toplevel(self.root);win.title("Jogadores encontrados");win.configure(bg="#171d35");win.geometry("560x390")
-   tk.Label(win,text="ESCOLHA UM JOGADOR",bg="#171d35",fg="#7ce7ff",font=("Arial",12,"bold")).pack(pady=8)
-   box=tk.Listbox(win,bg="#202849",fg="white",font=("Arial",11),height=11,selectbackground="#786df0");box.pack(fill="both",expand=True,padx=12,pady=8)
-   for x in rows: box.insert("end",f"{x['username']} • {self.rank_label(x.get('rank',{}))} • {'ONLINE' if x.get('online') else 'OFFLINE'}")
-   def open_profile():
-    sel=box.curselection()
-    if not sel:return
-    win.destroy();self.show_player_profile(rows[sel[0]]["username"])
-   tk.Button(win,text="VER PERFIL",command=open_profile,bg="#7ce7ff",fg="#11182d").pack(pady=8)
-  self.cloud_async("GET","/players/search?q="+urllib.parse.quote(q.strip()),callback=done)
+   messagebox.showinfo("Central online","Entre na sua conta da nuvem primeiro.",parent=self.root);return
+  title="CONVIDAR PARA O SQUAD" if invite_to_squad else "BUSCAR JOGADORES"
+  win,body=self._social_window(title,"Pesquise pelo nick e abra o cartão completo do jogador",760,640)
+  search_bar=tk.Frame(body,bg="#202849",padx=10,pady=10);search_bar.pack(fill="x",pady=(0,10))
+  query=tk.StringVar()
+  entry=tk.Entry(search_bar,textvariable=query,bg="#111a30",fg="white",insertbackground="white",font=("Arial",12),relief="flat")
+  entry.pack(side="left",fill="x",expand=True,ipady=9,padx=(0,8))
+  status=tk.Label(body,text="Digite pelo menos 2 letras para começar.",bg="#101426",fg="#9eafd8",font=("Arial",9,"bold"));status.pack(anchor="w",pady=(0,8))
+  inner,cv=self._social_scroll_list(body)
+  def run_search():
+   q=query.get().strip()
+   if len(q)<2:status.config(text="Digite pelo menos 2 letras.",fg="#ffbf78");return
+   for child in inner.winfo_children():child.destroy()
+   status.config(text="PROCURANDO JOGADORES...",fg="#8feaff")
+   def done(rows,error):
+    if not win.winfo_exists():return
+    if error:status.config(text="Falha na busca: "+str(error)[:110],fg="#ff9b83");return
+    if not rows:status.config(text="Nenhum jogador encontrado. Tente outro nick.",fg="#ffbf78");return
+    status.config(text=f"{len(rows)} jogador(es) encontrado(s)",fg="#9ef2b0")
+    for row in rows:
+     name=row.get("username","Jogador");online=bool(row.get("online"))
+     card=tk.Frame(inner,bg="#202849",highlightbackground="#3e5687",highlightthickness=1,padx=12,pady=10);card.pack(fill="x",padx=5,pady=5)
+     left=tk.Frame(card,bg="#202849");left.pack(side="left",fill="x",expand=True)
+     tk.Label(left,text=name[:1].upper(),bg="#354978",fg="#9deeff",font=("Arial",17,"bold"),width=3,height=2).pack(side="left",padx=(0,12))
+     info=tk.Frame(left,bg="#202849");info.pack(side="left",fill="x",expand=True)
+     tk.Label(info,text=name,bg="#202849",fg="white",font=("Arial",12,"bold")).pack(anchor="w")
+     tk.Label(info,text=f"{'● ONLINE' if online else '○ OFFLINE'}  •  {self.rank_label(row.get('rank',{}))}  •  ID {row.get('player_id','--')}",bg="#202849",fg="#8feaff" if online else "#aebbd5",font=("Arial",8,"bold")).pack(anchor="w",pady=(3,0))
+     actions=tk.Frame(card,bg="#202849");actions.pack(side="right",padx=(8,0))
+     if invite_to_squad:
+      self._social_button(actions,"CONVIDAR",lambda n=name:self.invite_player_to_squad(n),True).pack(pady=2)
+     else:
+      self._social_button(actions,"VER PERFIL",lambda n=name:self.show_player_profile(n),True).pack(pady=2)
+      self._social_button(actions,"ADICIONAR",lambda n=name:self.add_friend_from_profile(n)).pack(pady=2)
+     self._bind_scroll_tree(card,cv)
+   self.cloud_async("GET","/players/search?q="+urllib.parse.quote(q),callback=done)
+  self._social_button(search_bar,"PESQUISAR",run_search,True).pack(side="right")
+  entry.bind("<Return>",lambda e:run_search())
+  self._social_button(body,"FECHAR",win.destroy).pack(anchor="e",pady=(9,0))
+  entry.focus_set()
  def show_player_profile(self,name):
-  def done(p,error):
+  def done(data,error):
    if error:
     messagebox.showerror("Perfil",str(error)[:140],parent=self.root);return
-   v=p.get("profile") or {};r=p.get("rank",{})
-   win=tk.Toplevel(self.root);win.title("Perfil • "+name);win.geometry("620x590");win.configure(bg="#151d36");win.transient(self.root)
-   top=tk.Frame(win,bg="#27366a",height=130);top.pack(fill="x");top.pack_propagate(False)
-   tk.Label(top,text="SUPER COPA PIXEL  •  PLAYER CARD",bg="#27366a",fg="#7ce7ff",font=("Arial",17,"bold")).pack(pady=(25,8))
-   avatar=None
-   try:
-    raw=v.get("avatar","")
-    if raw:avatar=ImageTk.PhotoImage(ImageOps.fit(Image.open(io.BytesIO(base64.b64decode(raw.split(",",1)[-1]))).convert("RGB"),(76,76),method=Image.Resampling.LANCZOS))
-   except Exception:pass
-   if avatar:
-    pic=tk.Label(win,image=avatar,bg="#151d36");pic.image=avatar;pic.pack(pady=8)
-   else:tk.Label(win,text=name[:1].upper(),bg="#354a7b",fg="white",font=("Arial",25,"bold"),width=4).pack(pady=8)
-   tk.Label(win,text=name.upper(),bg="#151d36",fg="white",font=("Arial",19,"bold")).pack()
-   tk.Label(win,text=f"ID {p.get('player_id','--')}   •   {self.rank_label(r)}   •   {r.get('points',0)} PTS",bg="#151d36",fg="#7ce7ff",font=("Arial",10,"bold")).pack(pady=5)
-   banner=None
+   if not self.root.winfo_exists():return
+   v=data.get("profile") or {};rank=data.get("rank",{})
+   win,body=self._social_window("PLAYER CARD",f"PERFIL DE {name.upper()}  •  CARTÃO DO JOGADOR",780,710)
+   banner=None;avatar=None
    try:
     raw=v.get("banner","")
-    if raw:banner=ImageTk.PhotoImage(ImageOps.fit(Image.open(io.BytesIO(base64.b64decode(raw.split(",",1)[-1]))).convert("RGB"),(480,105),method=Image.Resampling.LANCZOS))
+    if raw:banner=ImageTk.PhotoImage(ImageOps.fit(Image.open(io.BytesIO(base64.b64decode(raw.split(",",1)[-1]))).convert("RGB"),(720,125),method=Image.Resampling.LANCZOS))
    except Exception:pass
-   if banner:
-    pic=tk.Label(win,image=banner,bg="#151d36");pic.image=banner;pic.pack(pady=5)
-   tk.Label(win,text=v.get("bio","Ainda não escreveu uma bio."),bg="#202849",fg="#e2d8ff",font=("Arial",10),wraplength=520,padx=12,pady=12).pack(fill="x",padx=24,pady=8)
-   skin=f"Skin: {v.get('hair','Curto Preto')}  •  Camisa: {v.get('shirt','Padrão')}  •  Acessório: {v.get('accessory','Sem acessório')}"
-   tk.Label(win,text=skin,bg="#151d36",fg="#ffdf79",font=("Arial",9,"bold"),wraplength=540).pack(pady=6)
-   stats=f"Gols: {v.get('goals',0)}  •  Assistências: {v.get('assists',0)}  •  Defesas: {v.get('saves',0)}\nPartidas: {v.get('matches',0)}  •  Vitórias: {v.get('wins',0)}  •  Curtidas: {p.get('likes',0)}"
-   tk.Label(win,text=stats,bg="#151d36",fg="#dce7ff",font=("Arial",10),justify="center").pack(pady=8)
-   tk.Label(win,text="Insígnias: "+(", ".join(v.get("badges",[])[:12]) or "Nenhuma"),bg="#151d36",fg="#ff9bd5",font=("Arial",9,"bold"),wraplength=540).pack(pady=5)
-   tk.Button(win,text="＋ ADICIONAR AMIGO",command=lambda:self.add_friend_from_profile(name),bg="#7ce7ff",fg="#11182d",font=("Arial",11,"bold"),relief="flat",padx=18,pady=10).pack(pady=12)
+   cover=tk.Label(body,image=banner,bg="#202849",text="" if banner else "SUPER COPA PIXEL  •  PLAYER PROFILE",fg="#8feaff",font=("Arial",15,"bold"),compound="center")
+   cover.image=banner;cover.pack(fill="x",pady=(0,10),ipady=8)
+   hero=tk.Frame(body,bg="#202849",padx=16,pady=12);hero.pack(fill="x")
+   try:
+    raw=v.get("avatar","")
+    if raw:avatar=ImageTk.PhotoImage(ImageOps.fit(Image.open(io.BytesIO(base64.b64decode(raw.split(",",1)[-1]))).convert("RGB"),(92,92),method=Image.Resampling.LANCZOS))
+   except Exception:pass
+   pic=tk.Label(hero,image=avatar if avatar else None,text="" if avatar else name[:1].upper(),bg="#354978",fg="#ffffff",font=("Arial",26,"bold"),width=92,height=92)
+   pic.image=avatar;pic.pack(side="left",padx=(0,15))
+   identity=tk.Frame(hero,bg="#202849");identity.pack(side="left",fill="x",expand=True)
+   tk.Label(identity,text=name.upper(),bg="#202849",fg="white",font=("Arial",20,"bold")).pack(anchor="w")
+   tk.Label(identity,text=f"ID {data.get('player_id','--')}  •  {self.rank_label(rank).upper()}  •  {rank.get('points',0)} PONTOS",bg="#202849",fg="#8feaff",font=("Arial",9,"bold")).pack(anchor="w",pady=4)
+   tk.Label(identity,text=f"❤️ {data.get('likes',0)} curtidas  •  Nível {v.get('level',1)}",bg="#202849",fg="#ffb5d5",font=("Arial",9,"bold")).pack(anchor="w")
+   bio=tk.Label(body,text=v.get("bio","Ainda não escreveu uma bio."),bg="#17213b",fg="#e2eaff",font=("Arial",10),wraplength=690,justify="left",anchor="w",padx=14,pady=12);bio.pack(fill="x",pady=9)
+   skin=tk.Label(body,text=f"VISUAL  •  Cabelo: {v.get('hair','Curto Preto')}  |  Camisa: {v.get('shirt','Padrão')}  |  Acessório: {v.get('accessory','Sem acessório')}",bg="#17213b",fg="#ffe28a",font=("Arial",9,"bold"),wraplength=690,padx=12,pady=10);skin.pack(fill="x",pady=4)
+   stats=tk.Frame(body,bg="#101426");stats.pack(fill="x",pady=10)
+   for value,label in [(v.get("goals",0),"GOLS"),(v.get("assists",0),"ASSIST."),(v.get("saves",0),"DEFESAS"),(v.get("matches",0),"PARTIDAS"),(v.get("wins",0),"VITÓRIAS")]:
+    box=tk.Frame(stats,bg="#202849",padx=9,pady=10);box.pack(side="left",fill="x",expand=True,padx=3)
+    tk.Label(box,text=str(value),bg="#202849",fg="#8feaff",font=("Arial",15,"bold")).pack()
+    tk.Label(box,text=label,bg="#202849",fg="#c5d1eb",font=("Arial",7,"bold")).pack()
+   badges=", ".join(v.get("badges",[])[:18]) or "Ainda sem insígnias"
+   tk.Label(body,text="INSÍGNIAS  •  "+badges,bg="#101426",fg="#ffabd6",font=("Arial",8,"bold"),wraplength=690,justify="left").pack(anchor="w",pady=5)
+   actions=tk.Frame(body,bg="#101426");actions.pack(fill="x",pady=(8,0))
+   self._social_button(actions,"＋ ADICIONAR AMIGO",lambda:self.add_friend_from_profile(name),True).pack(side="left",expand=True,fill="x",padx=4)
+   self._social_button(actions,"❤️ CURTIR PERFIL",lambda:self.like_player_profile(name,win),False).pack(side="left",expand=True,fill="x",padx=4)
+   self._social_button(actions,"CONVIDAR PARA SQUAD",lambda:self.invite_player_to_squad(name),False).pack(side="left",expand=True,fill="x",padx=4)
   self.cloud_async("GET","/profile/"+urllib.parse.quote(name,safe=""),callback=done)
+ def like_player_profile(self,name,parent=None):
+  self.cloud_async("POST","/profile/"+urllib.parse.quote(name,safe="")+"/like",callback=lambda r,e:messagebox.showinfo("Curtida","Você curtiu esse perfil!" if not e and not r.get("already_liked") else ("Você já curtiu esse perfil." if not e else str(e)),parent=parent or self.root))
+ def invite_player_to_squad(self,name):
+  if not self.cloud_token:return
+  self.cloud_async("POST","/squad/invite",{"username":name},callback=lambda r,e:messagebox.showinfo("Convite de squad","Convite enviado para "+name+"!" if not e else str(e),parent=self.root))
+ def squad_create_dialog(self):
+  if not self.cloud_token:messagebox.showinfo("Squad","Entre na conta online primeiro.",parent=self.root);return
+  win,body=self._social_window("CRIAR SQUAD","Monte seu grupo e convide até 4 jogadores",520,330)
+  tk.Label(body,text="NOME DO SQUAD",bg="#101426",fg="#8feaff",font=("Arial",9,"bold")).pack(anchor="w",pady=(18,6))
+  value=tk.StringVar()
+  entry=tk.Entry(body,textvariable=value,bg="#202849",fg="white",insertbackground="white",font=("Arial",14,"bold"),relief="flat")
+  entry.pack(fill="x",ipady=10)
+  status=tk.Label(body,text="Escolha um nome curto e fácil de encontrar.",bg="#101426",fg="#aebbd5",font=("Arial",9));status.pack(anchor="w",pady=12)
+  def create():
+   name=value.get().strip()
+   if len(name)<3 or len(name)>24:status.config(text="Use de 3 a 24 caracteres.",fg="#ff9b83");return
+   status.config(text="CRIANDO SQUAD...",fg="#8feaff")
+   def done(result,error):
+    if error:status.config(text=str(error),fg="#ff9b83");return
+    status.config(text=f"SQUAD {result.get('name',name)} CRIADO! ID {result.get('squad_id','')}",fg="#9ef2b0")
+    self.online_refresh()
+    self.root.after(1200,win.destroy)
+   self.cloud_async("POST","/squad/create",{"name":name},callback=done)
+  self._social_button(body,"CRIAR SQUAD",create,True).pack(fill="x",pady=10)
+  entry.focus_set()
+ def squad_invite_dialog(self):
+  self.players_search_dialog(invite_to_squad=True)
+ def squad_search_dialog(self):
+  if not self.cloud_token:messagebox.showinfo("Buscar squad","Entre na conta online primeiro.",parent=self.root);return
+  win,body=self._social_window("ENCONTRAR SQUAD","Veja grupos com vagas e envie um pedido para entrar",740,620)
+  top=tk.Frame(body,bg="#202849",padx=10,pady=10);top.pack(fill="x",pady=(0,10))
+  value=tk.StringVar();entry=tk.Entry(top,textvariable=value,bg="#111a30",fg="white",insertbackground="white",font=("Arial",11),relief="flat")
+  entry.pack(side="left",fill="x",expand=True,ipady=8,padx=(0,8))
+  status=tk.Label(body,text="Pesquise pelo nome do squad ou pelo líder.",bg="#101426",fg="#9eafd8",font=("Arial",9,"bold"));status.pack(anchor="w",pady=(0,8))
+  inner,cv=self._social_scroll_list(body)
+  def load():
+   for child in inner.winfo_children():child.destroy()
+   status.config(text="PROCURANDO SQUADS...",fg="#8feaff")
+   def done(rows,error):
+    if not win.winfo_exists():return
+    if error:status.config(text=str(error),fg="#ff9b83");return
+    if not rows:status.config(text="Nenhum squad com vaga encontrado.",fg="#ffbf78");return
+    status.config(text=f"{len(rows)} squad(s) disponível(is)",fg="#9ef2b0")
+    for row in rows:
+     card=tk.Frame(inner,bg="#202849",highlightbackground="#40598c",highlightthickness=1,padx=14,pady=12);card.pack(fill="x",padx=5,pady=5)
+     tk.Label(card,text="♛",bg="#354978",fg="#ffe28a",font=("Arial",21,"bold"),width=3,height=2).pack(side="left",padx=(0,12))
+     info=tk.Frame(card,bg="#202849");info.pack(side="left",fill="x",expand=True)
+     tk.Label(info,text=row["name"],bg="#202849",fg="white",font=("Arial",13,"bold")).pack(anchor="w")
+     tk.Label(info,text=f"Líder: {row['leader']}  •  {row['members']}/5 membros  •  {'● LÍDER ONLINE' if row['leader_online'] else '○ LÍDER OFFLINE'}",bg="#202849",fg="#8feaff",font=("Arial",8,"bold")).pack(anchor="w",pady=4)
+     self._social_button(card,"PEDIR PARA ENTRAR",lambda sid=row["id"],nm=row["name"]:self.request_squad_join(sid,nm),True).pack(side="right",padx=6)
+     self._bind_scroll_tree(card,cv)
+   self.cloud_async("GET","/squads/search?q="+urllib.parse.quote(value.get().strip()),callback=done)
+  self._social_button(top,"BUSCAR",load,True).pack(side="right")
+  entry.bind("<Return>",lambda e:load())
+  load()
+ def request_squad_join(self,squad_id,name):
+  self.cloud_async("POST","/squad/request",{"squad_id":squad_id},callback=lambda r,e:messagebox.showinfo("Pedido de entrada","Pedido enviado ao líder de "+name+"!" if not e else str(e),parent=self.root))
+ def squad_requests_dialog(self):
+  if not self.cloud_token:messagebox.showinfo("Pedidos","Entre na conta online primeiro.",parent=self.root);return
+  win,body=self._social_window("PEDIDOS PARA SEU SQUAD","Aceite jogadores que querem entrar no seu grupo",650,540)
+  status=tk.Label(body,text="CARREGANDO PEDIDOS...",bg="#101426",fg="#8feaff",font=("Arial",9,"bold"));status.pack(anchor="w",pady=(0,8))
+  inner,cv=self._social_scroll_list(body)
+  def done(rows,error):
+   if error:status.config(text=str(error),fg="#ff9b83");return
+   if not rows:status.config(text="Nenhum pedido pendente.",fg="#aebbd5");return
+   status.config(text=f"{len(rows)} pedido(s) aguardando",fg="#9ef2b0")
+   for row in rows:
+    card=tk.Frame(inner,bg="#202849",padx=12,pady=10);card.pack(fill="x",padx=5,pady=5)
+    tk.Label(card,text=f"{row['sender']} quer entrar em {row['name']}",bg="#202849",fg="white",font=("Arial",10,"bold")).pack(side="left",fill="x",expand=True)
+    def accept(n=row["sender"],c=card):
+     self.cloud_async("POST","/squad/request/accept",{"username":n},callback=lambda r,e:(messagebox.showinfo("Squad","Jogador adicionado!" if not e else str(e),parent=win),c.destroy() if not e else None,self.online_refresh()))
+    self._social_button(card,"ACEITAR",accept,True).pack(side="right")
+    self._bind_scroll_tree(card,cv)
+  self.cloud_async("GET","/squad/requests",callback=done)
+  self._social_button(body,"FECHAR",win.destroy).pack(anchor="e",pady=(8,0))
+ def squad_accept_dialog(self):
+  if not self.cloud_token:messagebox.showinfo("Convites","Entre na conta online primeiro.",parent=self.root);return
+  win,body=self._social_window("CONVITES DE SQUAD","Convites recebidos de outros jogadores",650,540)
+  status=tk.Label(body,text="CARREGANDO CONVITES...",bg="#101426",fg="#8feaff",font=("Arial",9,"bold"));status.pack(anchor="w",pady=(0,8))
+  inner,cv=self._social_scroll_list(body)
+  def done(rows,error):
+   if error:status.config(text=str(error),fg="#ff9b83");return
+   if not rows:status.config(text="Você não tem convites pendentes.",fg="#aebbd5");return
+   status.config(text=f"{len(rows)} convite(s) recebido(s)",fg="#9ef2b0")
+   for row in rows:
+    card=tk.Frame(inner,bg="#202849",padx=12,pady=12);card.pack(fill="x",padx=5,pady=5)
+    tk.Label(card,text=row["name"],bg="#202849",fg="white",font=("Arial",12,"bold")).pack(anchor="w")
+    tk.Label(card,text=f"Convite enviado por {row['sender']}  •  ID {row['id']}",bg="#202849",fg="#8feaff",font=("Arial",8,"bold")).pack(anchor="w",pady=4)
+    def accept(iid=row["id"],c=card):
+     self.cloud_async("POST","/squad/accept",{"invite_id":iid},callback=lambda r,e:(messagebox.showinfo("Squad","Você entrou no squad!" if not e else str(e),parent=win),c.destroy() if not e else None,self.online_refresh()))
+    self._social_button(card,"ACEITAR CONVITE",accept,True).pack(anchor="e")
+    self._bind_scroll_tree(card,cv)
+  self.cloud_async("GET","/squad/invites",callback=done)
+  self._social_button(body,"FECHAR",win.destroy).pack(anchor="e",pady=(8,0))
+ def friends_list_dialog(self):
+  if not self.cloud_token:messagebox.showinfo("Amigos","Entre na conta online primeiro.",parent=self.root);return
+  win,body=self._social_window("MEUS AMIGOS","Veja quem está online e abra o perfil dos seus amigos",680,560)
+  status=tk.Label(body,text="CARREGANDO SUA LISTA...",bg="#101426",fg="#8feaff",font=("Arial",9,"bold"));status.pack(anchor="w",pady=(0,8))
+  inner,cv=self._social_scroll_list(body)
+  def done(rows,error):
+   if not win.winfo_exists():return
+   if error:status.config(text=str(error),fg="#ff9b83");return
+   if not rows:status.config(text="Sua lista ainda está vazia. Busque jogadores e adicione amigos.",fg="#aebbd5");return
+   status.config(text=f"{len(rows)} AMIGO(S)",fg="#9ef2b0")
+   for row in rows:
+    name=row.get("username","Jogador");online=bool(row.get("online"))
+    card=tk.Frame(inner,bg="#202849",padx=12,pady=10,highlightbackground="#40598c",highlightthickness=1);card.pack(fill="x",padx=5,pady=5)
+    tk.Label(card,text=name[:1].upper(),bg="#354978",fg="#9deeff",font=("Arial",16,"bold"),width=3,height=2).pack(side="left",padx=(0,12))
+    info=tk.Frame(card,bg="#202849");info.pack(side="left",fill="x",expand=True)
+    tk.Label(info,text=name,bg="#202849",fg="white",font=("Arial",11,"bold")).pack(anchor="w")
+    tk.Label(info,text=f"{'● ONLINE' if online else '○ OFFLINE'}  •  {self.rank_label(row.get('rank',{}))}",bg="#202849",fg="#8feaff" if online else "#aebbd5",font=("Arial",8,"bold")).pack(anchor="w",pady=3)
+    actions=tk.Frame(card,bg="#202849");actions.pack(side="right")
+    self._social_button(actions,"PERFIL",lambda n=name:self.show_player_profile(n),True).pack(pady=2)
+    self._social_button(actions,"CONVIDAR",lambda n=name:self.invite_player_to_squad(n)).pack(pady=2)
+    self._bind_scroll_tree(card,cv)
+  self.cloud_async("GET","/friends",callback=done)
+  self._social_button(body,"FECHAR",win.destroy).pack(anchor="e",pady=(8,0))
+ def friend_accept_dialog(self):
+  if not self.cloud_token:messagebox.showinfo("Amizades","Entre na conta online primeiro.",parent=self.root);return
+  win,body=self._social_window("PEDIDOS DE AMIZADE","Aceite e organize sua lista de amigos",650,540)
+  status=tk.Label(body,text="CARREGANDO PEDIDOS...",bg="#101426",fg="#8feaff",font=("Arial",9,"bold"));status.pack(anchor="w",pady=(0,8))
+  inner,cv=self._social_scroll_list(body)
+  def done(rows,error):
+   if error:status.config(text=str(error),fg="#ff9b83");return
+   if not rows:status.config(text="Nenhum pedido de amizade pendente.",fg="#aebbd5");return
+   status.config(text=f"{len(rows)} pedido(s) de amizade",fg="#9ef2b0")
+   for row in rows:
+    card=tk.Frame(inner,bg="#202849",padx=12,pady=12);card.pack(fill="x",padx=5,pady=5)
+    tk.Label(card,text=row["username"],bg="#202849",fg="white",font=("Arial",12,"bold")).pack(side="left",fill="x",expand=True)
+    def accept(n=row["username"],c=card):
+     self.cloud_async("POST","/friends/accept",{"username":n},callback=lambda r,e:(messagebox.showinfo("Amizade","Agora vocês são amigos!" if not e else str(e),parent=win),c.destroy() if not e else None,self.online_refresh()))
+    self._social_button(card,"ACEITAR",accept,True).pack(side="right")
+    self._bind_scroll_tree(card,cv)
+  self.cloud_async("GET","/friends/requests",callback=done)
+  self._social_button(body,"FECHAR",win.destroy).pack(anchor="e",pady=(8,0))
+ def render_scroll_store(self,kind):
+  p=self.default_profile();is_celebration=kind=="celebrations"
+  title="LOJA DE COMEMORAÇÕES" if is_celebration else "LOJA DE DRIBLES"
+  subtitle="Desbloqueie movimentos de comemoração e equipe seu favorito" if is_celebration else "Adquira novos dribles para mudar o estilo dentro de campo"
+  self.c.create_text(65,125,text=title,anchor="w",font=("Arial",19,"bold"),fill="#f2f6ff")
+  self.c.create_text(65,155,text=subtitle,anchor="w",font=("Arial",9,"bold"),fill="#8feaff")
+  shell=tk.Frame(self.root,bg="#17213b",highlightbackground="#5d70a8",highlightthickness=2)
+  shell.place(x=48,y=180,width=904,height=365)
+  cv=tk.Canvas(shell,bg="#17213b",highlightthickness=0)
+  bar=tk.Scrollbar(shell,orient="vertical",command=cv.yview)
+  inner=tk.Frame(cv,bg="#17213b");window=cv.create_window((0,0),window=inner,anchor="nw")
+  inner.bind("<Configure>",lambda e:cv.configure(scrollregion=cv.bbox("all")))
+  cv.bind("<Configure>",lambda e:cv.itemconfigure(window,width=e.width))
+  cv.configure(yscrollcommand=bar.set)
+  cv.pack(side="left",fill="both",expand=True,padx=(8,0),pady=8);bar.pack(side="right",fill="y",padx=5,pady=8)
+  inner.grid_columnconfigure(0,weight=1);inner.grid_columnconfigure(1,weight=1);inner.grid_columnconfigure(2,weight=1)
+  items=self.CELEBRATIONS if is_celebration else self.DRIBBLES
+  owned=p.setdefault("owned_celebrations",["Clássica"]) if is_celebration else p.setdefault("owned_dribbles",["Pedalada"])
+  if is_celebration:p.setdefault("celebration","Clássica")
+  for i,name in enumerate(items):
+   card=tk.Frame(inner,bg="#202849",highlightbackground="#425b91",highlightthickness=1,width=276,height=112,padx=9,pady=7)
+   card.grid(row=i//3,column=i%3,padx=5,pady=5,sticky="nsew");card.grid_propagate(False)
+   if is_celebration:
+    symbol=self.CELEBRATION_SYMBOLS.get(name,"✦")
+    tk.Label(card,text=symbol,bg="#354978",fg="#ffe28a",font=("Arial",17,"bold"),width=3,height=1).pack(side="left",padx=(0,8))
+   content=tk.Frame(card,bg="#202849");content.pack(side="left",fill="both",expand=True)
+   tk.Label(content,text=name,bg="#202849",fg="white",font=("Arial",9,"bold"),anchor="w").pack(fill="x")
+   if name in owned:
+    status="EQUIPADA" if is_celebration and p.get("celebration")==name else "ADQUIRIDO"
+    tk.Label(content,text=status,bg="#202849",fg="#9ef2b0",font=("Arial",8,"bold")).pack(anchor="w",pady=(2,3))
+    if is_celebration and p.get("celebration")!=name:
+     tk.Button(content,text="EQUIPAR",command=lambda n=name:self.equip_celebration(n),bg="#70dfff",fg="#101426",font=("Arial",8,"bold"),relief="flat",cursor="hand2").pack(anchor="w")
+   elif is_celebration:
+    row=tk.Frame(content,bg="#202849");row.pack(anchor="w",pady=(4,0))
+    tk.Button(row,text="300 MOEDAS",command=lambda n=name:self.buy_celebration(n,"coins"),bg="#425b91",fg="white",font=("Arial",7,"bold"),relief="flat",cursor="hand2").pack(side="left",padx=(0,4))
+    tk.Button(row,text="2 RUBIS",command=lambda n=name:self.buy_celebration(n,"rubies"),bg="#8d4e8c",fg="white",font=("Arial",7,"bold"),relief="flat",cursor="hand2").pack(side="left")
+   else:
+    tk.Label(content,text="500 moedas  •  3 rubis",bg="#202849",fg="#aebbd5",font=("Arial",7,"bold")).pack(anchor="w",pady=(2,3))
+    row=tk.Frame(content,bg="#202849");row.pack(anchor="w")
+    tk.Button(row,text="500 MOEDAS",command=lambda n=name:self.buy_dribble(n,"coins"),bg="#425b91",fg="white",font=("Arial",7,"bold"),relief="flat",cursor="hand2").pack(side="left",padx=(0,4))
+    tk.Button(row,text="3 RUBIS",command=lambda n=name:self.buy_dribble(n,"rubies"),bg="#8d4e8c",fg="white",font=("Arial",7,"bold"),relief="flat",cursor="hand2").pack(side="left")
+   self._bind_scroll_tree(card,cv)
+  wallet=f"CARTEIRA  •  {p['coins']:,} MOEDAS  •  {p['rubies']} RUBIS".replace(",","." )
+  self.c.create_text(500,562,text=wallet,anchor="center",font=("Arial",10,"bold"),fill="#ffe28a")
+  self.c.create_window(500,605,window=self.btn("VOLTAR AO LOBBY",lambda:self.menu("lobby")),width=220,height=34)
+ def leave_squad(self):
+  if not self.cloud_token:messagebox.showinfo("Squad","Entre na conta online primeiro.",parent=self.root);return
+  if not messagebox.askyesno("Sair do squad","Quer sair do squad atual? Se você for o líder, o squad será encerrado.",parent=self.root):return
+  self.cloud_async("POST","/squad/leave",callback=lambda r,e:(messagebox.showinfo("Squad","Você saiu do squad." if not e else str(e),parent=self.root),self.online_refresh()))
  def load_global_tops(self):
   if not getattr(self,"tops_panels",None):return
   if not self.cloud_token:
@@ -437,11 +674,14 @@ class Game:
     self.c.itemconfigure(item,text="\n".join(out) if out else "Ainda n?o h? estat?sticas registradas.")
    self.c.itemconfigure(self.tops_status,text="RANKINGS GLOBAIS ? ATUALIZADOS AGORA",fill="#9ef2b0")
   self.cloud_async("GET","/leaderboard/stats",callback=done)
+
  def online_refresh(self):
   if not self.cloud_url or not self.cloud_token:
-   self.c.itemconfigure(self.online_status,text="Entre em uma conta da nuvem para ver jogadores online.")
-   self.c.itemconfigure(self.online_rank,text="CONTA LOCAL / OFFLINE");return
-  self.c.itemconfigure(self.online_status,text="Atualizando dados em segundo plano...")
+   self.c.itemconfigure(self.online_status,text="Entre em uma conta da nuvem para ver jogadores e squads.")
+   self.c.itemconfigure(self.online_rank,text="CONTA LOCAL / OFFLINE")
+   self.c.itemconfigure(self.online_squad,text="SEU SQUAD: faça login para carregar.")
+   return
+  self.c.itemconfigure(self.online_status,text="Atualizando jogadores, amigos e convites...")
   token=self.cloud_token
   def worker():
    try:
@@ -451,15 +691,28 @@ class Game:
     squad=self.cloud_request("GET","/squad",token=token)
     invites=self.cloud_request("GET","/squad/invites",token=token)
     requests=self.cloud_request("GET","/friends/requests",token=token)
-    friends=self.cloud_request("GET","/friends",token=token);err=None
+    friends=self.cloud_request("GET","/friends",token=token)
+    join_requests=self.cloud_request("GET","/squad/requests",token=token)
+    err=None
    except Exception as e:err=e
    def finish():
     if getattr(self,"screen","")!="online":return
     if err:
-     self.c.itemconfigure(self.online_status,text="Falha ao consultar servidor: "+str(err)[:100]);self.c.itemconfigure(self.online_rank,text="SEM CONEXÃO");return
-    sn=squad.get("squad",{}).get("name","sem squad") if squad.get("squad") else "sem squad"
-    self.c.itemconfigure(self.online_status,text=f"🟢 {len(online)} jogadores online • {len(friends)} amigos • Squad: {sn} • Convites: {len(invites)} • Pedidos: {len(requests)}")
-    r=me.get("rank",{});self.c.itemconfigure(self.online_rank,text=self.rank_label(r).upper()+f" • {r.get('points',0)} PONTOS")
+     self.c.itemconfigure(self.online_status,text="Falha ao consultar servidor: "+str(err)[:100])
+     self.c.itemconfigure(self.online_rank,text="SEM CONEXÃO")
+     self.c.itemconfigure(self.online_squad,text="Não foi possível carregar seu squad.")
+     return
+    self.c.itemconfigure(self.online_status,text=f"● {len(online)} JOGADORES ONLINE   •   {len(friends)} AMIGOS   •   {len(invites)} CONVITES   •   {len(requests)} PEDIDOS DE AMIZADE")
+    rank=me.get("rank",{})
+    self.c.itemconfigure(self.online_rank,text=self.rank_label(rank).upper()+f"  •  {rank.get('points',0)} PONTOS")
+    current=squad.get("squad")
+    if current:
+     members=squad.get("members",[])
+     names=", ".join(m.get("username","?") for m in members)
+     label=f"SQUAD: {current.get('name')}  •  LÍDER: {current.get('leader')}  •  {len(members)}/5 MEMBROS  •  {names}"
+    else:label="SEU SQUAD: você ainda não faz parte de um grupo. Crie um ou encontre um com vagas."
+    if join_requests:label+=f"  •  {len(join_requests)} PEDIDO(S) PARA SEU SQUAD"
+    self.c.itemconfigure(self.online_squad,text=label)
    try:self.root.after(0,finish)
    except Exception:pass
   threading.Thread(target=worker,daemon=True).start()
@@ -614,54 +867,8 @@ class Game:
   if not self.cloud_token:
    self.c.itemconfigure(self.online_status,text="Entre com uma conta da nuvem primeiro.");return
   self.cloud_async("POST","/ranked/leave",callback=lambda r,e:self.c.itemconfigure(self.online_status,text=("Você saiu da fila." if not e else "Erro: "+str(e)[:90])))
- def squad_create_dialog(self):
-  if not self.cloud_token:
-   self.c.itemconfigure(self.online_status,text="Configure o servidor e entre com uma conta da nuvem.");return
-  name=simpledialog.askstring("Criar squad","Nome do seu squad:",parent=self.root)
-  if not name:return
-  try:
-   r=self.cloud_request("POST","/squad/create",{"name":name},self.cloud_token)
-   self.c.itemconfigure(self.online_status,text=f"Squad {r['name']} criado! ID: {r['squad_id']}")
-  except Exception as e:self.c.itemconfigure(self.online_status,text="Não foi possível criar squad: "+str(e)[:90])
- def squad_invite_dialog(self):
-  if not self.cloud_token:
-   self.c.itemconfigure(self.online_status,text="Entre com uma conta da nuvem primeiro.");return
-  name=simpledialog.askstring("Convidar jogador","Nome exato do jogador:",parent=self.root)
-  if not name:return
-  try:
-   self.cloud_request("POST","/squad/invite",{"username":name},self.cloud_token)
-   self.c.itemconfigure(self.online_status,text="Convite de squad enviado para "+name+".")
-  except Exception as e:self.c.itemconfigure(self.online_status,text="Não foi possível convidar: "+str(e)[:90])
  def friend_add_dialog(self):
   self.players_search_dialog()
- def squad_accept_dialog(self):
-  if not self.cloud_token:
-   self.c.itemconfigure(self.online_status,text="Entre com uma conta da nuvem primeiro.");return
-  try:
-   invites=self.cloud_request("GET","/squad/invites",token=self.cloud_token)
-   if not invites:
-    self.c.itemconfigure(self.online_status,text="Você não tem convites de squad pendentes.");return
-   options="\n".join(f"{x['id']} — {x['name']} (de {x['sender']})" for x in invites)
-   chosen=simpledialog.askstring("Convites recebidos","Copie o ID do convite para aceitar:\n"+options,parent=self.root)
-   if not chosen:return
-   self.cloud_request("POST","/squad/accept",{"invite_id":chosen.strip()},self.cloud_token)
-   self.c.itemconfigure(self.online_status,text="Você entrou no squad!")
-   self.online_refresh()
-  except Exception as e:self.c.itemconfigure(self.online_status,text="Não foi possível aceitar: "+str(e)[:90])
- def friend_accept_dialog(self):
-  if not self.cloud_token:
-   self.c.itemconfigure(self.online_status,text="Entre com uma conta da nuvem primeiro.");return
-  try:
-   requests=self.cloud_request("GET","/friends/requests",token=self.cloud_token)
-   if not requests:
-    self.c.itemconfigure(self.online_status,text="Você não tem pedidos de amizade pendentes.");return
-   names=", ".join(x["username"] for x in requests)
-   name=simpledialog.askstring("Pedidos de amizade","Digite o nome exato para aceitar:\n"+names,parent=self.root)
-   if not name:return
-   self.cloud_request("POST","/friends/accept",{"username":name.strip()},self.cloud_token)
-   self.c.itemconfigure(self.online_status,text="Agora você e "+name+" são amigos!")
-   self.online_refresh()
-  except Exception as e:self.c.itemconfigure(self.online_status,text="Não foi possível aceitar: "+str(e)[:90])
  def player_profile_dialog(self):
   self.players_search_dialog()
 
@@ -848,22 +1055,26 @@ class Game:
    c.create_window(820,585,window=self.btn("VOLTAR AO LOBBY",lambda:self.menu("lobby")),width=190,height=34)
    self.load_global_tops()
   elif screen=="online":
-   self.panel(55,100,945,600,"#1b2340","#786df0")
-   c.create_text(85,132,text="CENTRAL ONLINE",anchor="w",font=("Arial",20,"bold"),fill="#edf3ff")
-   c.create_text(85,170,text="RANQUEADA • SQUADS • AMIGOS • PERFIS",anchor="w",font=("Arial",10,"bold"),fill="#7ce7ff")
-   self.online_status=c.create_text(500,250,text="Verificando conexão...",font=("Arial",13,"bold"),fill="#dce7ff",width=780)
-   self.online_rank=c.create_text(500,315,text="PATENTE: --",font=("Arial",22,"bold"),fill="#ffe17b")
-   c.create_window(245,405,window=self.btn("↻ ATUALIZAR ONLINE",self.online_refresh),width=220,height=42)
-   c.create_window(500,405,window=self.btn("🏆 BUSCAR RANQUEADA",self.ranked_queue),width=220,height=42)
-   c.create_window(755,405,window=self.btn("SAIR DA FILA",self.ranked_leave),width=180,height=42)
-   c.create_window(180,475,window=self.btn("+ CRIAR SQUAD",self.squad_create_dialog),width=175,height=40)
-   c.create_window(390,475,window=self.btn("CONVIDAR PRO SQUAD",self.squad_invite_dialog),width=190,height=40)
-   c.create_window(610,475,window=self.btn("🔎 PESQUISAR JOGADOR",self.players_search_dialog),width=190,height=40)
-   c.create_window(820,475,window=self.btn("ACEITAR CONVITE",self.squad_accept_dialog),width=180,height=40)
-   c.create_window(330,525,window=self.btn("🔎 PESQUISAR / VER PERFIL",self.players_search_dialog),width=230,height=34)
-   c.create_window(670,525,window=self.btn("ACEITAR AMIZADE",self.friend_accept_dialog),width=230,height=34)
-   c.create_text(500,558,text="Ranqueada 1v1 online: somente dois jogadores reais, sem bots. WASD/setas para mover, clique para chutar.",font=("Arial",8),fill="#b8c6e8",width=800)
-   c.create_window(500,585,window=self.btn("VOLTAR AO LOBBY",lambda:self.menu("lobby")),width=190,height=28)
+   self.panel(45,94,955,612,"#17213b","#5d7bb0")
+   c.create_text(78,128,text="CENTRAL SOCIAL",anchor="w",font=("Arial",21,"bold"),fill="#f2f6ff")
+   c.create_text(78,157,text="JOGADORES  •  AMIGOS  •  SQUADS  •  CONVITES",anchor="w",font=("Arial",9,"bold"),fill="#8feaff")
+   self.online_status=c.create_text(500,205,text="Conectando à comunidade...",font=("Arial",10,"bold"),fill="#dce7ff",width=820)
+   self.online_rank=c.create_text(500,245,text="PATENTE: --",font=("Arial",15,"bold"),fill="#ffe17b")
+   self.online_squad=c.create_text(500,292,text="SEU SQUAD: carregando...",font=("Arial",10,"bold"),fill="#a7f2bd",width=850)
+   cards=[
+    ("＋ CRIAR SQUAD",self.squad_create_dialog,165,370),
+    ("⌕ BUSCAR SQUAD",self.squad_search_dialog,385,370),
+    ("CONVIDAR JOGADOR",self.squad_invite_dialog,605,370),
+    ("CONVITES RECEBIDOS",self.squad_accept_dialog,825,370),
+    ("PEDIDOS DO SQUAD",self.squad_requests_dialog,165,445),
+    ("PEDIDOS DE AMIZADE",self.friend_accept_dialog,385,445),
+    ("BUSCAR PERFIL",self.players_search_dialog,605,445),
+    ("SAIR DO SQUAD",self.leave_squad,825,445)]
+   for label,fn,x,y in cards:c.create_window(x,y,window=self.btn(label,fn),width=190,height=44)
+   c.create_window(180,515,window=self.btn("MEUS AMIGOS",self.friends_list_dialog),width=190,height=38)
+   c.create_window(500,515,window=self.btn("ATUALIZAR CENTRAL",self.online_refresh),width=220,height=38)
+   c.create_window(820,515,window=self.btn("🏆 MINHA RANQUEADA",lambda:self.menu("ranked")),width=190,height=38)
+   c.create_window(500,580,window=self.btn("VOLTAR AO LOBBY",lambda:self.menu("lobby")),width=210,height=34)
    self.online_refresh()
   elif screen=="ranked":
    self.panel(90,105,910,585,"#1b2340","#786df0")
@@ -954,34 +1165,9 @@ class Game:
     c.create_window(500,585,window=self.btn("RESGATAR PRÓXIMA RECOMPENSA",self.claim_pass),width=300,height=34)
     c.create_window(880,585,window=self.btn("VOLTAR",lambda:self.menu("lobby")),width=120,height=34)
   elif screen=="shop":
-   p=self.default_profile();self.panel(40,100,960,600,"#1b2340","#786df0")
-   c.create_text(65,130,text="LOJA DE DRIBLES",anchor="w",font=("Arial",18,"bold"),fill="#edf3ff")
-   c.create_text(65,160,text=f"Moedas: {p['coins']}     Rubis: {p['rubies']}   •   Dribles novos mudam a animação!",anchor="w",font=("Arial",10,"bold"),fill="#7ce7ff")
-   for i,name in enumerate(self.DRIBBLES):
-    x=70+(i%3)*300;y=205+(i//3)*55
-    owned=name in p["owned_dribbles"]
-    c.create_text(x,y,text=name+("  ✓" if owned else ""),anchor="w",font=("Arial",11,"bold"),fill="#8de9ff" if owned else "white")
-    if not owned:
-     c.create_window(x+185,y,window=self.btn("500 🪙",lambda n=name:self.buy_dribble(n,"coins")),width=90,height=27)
-     c.create_window(x+185,y+27,window=self.btn("3 ♦",lambda n=name:self.buy_dribble(n,"rubies")),width=90,height=24)
-   c.create_window(500,565,window=self.btn("VOLTAR AO LOBBY",lambda:self.menu("lobby")),width=220,height=36)
+   self.render_scroll_store("dribbles")
   elif screen=="celebrations":
-   p=self.default_profile();self.panel(45,100,955,600,"#1b2340","#786df0")
-   c.create_text(75,130,text="LOJA DE COMEMORAÇÕES",anchor="w",font=("Arial",19,"bold"),fill="#edf3ff")
-   c.create_text(75,160,text="Equipe uma comemoração; aperte X durante os 10 segundos após marcar!",anchor="w",font=("Arial",10,"bold"),fill="#7ce7ff")
-   owned=p.setdefault("owned_celebrations",["Clássica"]);p.setdefault("celebration","Clássica")
-   for i,name in enumerate(self.CELEBRATIONS):
-    x=90+(i%3)*300;y=220+(i//3)*105
-    c.create_rectangle(x-12,y-25,x+265,y+62,fill="#202849",outline="#52618d",width=2)
-    c.create_text(x,y-8,text=self.CELEBRATION_SYMBOLS[name]+"  "+name,anchor="w",font=("Arial",12,"bold"),fill="#fff0a0")
-    if name in owned:
-     label="EQUIPADA" if p["celebration"]==name else "EQUIPAR"
-     c.create_window(x+195,y+27,window=self.btn(label,lambda n=name:self.equip_celebration(n)),width=115,height=28)
-    else:
-     c.create_window(x+195,y+5,window=self.btn("300 MOEDAS",lambda n=name:self.buy_celebration(n,"coins")),width=105,height=27)
-     c.create_window(x+195,y+36,window=self.btn("2 RUBIS",lambda n=name:self.buy_celebration(n,"rubies")),width=105,height=25)
-   c.create_text(75,535,text=f"Moedas: {p['coins']}   •   Rubis: {p['rubies']}   •   Equipada: {p['celebration']}",anchor="w",font=("Arial",10,"bold"),fill="#ffdf83")
-   c.create_window(500,575,window=self.btn("VOLTAR AO LOBBY",lambda:self.menu("lobby")),width=220,height=34)
+   self.render_scroll_store("celebrations")
   elif screen=="roulette":
    p=self.default_profile();self.panel(110,105,890,600,"#1b2340","#786df0")
    c.create_text(500,145,text="🎰 ROLETA DA SORTE",font=("Arial",22,"bold"),fill="#edf3ff")
@@ -1093,8 +1279,9 @@ class Game:
   else:
    c.create_window(340,580,window=self.btn("＋ ADICIONAR AMIGO",lambda:self.add_friend_from_profile(username)),width=210,height=34)
    c.create_window(700,580,window=self.btn("VOLTAR",lambda:self.menu("online")),width=160,height=34)
+
  def add_friend_from_profile(self,name):
-  self.cloud_async("POST","/friends/add",{"username":name},lambda r,e:messagebox.showinfo("Amizade","Pedido enviado!" if not e else str(e),parent=self.root))
+  self.cloud_async("POST","/friends/add",{"username":name},callback=lambda r,e:messagebox.showinfo("Amizade","Pedido enviado para "+name+"!" if not e else str(e),parent=self.root))
  def lobby_ping_refresh(self):
   if getattr(self,"screen","")!="lobby" or not self.cloud_url:return
   def worker():
@@ -1750,10 +1937,20 @@ class Game:
   k=e.keysym.lower();self.keys.discard(k)
   if k==self.keybinds.get("shoot","f") and self.running and self.charging and not self.paused:
    self.charging=False;self.shoot()
+
+ def return_to_player(self):
+  if not getattr(self,"user_is_goalkeeper",False):return
+  self.user_is_goalkeeper=False;self.is_goalkeeper=False;self.temporary_goalkeeper=False
+  self.active=3
+  actor=self.ps[self.active];actor.x=max(300,min(700,actor.x));actor.y=325;actor.vx=0.;actor.vy=0.
+  self.keys.clear();self.toast="VOCÊ VOLTOU A SER JOGADOR!";self.toast_t=1.5
+
  def press(self,e):
   if getattr(self,"ranked_game",False):
    self.ranked_charging=True;self.ranked_charge=0.;return
   if self.running and not self.paused:
+   if getattr(self,"user_is_goalkeeper",False) and 810<=e.x<=980 and 565<=e.y<=605:
+    self.return_to_player();return
    if 810<=e.x<=980 and 565<=e.y<=605:
     self.request_ball();return
    self.charging=True;self.charge=0
@@ -1909,6 +2106,13 @@ class Game:
     if threats and p.ai_dribble_cd<=0:
      threat=min(threats,key=lambda q:math.hypot(q.x-p.x,q.y-p.y));dx=(p.x-threat.x);dy=(p.y-threat.y);nn=math.hypot(dx,dy) or 1
      dx/=nn;dy/=nn;p.ai_dribble_t=.62;p.ai_dribble_cd=2.6;p.dribble_guard=.58;p.ai_style=random.choice(self.DRIBBLES);p.vx+=dx*175+ (170 if p.t==0 else -170);p.vy+=dy*145
+    keeper_challenge=bool(getattr(self,"user_is_goalkeeper",False) and p.t==1)
+    if keeper_challenge and p.x<620 and getattr(p,"ai_shot_cd",0.)<=0:
+     target_keeper=self.ps[0]
+     target_y=max(130,min(520,target_keeper.y+random.uniform(-58,58)))
+     self.kick(p,105-p.x,target_y-p.y,random.uniform(500,610))
+     p.ai_shot_cd=random.uniform(2.0,3.1)
+     continue
     if (p.t==1 and p.x<410) or (p.t==0 and p.x>590):
      self.kick(p,1 if p.t==0 else -1,325-p.y,500);continue
    elif o is not None and o.t!=p.t:
@@ -2031,7 +2235,7 @@ class Game:
   if self.playtime_save_t>=15.:self.playtime_save_t=0.;self.save()
   self.tackle_cd=max(0.,self.tackle_cd-dt);self.dribble_cd=max(0.,self.dribble_cd-dt);self.slide_t=max(0.,self.slide_t-dt);self.dribble_t=max(0.,self.dribble_t-dt);self.gk_action_t=max(0.,getattr(self,"gk_action_t",0.)-dt);self.emote_t=max(0.,getattr(self,"emote_t",0.)-dt)
   for actor in self.ps:
-   actor.ai_tackle_t=max(0.,actor.ai_tackle_t-dt);actor.ai_tackle_cd=max(0.,actor.ai_tackle_cd-dt);actor.ai_dribble_t=max(0.,actor.ai_dribble_t-dt);actor.ai_dribble_cd=max(0.,actor.ai_dribble_cd-dt);actor.dribble_guard=max(0.,actor.dribble_guard-dt);actor.leap_t=max(0.,getattr(actor,"leap_t",0.)-dt)
+   actor.ai_tackle_t=max(0.,actor.ai_tackle_t-dt);actor.ai_tackle_cd=max(0.,actor.ai_tackle_cd-dt);actor.ai_dribble_t=max(0.,actor.ai_dribble_t-dt);actor.ai_dribble_cd=max(0.,actor.ai_dribble_cd-dt);actor.ai_shot_cd=max(0.,getattr(actor,"ai_shot_cd",0.)-dt);actor.dribble_guard=max(0.,actor.dribble_guard-dt);actor.leap_t=max(0.,getattr(actor,"leap_t",0.)-dt)
   if self.clock<=0:
    self.running=False;s=self.stats();s["matches"]+=1
    won=self.score[0]>self.score[1]
@@ -2183,8 +2387,8 @@ class Game:
   c.create_text(232,598,text=f"{int(stamina*100)}%"+("  SPRINT" if getattr(self,"sprint_toggle",False) else ""),anchor="w",font=("Arial",9,"bold"),fill=stamina_color)
   c.create_rectangle(0,610,W,650,fill="#101a17",outline="#8da85f")
   c.create_text(350,630,text="WASD MOVER  •  CLIQUE: CHUTE  •  DIREITO: PASSE  •  E CARRINHO  •  Q DRIBLE  •  GOL: WASD ANDAR / X COMEMORAR",font=("Arial",8,"bold"),fill="#e2f1d0",anchor="w")
-  c.create_rectangle(810,565,980,605,fill="#7ce7ff",outline="#f3ffc0",width=3)
-  c.create_text(895,585,text="PEDIR A BOLA  [C]",font=("Arial",10,"bold"),fill="#142016")
+  c.create_rectangle(810,565,980,605,fill="#ffe17b" if getattr(self,"user_is_goalkeeper",False) else "#7ce7ff",outline="#f3ffc0",width=3)
+  c.create_text(895,585,text="VOLTAR A JOGADOR" if getattr(self,"user_is_goalkeeper",False) else "PEDIR A BOLA  [C]",font=("Arial",9,"bold"),fill="#142016")
   ttxt=f"E CARRINHO {self.tackle_cd:.1f}s" if self.tackle_cd>0 else "E CARRINHO OK"
   dtxt=f"Q DRIBLE {self.dribble_cd:.1f}s" if self.dribble_cd>0 else "Q DRIBLE OK"
   c.create_text(965,621,text=ttxt,font=("Arial",9,"bold"),fill="#ffcf69" if self.tackle_cd>0 else "#c8f27a",anchor="e")
