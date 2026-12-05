@@ -24,6 +24,12 @@ class Player:
 class Game:
  def __init__(self,root):
   self.root=root;root.title("SUPER COPA PIXEL FOOTBALL");root.geometry("1000x650");root.resizable(True,True);root.configure(bg="#101426")
+  self.timer_resolution_active=False
+  if os.name=="nt":
+   try:
+    import ctypes
+    self.timer_resolution_active=ctypes.windll.winmm.timeBeginPeriod(1)==0
+   except Exception:pass
   self.c=tk.Canvas(root,width=W,height=H,highlightthickness=0,bg="#101426");self.c.pack(expand=True)
   self.keys=set();self.mouse=(850,325);self.running=False;self.paused=False;self.last=time.perf_counter();self.fps=0.0;self.fps_frames=0;self.fps_stamp=self.last;self.ping_ms=None;self.display_mode="window";self.user="";self.profiles={};self.cloud_token=None;self.cloud_sync_lock=threading.Lock();self.cloud_config_path=BASE/"cloud_config.json"
   DEFAULT_API_URL="https://supercopa-pixel-api.onrender.com"
@@ -36,8 +42,8 @@ class Game:
   self.settings_path=Path.home()/"supercopa_pixel_settings.json"
   self.login_store_path=Path.home()/".supercopa_pixel_login.json"
   self.settings={"theme":"Neon","ui_scale":100,"show_fps":True,"music_enabled":True,"music_volume":45,"sfx_volume":75,"graphics_quality":"Alta","target_fps":"Ilimitado","particles":True,"camera_shake":True,"camera_zoom":100,"auto_reconnect":True,"aim_assist":False,"colorblind_mode":"Desativado","reduce_motion":False,"large_text":False,"keybinds":{"up":"w","down":"s","left":"a","right":"d","shoot":"f","pass":"v","tackle":"e","dribble":"q","celebrate":"x","request":"c","switch":"tab","sprint":"shift_l"}}
-  try:self.settings.update(json.loads(self.settings_path.read_text(encoding="utf8")))
-  except Exception:pass
+  try:self.settings.update(json.loads(self.settings_path.read_text(encoding="utf-8-sig")))
+  except Exception as e:print("Settings file:",e)
   self.load()
   self.particles=[]
   self.music_path=AS/"music"/"supercopa_original.wav"
@@ -90,7 +96,11 @@ class Game:
   root.bind("<F11>",lambda e:self.set_display_mode("fullscreen"))
   root.bind("<F10>",lambda e:self.set_display_mode("bordered"))
   self.crowd_img=self.build_crowd_image()
-  self.menu("login");self.check_cloud_health();self.tick()
+  self.goal_img=self.build_goal_image()
+  self.menu("login");self.check_cloud_health()
+  # Inicia o relogio so depois de carregar os assets; evita contar o tempo de inicializacao como FPS baixo.
+  self.last=time.perf_counter();self.fps_stamp=self.last;self.fps_frames=0
+  self.root.after(1,self.tick)
  def build_crowd_image(self):
   # Renderiza a arquibancada uma vez em alta resolução e reutiliza como um único sprite.
   scale=1
@@ -127,6 +137,19 @@ class Game:
    d.rectangle((x0*scale,70*scale,x1*scale,76*scale),fill="#71808b")
    d.rectangle((x0*scale,574*scale,x1*scale,580*scale),fill="#71808b")
   img=img.resize((W,H),Image.Resampling.LANCZOS)
+  return ImageTk.PhotoImage(img)
+ def build_goal_image(self):
+  # Redes estaticas sao rasterizadas uma unica vez, em vez de recriar ~50 linhas por frame.
+  img=Image.new("RGBA",(W,H),(0,0,0,0));d=ImageDraw.Draw(img)
+  for gx,inside in ((80,-1),(920,1)):
+   back=gx+inside*104;top,bottom=242,408
+   d.rectangle((min(gx,back),top+5,max(gx,back),bottom-5),fill="#153b32",outline="#a9c7ad",width=2)
+   for yy in range(top+12,bottom-4,12):d.line((back,yy,gx,yy),fill="#9bc3a8",width=2)
+   for xx in range(min(gx,back)+10,max(gx,back),12):d.line((xx,top+5,xx,bottom-5),fill="#9bc3a8",width=2)
+   d.line((gx,top,gx,bottom),fill="#ffffff",width=10)
+   d.line((back,top,gx,top),fill="#ffffff",width=8)
+   d.line((back,bottom,gx,bottom),fill="#ffffff",width=8)
+   d.line((back+inside*3,top+7,back+inside*3,bottom-7),fill="#547d68",width=3)
   return ImageTk.PhotoImage(img)
  def set_display_mode(self,mode):
   self.display_mode=mode
@@ -463,11 +486,6 @@ class Game:
   self.root.after(30000,self.online_heartbeat)
  def ranked_queue(self):
   if not self.cloud_token:
-   self.c.itemconfigure(self.online_status,text="Entre com uma conta da nuvem para entrar na fila.");return
-  self.c.itemconfigure(self.online_status,text="Entrando na fila em segundo plano...")
-  self.cloud_async("POST","/ranked/queue",callback=lambda r,e:self.c.itemconfigure(self.online_status,text=(r.get("message","Você entrou na fila.") if not e else "Erro: "+str(e)[:90])))
- def ranked_queue(self):
-  if not self.cloud_token:
    self.c.itemconfigure(self.online_status,text="Entre na conta online primeiro.");return
   self.ranked_searching=True
   self.c.itemconfigure(self.online_status,text="Buscando adversario real para 1v1...")
@@ -577,7 +595,7 @@ class Game:
   if "pitch" in self.img:c.create_image(0,0,image=self.img["pitch"],anchor="nw")
   else:c.create_rectangle(0,0,W,H,fill="#287b45",outline="")
   for i,q in enumerate(self.ps):
-   self.draw_match_avatar(q,{},self.anim_t*13+i*2)
+   self.draw_match_avatar(q,self.profile() if i==self.active else {},self.anim_t*13+i*2)
    c.create_oval(q.x-18,q.y-25,q.x+18,q.y+25,outline="#f3ff83" if i==self.active else "#ffffff",width=2)
    c.create_text(q.x,q.y-36,text=self.user if i==self.active else self.ranked_opponent,font=("Arial",9,"bold"),fill="white")
   b=self.ball;c.create_oval(b["x"]-9,b["y"]-9,b["x"]+9,b["y"]+9,fill="#fff4d0",outline="#1b2434",width=2)
@@ -1202,18 +1220,33 @@ class Game:
    try:winsound.PlaySound(None,0)
    except Exception:pass
   self.music_playing=False
+ def shutdown(self):
+  self.stop_music()
+  rpc=getattr(self,"discord_presence",None)
+  if rpc:
+   try:rpc.close()
+   except Exception:pass
+  if getattr(self,"timer_resolution_active",False):
+   try:
+    import ctypes
+    ctypes.windll.winmm.timeEndPeriod(1)
+   except Exception:pass
+   self.timer_resolution_active=False
  def apply_audio(self):
   if self.settings.get("music_enabled",True):self.start_music()
   else:self.stop_music()
  def spawn_particles(self,x,y,count=48):
   if not self.settings.get("particles",True) or self.settings.get("reduce_motion",False):return
   # Evita picos: gols antigos pediam até 500 partículas de uma só vez.
-  count=max(0,min(24,int(count)))
+  quality=str(self.settings.get("graphics_quality","Alta")).lower()
+  limits={"baixa":12,"media":24,"alta":42,"maxima":60}
+  particle_limit=limits.get(quality,42)
+  count=max(0,min(particle_limit,int(count)))
   colors=["#7ce7ff","#fff49a","#ff70d6","#9eff9a","#ffffff","#ff9c65"]
   for _ in range(count):
    a=random.random()*math.tau;speed=random.uniform(45,260);life=random.uniform(.45,1.35)
    self.particles.append([x,y,math.cos(a)*speed,math.sin(a)*speed,life,life,random.choice(colors),random.randint(2,5)])
-  self.particles=self.particles[-42:]
+  self.particles=self.particles[-particle_limit:]
  def update_particles(self,dt):
   alive=[]
   for q in self.particles:
@@ -1489,59 +1522,6 @@ class Game:
   else:c.create_arc(x-29,y-75,x+29,y-25,start=0,extent=180,fill=hair_colors.get(hair,"#171717"),outline="")
   if self.accessory_slot(acc)!="back":
    self.draw_accessory(x,y,acc,acc_icon,angle)
- def draw_match_avatar(self,q,p,frame=0,bob=0):
-  c=self.c;x,y=q.x,q.y
-  speed=math.hypot(q.vx,q.vy)
-  if speed>18:
-   # Four views follow the actual movement vector, not the old fixed side sprite.
-   if abs(q.vx)>abs(q.vy)*1.15:direction=1 if q.vx>0 else 3
-   else:direction=2 if q.vy>0 else 0
-  else:direction=0 if q.t==0 else 2
-  side=direction in (1,3);back=direction==2
-  phase=(frame%4);stride=(-1,1,-1,1)[phase] if speed>18 else 0
-  team_color="#35a9ff" if q.t==0 else "#ef5368"
-  shirt_colors={"Padrão":team_color,"Preta":"#171717","Branca":"#eeeeee","Vermelha":"#d62e42","Azul":"#1766c9","Verde":"#17884e","Roxa":"#813fc2","Dourada":"#d7a72f","Neon":"#a4ee45"}
-  skin="#d49b70";shirt=shirt_colors.get(p.get("shirt","Padrão"),team_color)
-  hair_colors={"Curto Preto":"#171717","Moicano":"#202020","Degradê":"#272727","Cacheado":"#3a2417","Espetado":"#202020","Franja":"#291c18","Longo":"#241812","Rosa Neon":"#ff55bb","Azul Neon":"#37c8ff","Loiro":"#e8c85a","Branco":"#e8eeee","Vermelho":"#c52b32"}
-  # Draw back-mounted items first so the torso naturally covers their straps/edges.
-  acc=p.get("accessory","Sem acessório");icon=self.acc_match_imgs.get(acc)
-  if icon and self.accessory_slot(acc)=="back":
-   if direction in (0,2):ax,ay=x,y-1
-   elif direction==1:ax,ay=x-8,y-1
-   else:ax,ay=x+8,y-1
-   c.create_image(ax,ay,image=icon)
-  # Shadow and animated legs/arms: the limbs alternate every frame.
-  c.create_oval(x-10,y+9,x+10,y+14,fill="#17251d",outline="")
-  leg_a=-stride*3;leg_b=stride*3
-  c.create_line(x-3,y+3,x-4+leg_a,y+11,fill="#263344",width=4,capstyle="round")
-  c.create_line(x+3,y+3,x+4+leg_b,y+11,fill="#263344",width=4,capstyle="round")
-  c.create_line(x-6+leg_a,y+11,x-2+leg_a,y+12,fill="#e7eaf1",width=3)
-  c.create_line(x+2+leg_b,y+11,x+6+leg_b,y+12,fill="#e7eaf1",width=3)
-  if side:
-   armx=-1 if direction==3 else 1
-   c.create_line(x+armx*5,y-1,x+armx*(9+stride),y+5,fill=skin,width=4,capstyle="round")
-   c.create_polygon(x-5,y-7,x+5,y-7,x+7,y+4,x-6,y+4,fill=shirt,outline="#dce9c7",width=1)
-   c.create_oval(x-4,y-17,x+5,y-7,fill=skin,outline="#f0c49c",width=1)
-   c.create_line(x-armx*5,y-1,x-armx*7,y+6,fill=skin,width=3,capstyle="round")
-  else:
-   c.create_line(x-5,y-1,x-8-stride,y+5,fill=skin,width=4,capstyle="round")
-   c.create_line(x+5,y-1,x+8+stride,y+5,fill=skin,width=4,capstyle="round")
-   c.create_polygon(x-7,y-7,x+7,y-7,x+8,y+5,x-8,y+5,fill=shirt,outline="#dce9c7",width=1)
-   c.create_oval(x-5,y-19,x+5,y-8,fill=skin,outline="#f0c49c",width=1)
-  # Hair follows the facing direction; rear view exposes the back of the head.
-  hair=self.hair_match_imgs.get(p.get("hair","Curto Preto"))
-  if hair:c.create_image(x,y-17,image=hair)
-  else:c.create_arc(x-6,y-22,x+6,y-10,start=0,extent=180,fill=hair_colors.get(p.get("hair"),"#171717"),outline="")
-  if icon:
-   slot=self.accessory_slot(acc)
-   if slot=="back":pass
-   elif slot=="head":c.create_image(x,y-24,image=icon)
-   elif slot=="face":c.create_image(x,y-14,image=icon)
-   elif slot=="neck":c.create_image(x,y-5,image=icon)
-   elif slot=="shoulder":c.create_image(x-8 if direction!=1 else x+8,y-4,image=icon)
-   elif slot in ("hands","wrist"):c.create_image(x+(9 if direction!=3 else -9),y+6,image=icon)
-   elif slot=="pet":c.create_image(x+13,y+9,image=icon)
-   elif slot=="effect":c.create_image(x,y+2,image=icon)
  def draw_match_accessory(self,q,icon,name,angle,bob=0):
   if not icon or name=="Sem acessório":return
   c=self.c;slot=self.accessory_slot(name);x,y=q.x,q.y
@@ -1558,17 +1538,17 @@ class Game:
   elif slot=="effect":c.create_image(x,y+1,image=icon)
  def draw_match_avatar(self,q,moving,phase):
   c=self.c
-  speed=math.hypot(q.vx,q.vy)
-  if speed>18:
+  speed=math.hypot(q.vx,q.vy);is_moving=speed>18
+  if is_moving:
    if abs(q.vx)>abs(q.vy): q.facing=1 if q.vx>0 else 3
    else: q.facing=0 if q.vy>0 else 2
   angle=getattr(q,"facing",0)
-  swing=math.sin(phase)*(8 if moving else 1)
-  bob=abs(math.sin(phase))*2 if moving else 0
+  swing=math.sin(phase)*(8 if is_moving else 1)
+  bob=abs(math.sin(phase))*2 if is_moving else 0
   team_color="#248bd1" if q.t==0 else "#d83c4c"
   dark="#14517d" if q.t==0 else "#812330"
   skin="#d49b70"
-  prof=self.profile() if q is self.ps[self.active] else {}
+  prof=moving if q is self.ps[self.active] and isinstance(moving,dict) else {}
   shirt=prof.get("shirt","Padrão") if prof else "Padrão"
   shirt_colors={"Padrão":"#248bd1","Preta":"#171717","Branca":"#eeeeee","Vermelha":"#d62e42","Azul":"#1766c9","Verde":"#17884e","Roxa":"#813fc2","Dourada":"#d7a72f","Neon":"#a4ee45"}
   torso=shirt_colors.get(shirt,team_color) if prof else team_color
@@ -2120,22 +2100,9 @@ class Game:
   c=self.c;c.delete("all")
   if "pitch" in self.img:c.create_image(0,0,image=self.img["pitch"],anchor="nw")
   else:c.create_rectangle(0,0,W,H,fill="#287b45",outline="")
-  # Arquibancadas laterais com torcedores em movimento, fora das quatro linhas.
-  c.create_rectangle(0,70,80,580,fill="#17232c",outline="#394b58",width=2)
-  c.create_rectangle(920,70,1000,580,fill="#17232c",outline="#394b58",width=2)
-  # Torcida pixel-art pré-renderizada: um único sprite, sem dezenas de itens por frame.
+  # Torcida e redes sao sprites estaticos: apenas duas imagens por quadro.
   if getattr(self,"crowd_img",None):c.create_image(0,0,image=self.crowd_img,anchor="nw")
-  # Redesigned goals: open center, visible net, posts and crossbars.
-  for gx,inside in ((80,-1),(920,1)):
-   back=gx+inside*104
-   top,bottom=242,408
-   c.create_rectangle(min(gx,back),top+5,max(gx,back),bottom-5,fill="#153b32",outline="#a9c7ad",width=2)
-   for yy in range(top+12,bottom-4,12):c.create_line(back,yy,gx,yy,fill="#9bc3a8",width=2)
-   for xx in range(min(gx,back)+10,max(gx,back),12):c.create_line(xx,top+5,xx,bottom-5,fill="#9bc3a8",width=2)
-   c.create_line(gx,top,gx,bottom,fill="#ffffff",width=10,capstyle="round")
-   c.create_line(back,top,gx,top,fill="#ffffff",width=8,capstyle="round")
-   c.create_line(back,bottom,gx,bottom,fill="#ffffff",width=8,capstyle="round")
-   c.create_line(back+inside*3,top+7,back+inside*3,bottom-7,fill="#547d68",width=3)
+  if getattr(self,"goal_img",None):c.create_image(0,0,image=self.goal_img,anchor="nw")
   # The supplied usar3 texture already contains the complete pitch markings.
   # As traves e areas de gol ja estao na textura pitch.png; nao cobrir com blocos.
   for q in sorted(self.ps,key=lambda a:a.y):
@@ -2278,9 +2245,14 @@ class Game:
   self.update_discord_presence()
   limit=str(self.settings.get("target_fps","60"))
   if limit=="Ilimitado":limit="60"
-  delay=max(1,int(1000/max(30,min(60,int(limit)))))
+  target_fps=max(30,min(60,int(limit)))
+  # Compensa o tempo gasto no update/render. Antes, o jogo esperava 16 ms DEPOIS
+  # de desenhar, somando renderizacao + espera e derrubando 60 FPS para ~40.
+  frame_budget=1000.0/target_fps
+  frame_work_ms=(time.perf_counter()-now)*1000.0
+  delay=max(1,int(frame_budget-frame_work_ms))
   self.root.after(delay,self.tick)
 if __name__=="__main__":
  root=tk.Tk();game=Game(root)
- root.protocol("WM_DELETE_WINDOW",lambda:(game.stop_music(),root.destroy()))
+ root.protocol("WM_DELETE_WINDOW",lambda:(game.shutdown(),root.destroy()))
  root.mainloop()
