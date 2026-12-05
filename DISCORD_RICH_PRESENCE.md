@@ -1,35 +1,33 @@
-# Discord Rich Presence — Supercopa Pixel
+# Discord Rich Presence — Supercopa Pixel 4.3.0
 
-O jogo usa o Discord Rich Presence para aparecer no perfil como **Jogando Supercopa Pixel**.
+A atividade do Discord agora mostra o logo principal e a patente ranqueada.
 
-## Dados do aplicativo
-- Application ID: `1578180953866506280`
-- A chave pública informada não é usada pelo Rich Presence.
-- Não é necessário token de bot. Nunca coloque token de bot dentro do jogo ou compartilhe esse segredo.
+## Chaves de imagens do Discord Developer Portal
 
-## Preparar o Discord Developer Portal
-1. Abra https://discord.com/developers/applications e entre na conta que criou o aplicativo.
-2. Abra o aplicativo cujo Application ID é `1578180953866506280`.
-3. Em **General Information**, confira se o Application ID corresponde exatamente ao número acima.
-4. O Discord para computador precisa estar instalado e aberto na mesma máquina em que o Supercopa Pixel estiver rodando.
-5. Em **Rich Presence / Art Assets** (se essa seção estiver disponível), você pode enviar imagens para usar como ícones grandes e pequenos. O jogo, nesta versão, funciona sem imagens personalizadas.
+No aplicativo com Application ID `1578180953866506280`, abra **Rich Presence → Art Assets** e cadastre:
 
-## Como deixar aparecendo como online / jogando
-1. Abra o Discord para computador e faça login.
-2. Nas configurações do Discord, em **Activity Privacy**, habilite a opção para compartilhar sua atividade atual.
-3. Feche e abra o Supercopa Pixel pelo arquivo `JOGAR.bat`.
-4. O status deve mostrar **Jogando Supercopa Pixel**. No lobby mostra que está no lobby; durante a partida mostra que está jogando; durante o gol mostra que está comemorando.
-5. Se não aparecer, confirme que o Discord Desktop está aberto (o Discord no navegador não oferece o mesmo IPC local), que o Application ID está correto e que o jogo foi iniciado depois do Discord.
+| Arquivo local em assets | Chave (nome do asset) | Uso |
+|---|---|---|
+| `supercopapixel2.png` | `supercopapixel2` | Logo grande |
+| `rank_bronze.png` | `rank_bronze` | Insígnia Bronze |
+| `rank_prata.png` | `rank_prata` | Insígnia Prata |
+| `rank_ouro.png` | `rank_ouro` | Insígnia Ouro |
+| `rank_platina.png` | `rank_platina` | Insígnia Platina |
+| `rank_diamante.png` | `rank_diamante` | Insígnia Diamante |
+| `rank_elite.png` | `rank_elite` | Insígnia Elite |
 
-## Instalação da dependência
-Na pasta do jogo, abra o CMD e execute:
-```bat
-python -m pip install -r requirements-desktop.txt
-```
-Depois abra `JOGAR.bat`.
+O código usa a chave sem a extensão `.png`. O Discord não recebe imagens locais automaticamente: cada arquivo precisa ser enviado uma vez no Developer Portal com a chave indicada.
 
-## Importante
-- Isso é **Rich Presence do jogador**, não a presença de um bot dentro de um servidor. A atividade aparece na conta Discord da pessoa que está jogando.
-- O bot não precisa ficar hospedado para o Rich Presence funcionar; o Discord Desktop e o jogo precisam estar abertos no mesmo PC.
-- A chave pública é usada em verificações de assinatura de interações HTTP de bots, não nesta integração.
-- Não compartilhe o token do bot. Se ele for publicado por engano, regenere-o no Developer Portal.
+## O que aparece na atividade
+
+- Logo Supercopa Pixel como imagem grande.
+- Insígnia da patente atual como imagem pequena.
+- Nome da patente e divisão (ex.: Bronze I).
+- Pontos atuais e quantos faltam para a próxima divisão/patente.
+- Atualização dos dados da nuvem a cada 60 segundos.
+
+## Requisitos
+
+- Discord Desktop aberto e atividade compartilhada habilitada.
+- Application ID: `1578180953866506280`.
+- Não é necessário token de bot.

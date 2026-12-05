@@ -1,6 +1,11 @@
 # SuperCopa Pixel
 
-## Vers?o 4.2.0
+## Versão 4.3.0
+- Novo logo Supercopa Pixel 2 aplicado ao ícone da janela.
+- Discord Rich Presence mostra patente e divisão, pontos atuais e progresso até a próxima divisão/patente.
+- Insígnias visuais geradas para Bronze, Prata, Ouro, Platina, Diamante e Elite; envie-as como assets do Rich Presence no Developer Portal.
+
+## Versão 4.2.0
 - Central de notifica??es no lobby para presentes do OWNER, pedidos de amizade e convites/pedidos de squad.
 - Presentes do OWNER agora ficam pendentes at? o jogador clicar em RESGATAR.
 - Novas ins?gnias especiais: vencer o OWNER em ranqueada 1v1, fazer parte do squad liderado pelo OWNER e ter o OWNER como amigo.

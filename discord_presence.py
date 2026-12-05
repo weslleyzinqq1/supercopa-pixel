@@ -19,8 +19,8 @@ class DiscordPresence:
         if not self.thread.is_alive():
             self.thread.start()
 
-    def set_activity(self, details, state):
-        item = (str(details)[:128], str(state)[:128])
+    def set_activity(self, details, state, rank_key=None, rank_text=None):
+        item = (str(details)[:128], str(state)[:128], str(rank_key or "rank_unranked")[:64], str(rank_text or "Sem patente")[:128])
         try:
             while True:
                 self.pending.get_nowait()
@@ -46,13 +46,13 @@ class DiscordPresence:
                     self.rpc.connect()
                     print("Discord Rich Presence conectado.")
                     if current:
-                        self.rpc.update(details=current[0], state=current[1])
+                        self.rpc.update(details=current[0], state=current[1], large_image="supercopapixel2", large_text="Supercopa Pixel", small_image=current[2], small_text=current[3])
                 try:
                     item = self.pending.get(timeout=10)
                 except queue.Empty:
                     continue
                 if item != current:
-                    self.rpc.update(details=item[0], state=item[1])
+                    self.rpc.update(details=item[0], state=item[1], large_image="supercopapixel2", large_text="Supercopa Pixel", small_image=item[2], small_text=item[3])
                     current = item
             except Exception as exc:
                 print("Discord Rich Presence reconectando:", exc)
