@@ -1,3 +1,11 @@
+## v4.4.6 — Fila humana ativa e bola sem rollback (2026-12-05)
+
+- Ranqueada só pareia com outra conta que esteja procurando partida ativamente; fila expirada não entra no pareamento.
+- Jogadores precisam ter heartbeat recente, e perfis marcados como bot/NPC são excluídos.
+- Cliente não aplica snapshots atrasados sobre a bola que ele próprio está controlando.
+- Transição da posse do lado B para bola livre agora é sincronizada corretamente.
+- API 1.10.4.
+
 ## v4.4.5 — Fila humana e bola sincronizada (2026-12-05)
 
 - Ranqueada só encontra adversários humanos com conta ativa e presença recente; nunca completa a fila com bots.

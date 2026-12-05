@@ -229,7 +229,7 @@ class SquadJoinAccept(BaseModel):
     username:str=Field(min_length=3,max_length=16)
 
 @app.get("/health")
-def health(): return {"ok":True,"service":"Supercopa Pixel Cloud","version":"1.10.3","game_version":"4.4.5","ranks":RANKS}
+def health(): return {"ok":True,"service":"Supercopa Pixel Cloud","version":"1.10.4","game_version":"4.4.6","ranks":RANKS}
 @app.post("/register")
 def register(data:Credentials):
     salt=secrets.token_hex(16); hashed=pw_hash(data.password,salt); pid="SC-"+secrets.token_hex(4).upper()
@@ -653,6 +653,8 @@ def _ranked_try_match(c,u,enqueue=False):
           AND COALESCE(LOWER(op.role),'player') NOT IN ('bot','npc','system')
           AND LOWER(op.username) NOT IN ('bot','supercopa_bot','npc','cpu','ia')
           AND LOWER(op.username) !~ '^(bot|cpu|npc|ia|ai)[_-]?'
+          AND COALESCE(op.profile->>'is_bot','false')<>'true'
+          AND COALESCE(op.profile->>'bot','false')<>'true'
         ORDER BY m.created_at DESC LIMIT 1""",(u,u,u)).fetchone()
     if active:
         active_opponent=active["player_b"] if active["player_a"]==u else active["player_a"]
@@ -665,21 +667,27 @@ def _ranked_try_match(c,u,enqueue=False):
             return {"queued":False,"match_found":active["status"]=="playing","match_id":active["id"],"opponent":active_opponent,"side":"a" if active["player_a"]==u else "b","message":"Partida 1v1 encontrada!"}
     if enqueue:
         c.execute("INSERT INTO ranked_queue(username,rank_points,queued_at) VALUES(%s,%s,%s) ON CONFLICT(username) DO UPDATE SET rank_points=EXCLUDED.rank_points,queued_at=EXCLUDED.queued_at",(u,me["rank_points"],now))
+    else:
+        # Só continua elegível quem ainda está consultando a fila ativamente.
+        c.execute("UPDATE ranked_queue SET queued_at=%s,rank_points=%s WHERE username=%s",(now,me["rank_points"],u))
     queued=c.execute("SELECT 1 FROM ranked_queue WHERE username=%s",(u,)).fetchone()
     if not queued:
         return {"queued":False,"match_found":False}
     opponent=c.execute("""SELECT q.username,q.rank_points,p.role
         FROM ranked_queue q JOIN players p ON p.username=q.username
         WHERE q.username<>%s
+          AND q.queued_at>%s
           AND COALESCE(p.last_seen,0)>%s
           AND LOWER(q.username) NOT IN ('bot','supercopa_bot','npc','cpu','ia')
           AND LOWER(q.username) !~ '^(bot|cpu|npc|ia|ai)[_-]?'
           AND COALESCE(LOWER(p.role),'player') NOT IN ('bot','npc','system')
+          AND COALESCE(p.profile->>'is_bot','false')<>'true'
+          AND COALESCE(p.profile->>'bot','false')<>'true'
           AND (%s='owner' OR p.role='owner' OR ABS(q.rank_points-%s)<=250)
         ORDER BY CASE WHEN %s='owner' OR p.role='owner' THEN 0 ELSE 1 END,
                  ABS(q.rank_points-%s),q.queued_at
         LIMIT 1 FOR UPDATE OF q SKIP LOCKED""",
-        (u,now-90,me["role"],me["rank_points"],me["role"],me["rank_points"])).fetchone()
+        (u,now-12,now-50,me["role"],me["rank_points"],me["role"],me["rank_points"])).fetchone()
     if not opponent:
         return {"queued":True,"rank":rank_for(me["rank_points"]),"match_found":False,"message":"Na fila 1v1 • esperando outro jogador (sem bots)."}
     mid=secrets.token_hex(12)
@@ -742,10 +750,10 @@ def ranked_state_put(match_id:str,data:RankedStateUpdate,authorization:Optional[
             if data.setpiece:patch["setpiece"]=data.setpiece
         else:
             patch={"b":{"x":data.x,"y":data.y,"updated":now}}
-            if data.ball_owner_side=="b":
+            if data.ball_owner_side=="b" or cached["state"].get("ball_owner_side")=="b":
                 patch["ball"]={"x":data.ball_x,"y":data.ball_y,"vx":data.ball_vx,"vy":data.ball_vy}
-                patch["ball_owner_side"]="b"
-                patch["last_touch_side"]="b"
+                patch["ball_owner_side"]=data.ball_owner_side
+                if data.last_touch_side:patch["last_touch_side"]=data.last_touch_side
             if data.kick_power is not None:
                 patch["kick"]={"dx":data.kick_dx or 0.0,"dy":data.kick_dy or 0.0,"power":data.kick_power,"at":now}
                 patch["ball"]={"x":data.ball_x,"y":data.ball_y,"vx":data.ball_vx,"vy":data.ball_vy}
