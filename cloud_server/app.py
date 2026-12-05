@@ -182,7 +182,7 @@ def update_profile(data:ProfileUpdate,authorization:Optional[str]=Header(None)):
         if row and row["role"]=="owner":
             clean["coins"]=999999999
             clean["rubies"]=999999999
-            if "OWNER" not in clean.get("badges",[]): clean["badges"]=list(clean.get("badges",[]))+["OWNER"]
+            clean["badges"]=["OWNER","10G","25G","50G","100G","10A","25A","50A","10S","25S","50S","10T","25T","50T","10D","25D","50D","1W","10W","25W"]
         r=c.execute("UPDATE players SET profile=%s::jsonb WHERE username=%s RETURNING profile",(json.dumps(clean,ensure_ascii=False),u)).fetchone()
     return {"saved":True,"profile":r["profile"]}
 @app.post("/heartbeat")

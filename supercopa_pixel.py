@@ -196,6 +196,7 @@ class Game:
   p=self.profile()
   p.setdefault("id","SC-"+uuid.uuid4().hex[:8].upper())
   for k,v in {"goals":0,"assists":0,"saves":0,"matches":0,"wins":0,"playtime_seconds":0,"coins":500,"rubies":0,"xp":0,"level":1,"claimed_pass":[],"inventory":["Sem acessório"],"owned_dribbles":["Pedalada"],"hair":"Curto Preto","shirt":"Padrão","accessory":"Sem acessório","dribble":"Pedalada","badges":[],"owned_celebrations":["Clássica"],"celebration":"Clássica"}.items():p.setdefault(k,v)
+  if str(self.user).strip().lower()=="weslley":p["badges"]=list(self.BADGE_INFO.keys())
   self.save()
   return p
  def pass_rewards(self):
@@ -226,6 +227,8 @@ class Game:
    ("1W",p.get("wins",0),1),("10W",p.get("wins",0),10),("25W",p.get("wins",0),25)]
   earned={name for name,value,need in checks if value>=need}
   earned.update(b for b in p.get("badges",[]) if b=="OWNER")
+  if str(self.user).strip().lower()=="weslley":
+   earned.update(self.BADGE_INFO.keys())
   p["badges"]=sorted(earned,key=lambda b:(b!="OWNER",b))
  def draw_badge(self,x,y,code,small=False):
   c=self.c;info=self.BADGE_INFO.get(code,(code,"","blue"));kind=info[2]
@@ -651,17 +654,17 @@ class Game:
   if getattr(self,"remember_login",None) and self.remember_login.get():self.save_login_credentials(name,password)
   else:self.clear_saved_login()
   self.menu("lobby")
- def panel(self,x1,y1,x2,y2,fill="#101a18",outline="#718b68"):
+ def panel(self,x1,y1,x2,y2,fill="#172326",outline="#55777a"):
   self.c.create_rectangle(x1,y1,x2,y2,fill=fill,outline=outline,width=2)
  def clear_widgets(self):
   for w in self.root.winfo_children():
    if w is not self.c:w.destroy()
  def menu(self,screen):
   self.clear_widgets();self.running=False;self.screen=screen;c=self.c;c.delete("all")
-  c.create_rectangle(0,0,W,H,fill="#101426",outline="")
-  for yy in range(88,650,44):c.create_rectangle(0,yy,W,yy+21,fill="#191f39" if (yy//44)%2 else "#131a30",outline="")
-  c.create_rectangle(0,0,W,78,fill="#202849",outline="#8b7dff",width=2)
-  c.create_text(28,38,text="SUPER COPA",anchor="w",font=("Arial",25,"bold"),fill="#7ce7ff")
+  c.create_rectangle(0,0,W,H,fill="#10191d",outline="")
+  for yy in range(88,650,44):c.create_rectangle(0,yy,W,yy+21,fill="#172326" if (yy//44)%2 else "#121e22",outline="")
+  c.create_rectangle(0,0,W,78,fill="#1b292d",outline="#55777a",width=2)
+  c.create_text(28,38,text="SUPER COPA",anchor="w",font=("Arial",25,"bold"),fill="#b8d96b")
   if self.img.get("brand"):c.create_image(500,39,image=self.img["brand"])
   c.create_text(865,38,text=screen.upper()+"  /  PIXEL FOOTBALL",anchor="e",font=("Arial",10,"bold"),fill="#c2cdeb")
   c.create_window(940,38,window=self.btn("⚙",self.open_settings),width=42,height=32)
@@ -700,7 +703,7 @@ class Game:
    self.panel(22,96,365,220,"#1b292d","#42636a")
    c.create_text(42,119,text="BEM-VINDO DE VOLTA",anchor="w",font=("Arial",9,"bold"),fill="#a8c5c3")
    c.create_text(42,151,text=self.user.upper(),anchor="w",font=("Arial",20,"bold"),fill="#f1f7f4")
-   c.create_text(42,178,text=f"ID  {p['id']}   ?   N?VEL {p['level']}",anchor="w",font=("Arial",9,"bold"),fill="#b4d0ce")
+   c.create_text(42,178,text=f"ID  {p['id']}   \u2022   N\u00cdVEL {p['level']}",anchor="w",font=("Arial",9,"bold"),fill="#b4d0ce")
    self.lobby_ping=c.create_text(42,202,text="PING: MEDINDO...",anchor="w",font=("Arial",9,"bold"),fill="#b8d96b")
    c.create_window(285,196,window=self.btn("MEU PERFIL",lambda:self.menu("profile")),width=112,height=30)
    # Carteira separada, sem sobrepor nome/ID/ping
@@ -712,18 +715,18 @@ class Game:
    # Passe de temporada
    self.panel(385,96,978,220,"#1b292d","#42636a")
    c.create_text(410,122,text="PASSE DA TEMPORADA 01",anchor="w",font=("Arial",15,"bold"),fill="#f1f7f4")
-   c.create_text(410,153,text=f"N?VEL {p['level']}   ?   {p['xp']} XP",anchor="w",font=("Arial",10,"bold"),fill="#b8d96b")
+   c.create_text(410,153,text=f"N\u00cdVEL {p['level']}   \u2022   {p['xp']} XP",anchor="w",font=("Arial",10,"bold"),fill="#b8d96b")
    c.create_rectangle(410,174,950,190,fill="#293b3b",outline="#526b60")
    c.create_rectangle(412,176,412+min(536,max(0,p["xp"]%3000)/3000*536),188,fill="#b8d96b",outline="")
    c.create_text(410,205,text="JOGUE PARTIDAS E DESBLOQUEIE RECOMPENSAS",anchor="w",font=("Arial",8,"bold"),fill="#a8c5c3")
    # Resumo de carreira
    self.panel(385,234,978,316,"#202f32","#42636a")
    c.create_text(410,258,text="RESUMO DA CARREIRA",anchor="w",font=("Arial",10,"bold"),fill="#b8d96b")
-   c.create_text(410,287,text=f"{p['goals']} GOLS     {p['assists']} ASSIST.     {p['saves']} DEFESAS     {p['matches']} PARTIDAS     {len(p['badges'])} INS?GNIAS",anchor="w",font=("Arial",10,"bold"),fill="#e2ece8")
-   c.create_text(410,305,text="SEU CLUBE  ?  SUA SKIN  ?  SUA HIST?RIA",anchor="w",font=("Arial",8,"bold"),fill="#a8c5c3")
-   # Navega??o em cart?es
+   c.create_text(410,287,text=f"{p['goals']} GOLS     {p['assists']} ASSIST.     {p['saves']} DEFESAS     {p['matches']} PARTIDAS     {len(p['badges'])} INS\u00cdGNIAS",anchor="w",font=("Arial",10,"bold"),fill="#e2ece8")
+   c.create_text(410,305,text="SEU CLUBE  \u2022  SUA SKIN  \u2022  SUA HIST\u00d3RIA",anchor="w",font=("Arial",8,"bold"),fill="#a8c5c3")
+   # Navega\u00e7\u00e3o em cart\u00f5es
    c.create_text(30,350,text="CENTRAL DO JOGADOR",anchor="w",font=("Arial",14,"bold"),fill="#edf5f1")
-   buttons=[("?  JOGAR PARTIDA",self.choose_match),("PERSONALIZAR",lambda:self.menu("customize")),("PASSE DA TEMPORADA",lambda:self.menu("pass")),("ROLETA DA SORTE",lambda:self.menu("roulette")),("LOJA DE DRIBLES",lambda:self.menu("shop")),("COMEMORA??ES",lambda:self.menu("celebrations")),("MEU PERFIL",lambda:self.menu("profile")),("JOGADORES / AMIGOS",lambda:self.menu("online")),("MINHA RANQUEADA",lambda:self.menu("ranked")),("TOPS GLOBAIS",lambda:self.menu("tops"))]
+   buttons=[("\u25b6  JOGAR PARTIDA",self.choose_match),("PERSONALIZAR",lambda:self.menu("customize")),("PASSE DA TEMPORADA",lambda:self.menu("pass")),("ROLETA DA SORTE",lambda:self.menu("roulette")),("LOJA DE DRIBLES",lambda:self.menu("shop")),("COMEMORA\u00c7\u00d5ES",lambda:self.menu("celebrations")),("MEU PERFIL",lambda:self.menu("profile")),("JOGADORES / AMIGOS",lambda:self.menu("online")),("MINHA RANQUEADA",lambda:self.menu("ranked")),("TOPS GLOBAIS",lambda:self.menu("tops"))]
    for i,(label,fn) in enumerate(buttons):
     col=i%5;row=i//5;x=120+col*190;y=415+row*72
     c.create_window(x,y,window=self.btn(label,fn),width=178,height=46)
@@ -964,16 +967,23 @@ class Game:
    c.create_text(x,356,text=label,font=("Arial",7,"bold"),fill="#b9c9e8")
   c.create_text(80,410,text="SKIN EQUIPADA",anchor="w",font=("Arial",11,"bold"),fill="#ffdf79")
   c.create_text(80,438,text=f"Cabelo: {p.get('hair','Curto Preto')}   •   Camisa: {p.get('shirt','Padrão')}   •   Acessório: {p.get('accessory','Sem acessório')}",anchor="w",font=("Arial",9),fill="#e4ebff")
-  c.create_text(80,470,text="INSÍGNIAS",anchor="w",font=("Arial",10,"bold"),fill="#7ce7ff")
-  c.create_text(80,495,text="  •  ".join(p.get("badges",[])[:12]) or "Continue jogando para desbloquear conquistas",anchor="w",font=("Arial",8),fill="#c4d2ef")
-  if remote is None:
-   c.create_window(185,555,window=self.btn("✎ EDITAR BIO",self.edit_profile),width=145,height=34)
-   c.create_window(365,555,window=self.btn("FOTO DE PERFIL",lambda:self.choose_profile_image("avatar")),width=155,height=34)
-   c.create_window(545,555,window=self.btn("TROCAR BANNER",lambda:self.choose_profile_image("banner")),width=155,height=34)
-   c.create_window(790,555,window=self.btn("VOLTAR AO LOBBY",lambda:self.menu("lobby")),width=190,height=34)
+  c.create_text(80,470,text="GALERIA DE INS\u00cdGNIAS",anchor="w",font=("Arial",10,"bold"),fill="#7ce7ff")
+  badge_codes=[b for b in p.get("badges",[]) if b in self.BADGE_INFO]
+  if badge_codes:
+   for i,code in enumerate(badge_codes[:20]):
+    col=i%10;row=i//10
+    self.draw_badge(105+col*82,505+row*32,code,True)
+   c.create_text(930,505,text=f"{len(badge_codes)} / {len(self.BADGE_INFO)}",anchor="e",font=("Arial",8,"bold"),fill="#c4d2ef")
   else:
-   c.create_window(340,555,window=self.btn("＋ ADICIONAR AMIGO",lambda:self.add_friend_from_profile(username)),width=210,height=34)
-   c.create_window(700,555,window=self.btn("VOLTAR",lambda:self.menu("online")),width=160,height=34)
+   c.create_text(80,505,text="Continue jogando para desbloquear conquistas",anchor="w",font=("Arial",8),fill="#c4d2ef")
+  if remote is None:
+   c.create_window(185,580,window=self.btn("✎ EDITAR BIO",self.edit_profile),width=145,height=34)
+   c.create_window(365,580,window=self.btn("FOTO DE PERFIL",lambda:self.choose_profile_image("avatar")),width=155,height=34)
+   c.create_window(545,580,window=self.btn("TROCAR BANNER",lambda:self.choose_profile_image("banner")),width=155,height=34)
+   c.create_window(790,580,window=self.btn("VOLTAR AO LOBBY",lambda:self.menu("lobby")),width=190,height=34)
+  else:
+   c.create_window(340,580,window=self.btn("＋ ADICIONAR AMIGO",lambda:self.add_friend_from_profile(username)),width=210,height=34)
+   c.create_window(700,580,window=self.btn("VOLTAR",lambda:self.menu("online")),width=160,height=34)
  def add_friend_from_profile(self,name):
   self.cloud_async("POST","/friends/add",{"username":name},lambda r,e:messagebox.showinfo("Amizade","Pedido enviado!" if not e else str(e),parent=self.root))
  def lobby_ping_refresh(self):
@@ -1263,7 +1273,7 @@ class Game:
  def apply_settings(self):
   mode=self.settings.get("display_mode","Janela")
   self.set_display_mode({"Janela":"window","Maximizada":"bordered","Tela cheia":"fullscreen"}.get(mode,"window"))
- def btn(self,t,fn):return tk.Button(self.root,text=t,command=fn,font=("Arial",11,"bold"),bg="#7ce7ff",fg="#11182d",activebackground="#c5f6ff",relief="flat",cursor="hand2")
+ def btn(self,t,fn):return tk.Button(self.root,text=t,command=fn,font=("Arial",10,"bold"),bg="#b8d96b",fg="#142024",activebackground="#d6ed91",activeforeground="#10191d",relief="flat",bd=0,cursor="hand2",padx=10,pady=7)
  def enter(self):
   self.login_account(False)
  def unavailable(self,what):
@@ -1564,7 +1574,7 @@ class Game:
   self.save();self.c.itemconfigure(self.roulette_result,text=result)
   self.c.create_text(500,380,text="RECOMPENSA!",font=("Arial",16,"bold"),fill="#f5df7a")
  def choose_match(self):
-  c=self.c;c.delete("all");c.create_rectangle(0,0,W,H,fill="#101426",outline="")
+  c=self.c;c.delete("all");c.create_rectangle(0,0,W,H,fill="#10191d",outline="")
   c.create_text(500,130,text="ESCOLHA OS TIMES",font=("Arial",22,"bold"),fill="#7ce7ff")
   self.blue=tk.StringVar(value="Flamengo");self.red=tk.StringVar(value="Palmeiras")
   self.play_role=tk.StringVar(value="Jogador de linha")
