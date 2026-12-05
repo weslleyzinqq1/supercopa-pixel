@@ -2,7 +2,14 @@
 
 Jogo de futebol em pixel art para Windows, com conta online, perfis públicos, comunidade e personalização.
 
-## Versão 3.5.0
+## Versão 4.0.0
+
+- Textura procedural leve no gramado, pré-renderizada para não pesar no ciclo de frames.
+- Sombras dinâmicas para jogadores e bola, melhorando a leitura de profundidade.
+- Mantém as animações, os cosméticos, as comemorações, o sistema social e os presentes OWNER da versão 3.5.0.
+- Ajustes de apresentação e identificação da Super Update 4.0.
+
+### Recursos mantidos da versão 3.5.0
 
 - Central exclusiva OWNER no lobby.
 - Presentear qualquer jogador com Hubi/moedas e rubis em quantidades definidas pelo OWNER.
@@ -14,7 +21,7 @@ Jogo de futebol em pixel art para Windows, com conta online, perfis públicos, c
 
 ## Executar no Windows
 
-1. Baixe e extraia o pacote `SupercopaPixel-Windows-3.5.0.zip`.
+1. Baixe e extraia o pacote `SupercopaPixel-Windows-4.0.0.zip`.
 2. Abra `JOGAR.vbs` ou `SupercopaPixel.exe`.
 3. Entre com a conta online OWNER para ver o botão **OWNER • PRESENTEAR JOGADOR** no lobby.
 

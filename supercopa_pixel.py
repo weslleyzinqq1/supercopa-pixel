@@ -20,8 +20,8 @@ TEAM_COLORS={
  "Bragantino":("#ffffff","#d71920"),"Goiás":("#087a45","#ffffff")}
 TEAM_ABBR={"Flamengo":"FLA","Palmeiras":"PAL","São Paulo":"SPFC","Corinthians":"SCCP","Santos":"SAN","Vasco":"VAS","Botafogo":"BOT","Fluminense":"FLU","Grêmio":"GRE","Internacional":"INT","Atlético-MG":"CAM","Cruzeiro":"CRU","Bahia":"BAH","Fortaleza":"FOR","Sport":"SPT","Ceará":"CEA","Vitória":"VIT","Athletico-PR":"CAP","Bragantino":"RBB","Goiás":"GOI"}
 
-GAME_VERSION = '3.5.0'
-UPDATE_HISTORY = [('aaa3278', '2026-12-03', 'Primeira versão jogável do Supercopa Pixel'), ('f0e606c', '2026-12-03', 'Preparação do projeto e estrutura para hospedagem'), ('e324b38', '2026-12-03', 'Banco de dados PostgreSQL na nuvem'), ('2ada376', '2026-12-03', 'Configuração de hospedagem no Render'), ('9034d93', '2026-12-03', 'Conta proprietária e indicador de ping'), ('de76746', '2026-12-03', 'Primeiro pacote executável para Windows'), ('436811a', '2026-12-03', 'Lobby online e patente Bronze I'), ('8e1b323', '2026-12-03', 'Versão portátil para Windows'), ('bf45eb1', '2026-12-03', 'Modo ranqueado online 1v1'), ('74d3420', '2026-12-03', 'Melhorias na fila e na tela ranqueada'), ('83920b0', '2026-12-03', 'Sincronização dos chutes entre adversários'), ('6055fa6', '2026-12-03', 'Build Windows com modo ranqueado'), ('f870be7', '2026-12-03', 'Correções de acentuação e textos'), ('a3dcd5f', '2026-12-03', 'Conexão automática e central de configurações'), ('708f6b2', '2026-12-03', 'Trilha original, partículas e editor de controles'), ('767f1d3', '2026-12-03', 'Suporte a controles XInput'), ('95cfa6a', '2026-12-03', 'Ajustes dos analógicos e do gamepad'), ('37d6d24', '2026-12-03', 'Login salvo e correções de codificação'), ('70f2bee', '2026-12-03', 'Correção do último texto corrompido'), ('edec73f', '2026-12-03', 'Executável atualizado com login salvo'), ('690389f', '2026-12-03', 'Correção de símbolos e textos'), ('a8dca1c', '2026-12-03', 'Correção de caracteres e máscara de senha'), ('ec1f26e', '2026-12-03', 'Rankings globais e melhorias na corrida e nos gols'), ('2fef3df', '2026-12-03', 'Criação da versão Android'), ('a49d151', '2026-12-03', 'Correções nos tiros de meta e pênaltis'), ('52794c6', '2026-12-03', 'Compilação do APK Android'), ('69324b4', '2026-12-04', 'Correção das ferramentas de compilação Android'), ('f6253bf', '2026-12-04', 'Reinícios do goleiro e torcida animada'), ('bf911fd', '2026-12-04', 'Build Windows com goleiro e torcida'), ('69bfb81', '2026-12-04', 'Automação da compilação do APK no Codemagic'), ('821e24b', '2026-12-04', 'Primeira compilação Android pelo Codemagic'), ('786ab79', '2026-12-04', 'Otimização do render e FPS máximo como padrão'), ('4758f77', '2026-12-04', 'Correção da leitura do controle no ciclo de frames'), ('b5b8eef', '2026-12-04', 'Torcida otimizada e redução de picos de latência'), ('306522a', '2026-12-04', 'Verificação da nuvem e inicialização silenciosa no Discord'), ('2cb678b', '2026-12-04', 'Perfis sociais e ping no lobby'), ('aba7d69', '2026-12-04', 'Redesign do lobby e correção da carteira'), ('1285f7e', '2026-12-04', 'Acabamento da interface e insígnias da conta proprietária'), ('8d6995b', '2026-12-04', 'Editor de corte de avatar e medição de ping'), ('66d226f', '2026-12-04', 'Ajuste automático das imagens, gols restaurados e otimização'), ('ba267d1', '2026-12-04', 'Restauração dos gols e limpeza visual da torcida'), ('d824005', '2026-12-04', 'Área dos gols livre e traves redesenhadas'), ('a8eab27', '2026-12-04', 'Gols ampliados, cosméticos, comemorações e insígnias'), ('11ca534', '2026-12-04', 'Corredor dos gols ampliado na arquibancada'), ('f91e68a', '2026-12-04', 'Menu de pausa renovado para partidas online e offline'), ('dca0c85', '2026-12-05', 'Recompensas do passe salvas na nuvem'), ('04a609f', '2026-12-05', 'Pacotes Windows atualizados para o passe'), ('8b36f32', '2026-12-05', 'Recuperação das recompensas locais ao entrar'), ('76d138a', '2026-12-05', 'Builds Windows com recuperação do passe'), ('ab5a89c', '2026-12-05', 'Melhoria na cadência dos frames e redução do custo de renderização'), ('6932a48', '2026-12-05', 'Builds Windows após otimização de desempenho'), ('70a27c0', '2026-12-05', 'Organização de arquivos antigos de desenvolvimento'), ('1aaf377', '2026-12-05', 'Central social, lojas com rolagem e desafio de goleiro'), ('42a1b49', '2026-12-05', 'Pacotes Windows da super atualização social'), ('5757d05', '2026-12-05', 'Chat ranqueado e de squad com loja de reações'), ('58fe407', '2026-12-05', 'Reações com emojis exibidas sobre os jogadores'), ('60664c9', '2026-12-05', 'Correção do limitador de FPS e ações de configurações'), ('players340', '2026-12-05', 'Diretório global de jogadores, filtros online/ranqueados e perfis públicos protegidos'), ('gifts350', '2026-12-05', 'Central OWNER de presentes com moedas, rubis, cosméticos, emotes e reações')]
+GAME_VERSION = '4.0.0'
+UPDATE_HISTORY = [('aaa3278', '2026-12-03', 'Primeira versão jogável do Supercopa Pixel'), ('f0e606c', '2026-12-03', 'Preparação do projeto e estrutura para hospedagem'), ('e324b38', '2026-12-03', 'Banco de dados PostgreSQL na nuvem'), ('2ada376', '2026-12-03', 'Configuração de hospedagem no Render'), ('9034d93', '2026-12-03', 'Conta proprietária e indicador de ping'), ('de76746', '2026-12-03', 'Primeiro pacote executável para Windows'), ('436811a', '2026-12-03', 'Lobby online e patente Bronze I'), ('8e1b323', '2026-12-03', 'Versão portátil para Windows'), ('bf45eb1', '2026-12-03', 'Modo ranqueado online 1v1'), ('74d3420', '2026-12-03', 'Melhorias na fila e na tela ranqueada'), ('83920b0', '2026-12-03', 'Sincronização dos chutes entre adversários'), ('6055fa6', '2026-12-03', 'Build Windows com modo ranqueado'), ('f870be7', '2026-12-03', 'Correções de acentuação e textos'), ('a3dcd5f', '2026-12-03', 'Conexão automática e central de configurações'), ('708f6b2', '2026-12-03', 'Trilha original, partículas e editor de controles'), ('767f1d3', '2026-12-03', 'Suporte a controles XInput'), ('95cfa6a', '2026-12-03', 'Ajustes dos analógicos e do gamepad'), ('37d6d24', '2026-12-03', 'Login salvo e correções de codificação'), ('70f2bee', '2026-12-03', 'Correção do último texto corrompido'), ('edec73f', '2026-12-03', 'Executável atualizado com login salvo'), ('690389f', '2026-12-03', 'Correção de símbolos e textos'), ('a8dca1c', '2026-12-03', 'Correção de caracteres e máscara de senha'), ('ec1f26e', '2026-12-03', 'Rankings globais e melhorias na corrida e nos gols'), ('2fef3df', '2026-12-03', 'Criação da versão Android'), ('a49d151', '2026-12-03', 'Correções nos tiros de meta e pênaltis'), ('52794c6', '2026-12-03', 'Compilação do APK Android'), ('69324b4', '2026-12-04', 'Correção das ferramentas de compilação Android'), ('f6253bf', '2026-12-04', 'Reinícios do goleiro e torcida animada'), ('bf911fd', '2026-12-04', 'Build Windows com goleiro e torcida'), ('69bfb81', '2026-12-04', 'Automação da compilação do APK no Codemagic'), ('821e24b', '2026-12-04', 'Primeira compilação Android pelo Codemagic'), ('786ab79', '2026-12-04', 'Otimização do render e FPS máximo como padrão'), ('4758f77', '2026-12-04', 'Correção da leitura do controle no ciclo de frames'), ('b5b8eef', '2026-12-04', 'Torcida otimizada e redução de picos de latência'), ('306522a', '2026-12-04', 'Verificação da nuvem e inicialização silenciosa no Discord'), ('2cb678b', '2026-12-04', 'Perfis sociais e ping no lobby'), ('aba7d69', '2026-12-04', 'Redesign do lobby e correção da carteira'), ('1285f7e', '2026-12-04', 'Acabamento da interface e insígnias da conta proprietária'), ('8d6995b', '2026-12-04', 'Editor de corte de avatar e medição de ping'), ('66d226f', '2026-12-04', 'Ajuste automático das imagens, gols restaurados e otimização'), ('ba267d1', '2026-12-04', 'Restauração dos gols e limpeza visual da torcida'), ('d824005', '2026-12-04', 'Área dos gols livre e traves redesenhadas'), ('a8eab27', '2026-12-04', 'Gols ampliados, cosméticos, comemorações e insígnias'), ('11ca534', '2026-12-04', 'Corredor dos gols ampliado na arquibancada'), ('f91e68a', '2026-12-04', 'Menu de pausa renovado para partidas online e offline'), ('dca0c85', '2026-12-05', 'Recompensas do passe salvas na nuvem'), ('04a609f', '2026-12-05', 'Pacotes Windows atualizados para o passe'), ('8b36f32', '2026-12-05', 'Recuperação das recompensas locais ao entrar'), ('76d138a', '2026-12-05', 'Builds Windows com recuperação do passe'), ('ab5a89c', '2026-12-05', 'Melhoria na cadência dos frames e redução do custo de renderização'), ('6932a48', '2026-12-05', 'Builds Windows após otimização de desempenho'), ('70a27c0', '2026-12-05', 'Organização de arquivos antigos de desenvolvimento'), ('1aaf377', '2026-12-05', 'Central social, lojas com rolagem e desafio de goleiro'), ('42a1b49', '2026-12-05', 'Pacotes Windows da super atualização social'), ('5757d05', '2026-12-05', 'Chat ranqueado e de squad com loja de reações'), ('58fe407', '2026-12-05', 'Reações com emojis exibidas sobre os jogadores'), ('60664c9', '2026-12-05', 'Correção do limitador de FPS e ações de configurações'), ('players340', '2026-12-05', 'Diretório global de jogadores, filtros online/ranqueados e perfis públicos protegidos'), ('gifts350', '2026-12-05', 'Central OWNER de presentes com moedas, rubis, cosméticos, emotes e reações'), ('v4.0.0', '2026-12-05', 'Super Update 4.0: passe visual no gramado, sombras dinâmicas, acabamento do lobby e melhorias de estabilidade e desempenho')]
 
 def calculate_frame_schedule(limit,frame_start,frame_end,previous_deadline=0.0,previous_mode=None):
  normalized=str(limit).strip().lower()
@@ -106,12 +106,26 @@ class Game:
   root.bind("<KeyPress>",self.down);root.bind("<KeyRelease>",self.key_release)
   root.bind("<F11>",lambda e:self.set_display_mode("fullscreen"))
   root.bind("<F10>",lambda e:self.set_display_mode("bordered"))
+  self.field_texture_img=self.build_field_texture()
   self.crowd_img=self.build_crowd_image()
   self.goal_img=self.build_goal_image()
   self.menu("login");self.check_cloud_health()
   # Inicia o relogio so depois de carregar os assets; evita contar o tempo de inicializacao como FPS baixo.
   self.last=time.perf_counter();self.fps_stamp=self.last;self.fps_frames=0
   self.root.after(1,self.tick)
+ def build_field_texture(self):
+  # Textura leve pré-renderizada: adiciona profundidade sem gerar milhares de itens no Canvas.
+  rng=random.Random(404)
+  img=Image.new("RGBA",(W,H),(0,0,0,0));d=ImageDraw.Draw(img)
+  for x in range(0,W,80):
+   alpha=7 if (x//80)%2 else 3
+   d.rectangle((x,68,x+39,H-42),fill=(220,255,210,alpha))
+  for _ in range(1800):
+   x=rng.randrange(18,W-18);y=rng.randrange(82,H-52)
+   if rng.random()<.55:color=(225,255,210,rng.randrange(5,13))
+   else:color=(5,35,15,rng.randrange(4,11))
+   d.point((x,y),fill=color)
+  return ImageTk.PhotoImage(img)
  def build_crowd_image(self):
   # Renderiza a arquibancada uma vez em alta resolução e reutiliza como um único sprite.
   scale=1
@@ -248,7 +262,7 @@ class Game:
   # Normaliza os níveis resgatados para evitar duplicidade entre perfil local e nuvem.
   try:p["claimed_pass"]=sorted({int(t) for t in p.get("claimed_pass",[]) if 1<=int(t)<=30})
   except (TypeError,ValueError):p["claimed_pass"]=[]
-  if str(self.user).strip().lower()=="weslley":p["badges"]=list(self.BADGE_INFO.keys())
+  if getattr(self,"is_owner",False):p["badges"]=list(self.BADGE_INFO.keys())
   self.save()
   return p
  def pass_rewards(self):
@@ -343,7 +357,7 @@ class Game:
   checks += [(f"W{n}",p.get("wins",0),n) for n in (50,75,100,150,250,500)]
   earned={name for name,value,need in checks if value>=need}
   earned.update(b for b in p.get("badges",[]) if b=="OWNER")
-  if str(self.user).strip().lower()=="weslley":
+  if getattr(self,"is_owner",False):
    earned.update(self.BADGE_INFO.keys())
   p["badges"]=sorted(earned,key=lambda b:(b!="OWNER",b))
  def draw_badge(self,x,y,code,small=False):
@@ -1265,6 +1279,7 @@ class Game:
    c.create_rectangle(0,78,W,H,fill="#10191d",outline="")
    for yy in range(90,650,48):
     c.create_line(0,yy,W,yy,fill="#1b2a2e",width=1)
+   c.create_text(950,85,text="SEASON 01  •  SUPER UPDATE 4.0",anchor="e",font=("Arial",8,"bold"),fill="#7ce7ff")
    # Cartao do jogador
    self.panel(22,96,365,220,"#1b292d","#42636a")
    c.create_text(42,119,text="BEM-VINDO DE VOLTA",anchor="w",font=("Arial",9,"bold"),fill="#a8c5c3")
@@ -1854,8 +1869,8 @@ class Game:
   section(pages["updates"],"Histórico oficial de atualizações","Todas as mudanças registradas no projeto, desde o primeiro commit.")
   version_card=tk.Frame(pages["updates"],bg="#202b49",highlightbackground="#70dfff",highlightthickness=1)
   version_card.pack(fill="x",padx=22,pady=8)
-  tk.Label(version_card,text="SUPER UPDATE  •  VERSÃO "+GAME_VERSION,bg="#202b49",fg="#7ce7ff",font=("Arial",15,"bold")).pack(anchor="w",padx=14,pady=(10,3))
-  tk.Label(version_card,text="Lobby leve • FPS de partida separado da interface • salvar/restaurar sempre visíveis",bg="#202b49",fg="#e8efff",font=("Arial",9),wraplength=650,justify="left").pack(anchor="w",padx=14,pady=(0,10))
+  tk.Label(version_card,text="SUPER UPDATE 4.0  •  VERSÃO "+GAME_VERSION,bg="#202b49",fg="#7ce7ff",font=("Arial",15,"bold")).pack(anchor="w",padx=14,pady=(10,3))
+  tk.Label(version_card,text="Gramado texturizado • sombras dinâmicas • rastro de bola • lobby com identificação da temporada",bg="#202b49",fg="#e8efff",font=("Arial",9),wraplength=650,justify="left").pack(anchor="w",padx=14,pady=(0,10))
   tk.Label(pages["updates"],text=f"{len(UPDATE_HISTORY)} registros anteriores + esta versão",bg="#171f38",fg="#b8c6e8",font=("Arial",9,"bold")).pack(anchor="w",padx=24,pady=5)
   tk.Button(pages["updates"],text="ABRIR HISTÓRICO COMPLETO",command=self.open_update_history,bg="#7ce7ff",fg="#101426",relief="flat",font=("Arial",10,"bold"),padx=14,pady=9).pack(anchor="w",padx=24,pady=8)
   update_status=tk.Label(pages["updates"],text="Servidor: pronto para verificar.",bg="#171f38",fg="#c2cdeb",font=("Arial",9));update_status.pack(anchor="w",padx=24,pady=5)
@@ -1911,7 +1926,7 @@ class Game:
   current=tk.Frame(inner,bg="#202b49",highlightbackground="#70dfff",highlightthickness=2,padx=14,pady=12)
   current.pack(fill="x",padx=5,pady=(4,10))
   tk.Label(current,text="● VERSÃO ATUAL  •  "+GAME_VERSION,bg="#202b49",fg="#8feaff",font=("Arial",12,"bold")).pack(anchor="w")
-  tk.Label(current,text="SUPER UPDATE 3.3.0: desempenho otimizado, lobby e pausa leves, configurações com salvar visível e FPS aplicado apenas na partida.",bg="#202b49",fg="#f0f4ff",font=("Arial",10),wraplength=650,justify="left").pack(anchor="w",pady=(6,0))
+  tk.Label(current,text="SUPER UPDATE 4.0: gramado com textura leve, sombras dinâmicas, lobby atualizado e melhorias de estabilidade mantendo os recursos sociais e a jogabilidade.",bg="#202b49",fg="#f0f4ff",font=("Arial",10),wraplength=650,justify="left").pack(anchor="w",pady=(6,0))
   for index,(commit,date,title) in enumerate(reversed(UPDATE_HISTORY)):
    card=tk.Frame(inner,bg="#18213a",highlightbackground="#354b79",highlightthickness=1,padx=12,pady=9)
    card.pack(fill="x",padx=5,pady=4)
@@ -2647,12 +2662,16 @@ class Game:
   c=self.c;c.delete("all")
   if "pitch" in self.img:c.create_image(0,0,image=self.img["pitch"],anchor="nw")
   else:c.create_rectangle(0,0,W,H,fill="#287b45",outline="")
+  if getattr(self,"field_texture_img",None):c.create_image(0,0,image=self.field_texture_img,anchor="nw")
   # Torcida e redes sao sprites estaticos: apenas duas imagens por quadro.
   if getattr(self,"crowd_img",None):c.create_image(0,0,image=self.crowd_img,anchor="nw")
   if getattr(self,"goal_img",None):c.create_image(0,0,image=self.goal_img,anchor="nw")
   # The supplied usar3 texture already contains the complete pitch markings.
   # As traves e areas de gol ja estao na textura pitch.png; nao cobrir com blocos.
   for q in sorted(self.ps,key=lambda a:a.y):
+   # Sombra suave sob cada atleta melhora leitura de profundidade no gramado.
+   shadow_w=13+min(5,math.hypot(q.vx,q.vy)/90)
+   c.create_oval(q.x-shadow_w,q.y+12,q.x+shadow_w,q.y+19,fill="#10291c",outline="")
    moving=math.hypot(q.vx,q.vy)>22
    frame=int(self.anim_t*15)%4 if moving else 0
    bob=math.sin(self.anim_t*13+q.r*1.7)*2.2 if moving else 0
@@ -2709,6 +2728,11 @@ class Game:
    c.create_line(tx-19,ty,tx-7,ty,fill="white",width=2);c.create_line(tx+7,ty,tx+19,ty,fill="white",width=2)
    c.create_line(tx,ty-19,tx,ty-7,fill="white",width=2);c.create_line(tx,ty+7,tx,ty+19,fill="white",width=2)
   b=self.ball
+  ball_speed=math.hypot(b["vx"],b["vy"])
+  if ball_speed>150 and not b["o"]:
+   trail_len=min(34,ball_speed*.055);trail_x=b["x"]-b["vx"]/ball_speed*trail_len;trail_y=b["y"]-b["vy"]/ball_speed*trail_len
+   c.create_line(trail_x,trail_y,b["x"],b["y"],fill="#d8f4a0",width=3,capstyle="round")
+  c.create_oval(b["x"]-9,b["y"]+7,b["x"]+9,b["y"]+12,fill="#10291c",outline="")
   balls=self.img.get("balls")
   if balls:c.create_image(b["x"],b["y"],image=balls[int(self.anim_t*16)%4] if math.hypot(b["vx"],b["vy"])>25 else balls[0])
   elif "ball" in self.img:c.create_image(b["x"],b["y"],image=self.img["ball"])
