@@ -692,31 +692,42 @@ class Game:
     self.root.after(900,lambda:self.login_account(False))
   elif screen=="lobby":
    p=self.default_profile()
-   c.create_rectangle(18,88,365,215,fill="#202b50",outline="#7ce7ff",width=2)
-   c.create_text(38,105,text="OLÁ, "+self.user.upper(),anchor="w",font=("Arial",19,"bold"),fill="#ffffff")
-   c.create_text(38,132,text=f"ID: {p['id']}     NÍVEL {p['level']}     XP {p['xp']%100}/100",anchor="w",font=("Arial",10,"bold"),fill="#a8dfff")
-   self.lobby_ping=c.create_text(190,151,text="PING: MEDINDO...",anchor="w",font=("Arial",10,"bold"),fill="#ffe58a")
-   c.create_text(38,181,text="● PERFIL • SOCIAL • FUTEBOL",anchor="w",font=("Arial",9,"bold"),fill="#ff9bd5")
-   c.create_window(285,184,window=self.btn("MEU PERFIL",lambda:self.menu("profile")),width=125,height=29)
-   self.panel(38,151,355,205,"#172a20","#66894d")
-   c.create_text(55,169,text=f"🪙 {p['coins']} MOEDAS",anchor="w",font=("Arial",12,"bold"),fill="#ffe58a")
-   c.create_text(55,190,text=f"♦ {p['rubies']} RUBIS",anchor="w",font=("Arial",11,"bold"),fill="#ff9bb6")
-   c.create_window(300,178,window=self.btn("+",lambda:self.unavailable("Compra de rubis")),width=35,height=27)
-   self.panel(380,98,962,205,"#25234f","#ff79c6")
-   c.create_text(400,120,text="PASSE DA TEMPORADA 1  •  GRÁTIS",anchor="w",font=("Arial",14,"bold"),fill="#edf3ff")
-   c.create_text(400,151,text=f"PROGRESSO: NÍVEL {p['level']}  |  {p['xp']} XP",anchor="w",font=("Arial",11,"bold"),fill="#7ce7ff")
-   c.create_rectangle(400,169,930,183,fill="#263d2d",outline="#617d4c")
-   c.create_rectangle(402,171,402+min(526,p["xp"]%3000/3000*526),181,fill="#7ce7ff",outline="")
-   self.panel(38,225,962,610,"#202849","#7ce7ff")
-   c.create_text(58,248,text="CENTRAL DO JOGADOR",anchor="w",font=("Arial",15,"bold"),fill="#edf3ff")
-   c.create_text(58,276,text=f"GOLS {p['goals']}   ASSISTÊNCIAS {p['assists']}   DEFESAS {p['saves']}   PARTIDAS {p['matches']}   INSÍGNIAS {len(p['badges'])}",anchor="w",font=("Arial",10,"bold"),fill="#c3cee8")
-   c.create_text(500,340,text="⚽ SUPER COPA PIXEL",font=("Arial",25,"bold"),fill="#ffdf79")
-   c.create_text(500,372,text="SEU CLUBE • SUA SKIN • SUA HISTÓRIA",font=("Arial",10,"bold"),fill="#ff9bd5")
-   buttons=[("▶ JOGAR PARTIDA",self.choose_match),("👕 PERSONALIZAR",lambda:self.menu("customize")),("🎟 PASSE DA TEMPORADA",lambda:self.menu("pass")),("🎰 ROLETA DA SORTE",lambda:self.menu("roulette")),("🛒 LOJA DE DRIBLES",lambda:self.menu("shop")),("🎉 COMEMORAÇÕES",lambda:self.menu("celebrations")),("👤 MEU PERFIL",lambda:self.menu("profile")),("🔎 JOGADORES / AMIGOS",lambda:self.menu("online")),("🏆 MINHA RANQUEADA",lambda:self.menu("ranked")),("TOPS GLOBAIS",lambda:self.menu("tops"))]
+   # Lobby renovado: grafite, azul-petroleo e verde-lima
+   c.create_rectangle(0,78,W,H,fill="#10191d",outline="")
+   for yy in range(90,650,48):
+    c.create_line(0,yy,W,yy,fill="#1b2a2e",width=1)
+   # Cartao do jogador
+   self.panel(22,96,365,220,"#1b292d","#42636a")
+   c.create_text(42,119,text="BEM-VINDO DE VOLTA",anchor="w",font=("Arial",9,"bold"),fill="#a8c5c3")
+   c.create_text(42,151,text=self.user.upper(),anchor="w",font=("Arial",20,"bold"),fill="#f1f7f4")
+   c.create_text(42,178,text=f"ID  {p['id']}   ?   N?VEL {p['level']}",anchor="w",font=("Arial",9,"bold"),fill="#b4d0ce")
+   self.lobby_ping=c.create_text(42,202,text="PING: MEDINDO...",anchor="w",font=("Arial",9,"bold"),fill="#b8d96b")
+   c.create_window(285,196,window=self.btn("MEU PERFIL",lambda:self.menu("profile")),width=112,height=30)
+   # Carteira separada, sem sobrepor nome/ID/ping
+   self.panel(22,234,365,316,"#202f32","#78934c")
+   c.create_text(43,258,text="SUA CARTEIRA",anchor="w",font=("Arial",9,"bold"),fill="#b6c8b8")
+   c.create_text(43,286,text=f"{p['coins']:,}  MOEDAS".replace(",","."),anchor="w",font=("Arial",15,"bold"),fill="#d7f078")
+   c.create_text(43,305,text=f"{p['rubies']}  RUBIS",anchor="w",font=("Arial",10,"bold"),fill="#e6a5a0")
+   c.create_window(310,282,window=self.btn("+",lambda:self.unavailable("Compra de rubis")),width=35,height=29)
+   # Passe de temporada
+   self.panel(385,96,978,220,"#1b292d","#42636a")
+   c.create_text(410,122,text="PASSE DA TEMPORADA 01",anchor="w",font=("Arial",15,"bold"),fill="#f1f7f4")
+   c.create_text(410,153,text=f"N?VEL {p['level']}   ?   {p['xp']} XP",anchor="w",font=("Arial",10,"bold"),fill="#b8d96b")
+   c.create_rectangle(410,174,950,190,fill="#293b3b",outline="#526b60")
+   c.create_rectangle(412,176,412+min(536,max(0,p["xp"]%3000)/3000*536),188,fill="#b8d96b",outline="")
+   c.create_text(410,205,text="JOGUE PARTIDAS E DESBLOQUEIE RECOMPENSAS",anchor="w",font=("Arial",8,"bold"),fill="#a8c5c3")
+   # Resumo de carreira
+   self.panel(385,234,978,316,"#202f32","#42636a")
+   c.create_text(410,258,text="RESUMO DA CARREIRA",anchor="w",font=("Arial",10,"bold"),fill="#b8d96b")
+   c.create_text(410,287,text=f"{p['goals']} GOLS     {p['assists']} ASSIST.     {p['saves']} DEFESAS     {p['matches']} PARTIDAS     {len(p['badges'])} INS?GNIAS",anchor="w",font=("Arial",10,"bold"),fill="#e2ece8")
+   c.create_text(410,305,text="SEU CLUBE  ?  SUA SKIN  ?  SUA HIST?RIA",anchor="w",font=("Arial",8,"bold"),fill="#a8c5c3")
+   # Navega??o em cart?es
+   c.create_text(30,350,text="CENTRAL DO JOGADOR",anchor="w",font=("Arial",14,"bold"),fill="#edf5f1")
+   buttons=[("?  JOGAR PARTIDA",self.choose_match),("PERSONALIZAR",lambda:self.menu("customize")),("PASSE DA TEMPORADA",lambda:self.menu("pass")),("ROLETA DA SORTE",lambda:self.menu("roulette")),("LOJA DE DRIBLES",lambda:self.menu("shop")),("COMEMORA??ES",lambda:self.menu("celebrations")),("MEU PERFIL",lambda:self.menu("profile")),("JOGADORES / AMIGOS",lambda:self.menu("online")),("MINHA RANQUEADA",lambda:self.menu("ranked")),("TOPS GLOBAIS",lambda:self.menu("tops"))]
    for i,(label,fn) in enumerate(buttons):
-    x=120+(i%5)*190;y=430+(i//5)*65
-    c.create_window(x,y,window=self.btn(label,fn),width=178,height=43)
-   c.create_window(850,575,window=self.btn("SAIR DA CONTA",self.logout),width=180,height=30)
+    col=i%5;row=i//5;x=120+col*190;y=415+row*72
+    c.create_window(x,y,window=self.btn(label,fn),width=178,height=46)
+   c.create_window(880,590,window=self.btn("SAIR DA CONTA",self.logout),width=180,height=30)
    self.root.after(250,self.lobby_ping_refresh)
   elif screen=="tops":
    self.panel(35,95,965,615,"#1b2340","#786df0")
