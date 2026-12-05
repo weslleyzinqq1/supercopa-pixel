@@ -1,5 +1,9 @@
 # SuperCopa Pixel
 
+## Vers?o 4.3.5
+- Cliente Windows reutiliza conex?es HTTPS com pool keep-alive; evita novo handshake TCP/TLS a cada pacote de sincroniza??o da ranqueada.
+- Mant?m PING de rede e SYNC da partida separados no HUD.
+
 ## Vers?o 4.3.4
 - A fila OWNER permite testar uma ranqueada com um ?nico advers?rio humano, mesmo fora da faixa normal de 250 pontos; nenhum bot de linha ? criado.
 - A medi??o PING usa uma rota autenticada leve, sem consulta ao PostgreSQL, para mostrar a lat?ncia HTTP/rede at? a API.
