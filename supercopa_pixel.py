@@ -101,9 +101,12 @@ class Game:
   for side in (0,1):
    x0=4 if side==0 else 920
    x1=80 if side==0 else 996
-   d.rectangle((x0*scale,70*scale,x1*scale,580*scale),fill="#17232c",outline="#52616d",width=2*scale)
+   # Clear a full goal tunnel between the two stand sections.
+   d.rectangle((x0*scale,70*scale,x1*scale,270*scale),fill="#17232c",outline="#52616d",width=2*scale)
+   d.rectangle((x0*scale,380*scale,x1*scale,580*scale),fill="#17232c",outline="#52616d",width=2*scale)
    for row in range(10):
     y=82+row*49
+    if 270 <= y <= 380: continue
     d.rectangle((x0*scale,(y+25)*scale,x1*scale,(y+31)*scale),fill="#344653")
     for col in range(4):
      x=x0+8+col*17+(row%2)*3
@@ -1966,6 +1969,16 @@ class Game:
   c.create_rectangle(920,70,1000,580,fill="#17232c",outline="#394b58",width=2)
   # Torcida pixel-art pré-renderizada: um único sprite, sem dezenas de itens por frame.
   if getattr(self,"crowd_img",None):c.create_image(0,0,image=self.crowd_img,anchor="nw")
+  # Redesigned goals: open center, visible net, posts and crossbars.
+  for gx,inside in ((80,-1),(920,1)):
+   back=gx+inside*74
+   c.create_rectangle(min(gx,back),289,max(gx,back),361,fill="#153b32",outline="#a9c7ad",width=1)
+   for yy in range(294,361,9):c.create_line(back,yy,gx,yy,fill="#9bc3a8",width=1)
+   for xx in range(min(gx,back)+8,max(gx,back),10):c.create_line(xx,289,xx,361,fill="#9bc3a8",width=1)
+   c.create_line(gx,286,gx,364,fill="#f8f7e9",width=6,capstyle="round")
+   c.create_line(back,286,gx,286,fill="#f8f7e9",width=5,capstyle="round")
+   c.create_line(back,364,gx,364,fill="#f8f7e9",width=5,capstyle="round")
+   c.create_line(back+inside*2,290,back+inside*2,360,fill="#547d68",width=2)
   # The supplied usar3 texture already contains the complete pitch markings.
   # As traves e areas de gol ja estao na textura pitch.png; nao cobrir com blocos.
   for q in sorted(self.ps,key=lambda a:a.y):
