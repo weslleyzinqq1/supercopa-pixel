@@ -1,4 +1,4 @@
-﻿import os, json, time, hmac, hashlib, secrets
+import os, json, time, hmac, hashlib, secrets
 from datetime import datetime, timezone
 from typing import Optional
 from fastapi import FastAPI, HTTPException, Header
@@ -11,7 +11,7 @@ DATABASE_URL=os.environ["DATABASE_URL"].replace("postgres://","postgresql://",1)
 TOKEN_SECRET=os.environ["TOKEN_SECRET"]
 RANKS=["Bronze","Prata","Ouro","Platina","Diamante","Elite"]
 DIVISIONS=["I","II","III"]
-app=FastAPI(title="Supercopa Pixel Cloud API",version="1.4.0")
+app=FastAPI(title="Supercopa Pixel Cloud API",version="1.5.0")
 app.add_middleware(CORSMiddleware,allow_origins=["*"],allow_methods=["*"],allow_headers=["*"])
 
 def db():
@@ -81,7 +81,10 @@ def init_db():
           kind TEXT NOT NULL,
           item TEXT NOT NULL DEFAULT '',
           amount BIGINT NOT NULL DEFAULT 1,
+          claimed_at TIMESTAMPTZ,
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+         ALTER TABLE owner_gifts ADD COLUMN IF NOT EXISTS claimed_at TIMESTAMPTZ DEFAULT NOW();
+         ALTER TABLE owner_gifts ALTER COLUMN claimed_at DROP DEFAULT;
          CREATE INDEX IF NOT EXISTS owner_gifts_receiver_created ON owner_gifts(receiver,created_at DESC);
         """)
 init_db()
@@ -173,7 +176,7 @@ class SquadJoinAccept(BaseModel):
     username:str=Field(min_length=3,max_length=16)
 
 @app.get("/health")
-def health(): return {"ok":True,"service":"Supercopa Pixel Cloud","version":"1.4.0","game_version":"4.1.1","ranks":RANKS}
+def health(): return {"ok":True,"service":"Supercopa Pixel Cloud","version":"1.5.0","game_version":"4.2.0","ranks":RANKS}
 @app.post("/register")
 def register(data:Credentials):
     salt=secrets.token_hex(16); hashed=pw_hash(data.password,salt); pid="SC-"+secrets.token_hex(4).upper()
@@ -192,7 +195,15 @@ def me(authorization:Optional[str]=Header(None)):
     with db() as c:
         c.execute("UPDATE players SET last_seen=%s WHERE username=%s",(time.time(),u))
         p=c.execute("SELECT username,player_id,profile,rank_points,likes,role FROM players WHERE username=%s",(u,)).fetchone()
-    return {**p,"rank":rank_for(p["rank_points"])}
+    profile=dict(p.get("profile") or {})
+    badges=set(profile.get("badges") or [])
+    with db() as c:
+        owner_friend=c.execute("SELECT 1 FROM friendships f JOIN players o ON o.username=f.friend WHERE f.owner=%s AND o.role='owner' AND f.status='accepted' UNION SELECT 1 FROM friendships f JOIN players o ON o.username=f.owner WHERE f.friend=%s AND o.role='owner' AND f.status='accepted' LIMIT 1",(u,u)).fetchone()
+        owner_squad=c.execute("SELECT 1 FROM squad_members m JOIN squads s ON s.id=m.squad_id JOIN players o ON o.username=s.leader WHERE m.username=%s AND o.role='owner' LIMIT 1",(u,)).fetchone()
+    if owner_friend:badges.add("OWNER_FRIEND")
+    if owner_squad:badges.add("OWNER_SQUAD")
+    profile["badges"]=sorted(badges)
+    return {**p,"profile":profile,"rank":rank_for(p["rank_points"])}
 @app.get("/online")
 def online(authorization:Optional[str]=Header(None)):
     current_user(authorization)
@@ -219,6 +230,8 @@ def update_profile(data:ProfileUpdate,authorization:Optional[str]=Header(None)):
             existing=dict(row.get("profile") or {})
             for counter in ("wins","matches"):
                 clean[counter]=max(int(existing.get(counter,0)),int(clean.get(counter,existing.get(counter,0))))
+            special={b for b in existing.get("badges",[]) if b in {"OWNER_1V1","OWNER_FRIEND","OWNER_SQUAD"}}
+            clean["badges"]=sorted(set(clean.get("badges",[]))|special)
         if row and row["role"]=="owner":
             clean["coins"]=999999999
             clean["rubies"]=999999999
@@ -307,17 +320,8 @@ def owner_gift(data:OwnerGift,authorization:Optional[str]=Header(None)):
     with db() as c:
         actor=c.execute("SELECT role FROM players WHERE username=%s",(sender,)).fetchone()
         if not actor or actor["role"]!="owner":raise HTTPException(403,"Somente a conta OWNER pode enviar presentes")
-        target=c.execute("SELECT profile FROM players WHERE username=%s FOR UPDATE",(data.username,)).fetchone()
-        if not target:raise HTTPException(404,"Jogador não encontrado")
-        profile=dict(target["profile"] or {})
-        if data.kind in {"coins","rubies"}:
-            profile[data.kind]=int(profile.get(data.kind,0))+data.amount
-        else:
-            field={"accessory":"inventory","celebration":"owned_celebrations","dribble":"owned_dribbles","emoji":"owned_emojis"}[data.kind]
-            owned=list(profile.get(field) or (["Sem acessório"] if field=="inventory" else []))
-            if item in owned:raise HTTPException(409,"Esse jogador já possui esse item")
-            owned.append(item);profile[field]=owned
-        c.execute("UPDATE players SET profile=%s::jsonb WHERE username=%s",(json.dumps(profile,ensure_ascii=False),data.username))
+        if not c.execute("SELECT 1 FROM players WHERE username=%s",(data.username,)).fetchone():
+            raise HTTPException(404,"Jogador não encontrado")
         gift=c.execute("INSERT INTO owner_gifts(sender,receiver,kind,item,amount) VALUES(%s,%s,%s,%s,%s) RETURNING id,created_at",(sender,data.username,data.kind,item,data.amount)).fetchone()
     return {"sent":True,"gift_id":gift["id"],"receiver":data.username,"kind":data.kind,"item":item,"amount":data.amount,"created_at":gift["created_at"].isoformat()}
 
@@ -334,12 +338,28 @@ def owner_gift_history(authorization:Optional[str]=Header(None)):
 def gifts_inbox(after_id:int=0,authorization:Optional[str]=Header(None)):
     u=current_user(authorization)
     with db() as c:
-        gifts=c.execute("SELECT id,sender,kind,item,amount,created_at FROM owner_gifts WHERE receiver=%s AND id>%s ORDER BY id LIMIT 30",(u,max(0,after_id))).fetchall()
-        row=c.execute("SELECT profile FROM players WHERE username=%s",(u,)).fetchone()
-    profile=row["profile"] or {}
-    keys={"coins","rubies","inventory","owned_celebrations","owned_dribbles","owned_emojis"}
-    return {"gifts":[{"id":g["id"],"sender":g["sender"],"kind":g["kind"],"item":g["item"],"amount":g["amount"],"created_at":g["created_at"].isoformat()} for g in gifts],
-      "profile":{k:profile[k] for k in keys if k in profile}}
+        gifts=c.execute("SELECT id,sender,kind,item,amount,created_at FROM owner_gifts WHERE receiver=%s AND claimed_at IS NULL AND id>%s ORDER BY id LIMIT 30",(u,max(0,after_id))).fetchall()
+    return {"gifts":[{"id":g["id"],"sender":g["sender"],"kind":g["kind"],"item":g["item"],"amount":g["amount"],"created_at":g["created_at"].isoformat()} for g in gifts]}
+
+@app.post("/gifts/claim/{gift_id}")
+def gifts_claim(gift_id:int,authorization:Optional[str]=Header(None)):
+    u=current_user(authorization)
+    with db() as c:
+        g=c.execute("SELECT id,kind,item,amount FROM owner_gifts WHERE id=%s AND receiver=%s AND claimed_at IS NULL FOR UPDATE",(gift_id,u)).fetchone()
+        if not g:raise HTTPException(404,"Presente não encontrado ou já resgatado")
+        row=c.execute("SELECT profile FROM players WHERE username=%s FOR UPDATE",(u,)).fetchone()
+        profile=dict((row or {}).get("profile") or {})
+        kind=g["kind"];item=g["item"];amount=int(g["amount"])
+        if kind in {"coins","rubies"}:profile[kind]=int(profile.get(kind,0))+amount
+        else:
+            field={"accessory":"inventory","celebration":"owned_celebrations","dribble":"owned_dribbles","emoji":"owned_emojis"}.get(kind)
+            if not field:raise HTTPException(400,"Presente inválido")
+            owned=list(profile.get(field) or (["Sem acessório"] if field=="inventory" else []))
+            if item not in owned:owned.append(item)
+            profile[field]=owned
+        c.execute("UPDATE players SET profile=%s::jsonb WHERE username=%s",(json.dumps(profile,ensure_ascii=False),u))
+        c.execute("UPDATE owner_gifts SET claimed_at=NOW() WHERE id=%s",(gift_id,))
+    return {"claimed":True,"kind":kind,"item":item,"amount":amount,"profile":profile}
 
 @app.get("/players/search")
 def players_search(q:str,authorization:Optional[str]=Header(None)):
@@ -646,8 +666,13 @@ def ranked_finish(match_id:str,authorization:Optional[str]=Header(None)):
             row=c.execute("SELECT profile FROM players WHERE username=%s FOR UPDATE",(player_name,)).fetchone()
             profile=dict((row or {}).get("profile") or {})
             profile["matches"]=int(profile.get("matches",0))+1
-            if (a>b and player_name==m["player_a"]) or (b>a and player_name==m["player_b"]):
+            won=((a>b and player_name==m["player_a"]) or (b>a and player_name==m["player_b"]))
+            if won:
                 profile["wins"]=int(profile.get("wins",0))+1
+                opponent=m["player_b"] if player_name==m["player_a"] else m["player_a"]
+                opponent_role=c.execute("SELECT role FROM players WHERE username=%s",(opponent,)).fetchone()
+                if opponent_role and opponent_role["role"]=="owner":
+                    badges=set(profile.get("badges") or []);badges.add("OWNER_1V1");profile["badges"]=sorted(badges)
             c.execute("UPDATE players SET profile=%s::jsonb WHERE username=%s",(json.dumps(profile),player_name))
         c.execute("INSERT INTO match_results(id,winner,loser,winner_delta,loser_delta) VALUES(%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING",(match_id,m["player_a"] if a>b else m["player_b"] if b>a else "draw",m["player_b"] if a>b else m["player_a"] if b>a else "draw",da if a>b else dbp if b>a else 5,dbp if a>b else da if b>a else 5))
         c.execute("UPDATE ranked_matches SET status='completed',updated_at=NOW() WHERE id=%s",(match_id,))

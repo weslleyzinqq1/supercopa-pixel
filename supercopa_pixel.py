@@ -20,7 +20,7 @@ TEAM_COLORS={
  "Bragantino":("#ffffff","#d71920"),"Goiás":("#087a45","#ffffff")}
 TEAM_ABBR={"Flamengo":"FLA","Palmeiras":"PAL","São Paulo":"SPFC","Corinthians":"SCCP","Santos":"SAN","Vasco":"VAS","Botafogo":"BOT","Fluminense":"FLU","Grêmio":"GRE","Internacional":"INT","Atlético-MG":"CAM","Cruzeiro":"CRU","Bahia":"BAH","Fortaleza":"FOR","Sport":"SPT","Ceará":"CEA","Vitória":"VIT","Athletico-PR":"CAP","Bragantino":"RBB","Goiás":"GOI"}
 
-GAME_VERSION = '4.1.1'
+GAME_VERSION = '4.2.0'
 UPDATE_HISTORY = [('aaa3278', '2026-12-03', 'Primeira versão jogável do Supercopa Pixel'), ('f0e606c', '2026-12-03', 'Preparação do projeto e estrutura para hospedagem'), ('e324b38', '2026-12-03', 'Banco de dados PostgreSQL na nuvem'), ('2ada376', '2026-12-03', 'Configuração de hospedagem no Render'), ('9034d93', '2026-12-03', 'Conta proprietária e indicador de ping'), ('de76746', '2026-12-03', 'Primeiro pacote executável para Windows'), ('436811a', '2026-12-03', 'Lobby online e patente Bronze I'), ('8e1b323', '2026-12-03', 'Versão portátil para Windows'), ('bf45eb1', '2026-12-03', 'Modo ranqueado online 1v1'), ('74d3420', '2026-12-03', 'Melhorias na fila e na tela ranqueada'), ('83920b0', '2026-12-03', 'Sincronização dos chutes entre adversários'), ('6055fa6', '2026-12-03', 'Build Windows com modo ranqueado'), ('f870be7', '2026-12-03', 'Correções de acentuação e textos'), ('a3dcd5f', '2026-12-03', 'Conexão automática e central de configurações'), ('708f6b2', '2026-12-03', 'Trilha original, partículas e editor de controles'), ('767f1d3', '2026-12-03', 'Suporte a controles XInput'), ('95cfa6a', '2026-12-03', 'Ajustes dos analógicos e do gamepad'), ('37d6d24', '2026-12-03', 'Login salvo e correções de codificação'), ('70f2bee', '2026-12-03', 'Correção do último texto corrompido'), ('edec73f', '2026-12-03', 'Executável atualizado com login salvo'), ('690389f', '2026-12-03', 'Correção de símbolos e textos'), ('a8dca1c', '2026-12-03', 'Correção de caracteres e máscara de senha'), ('ec1f26e', '2026-12-03', 'Rankings globais e melhorias na corrida e nos gols'), ('2fef3df', '2026-12-03', 'Criação da versão Android'), ('a49d151', '2026-12-03', 'Correções nos tiros de meta e pênaltis'), ('52794c6', '2026-12-03', 'Compilação do APK Android'), ('69324b4', '2026-12-04', 'Correção das ferramentas de compilação Android'), ('f6253bf', '2026-12-04', 'Reinícios do goleiro e torcida animada'), ('bf911fd', '2026-12-04', 'Build Windows com goleiro e torcida'), ('69bfb81', '2026-12-04', 'Automação da compilação do APK no Codemagic'), ('821e24b', '2026-12-04', 'Primeira compilação Android pelo Codemagic'), ('786ab79', '2026-12-04', 'Otimização do render e FPS máximo como padrão'), ('4758f77', '2026-12-04', 'Correção da leitura do controle no ciclo de frames'), ('b5b8eef', '2026-12-04', 'Torcida otimizada e redução de picos de latência'), ('306522a', '2026-12-04', 'Verificação da nuvem e inicialização silenciosa no Discord'), ('2cb678b', '2026-12-04', 'Perfis sociais e ping no lobby'), ('aba7d69', '2026-12-04', 'Redesign do lobby e correção da carteira'), ('1285f7e', '2026-12-04', 'Acabamento da interface e insígnias da conta proprietária'), ('8d6995b', '2026-12-04', 'Editor de corte de avatar e medição de ping'), ('66d226f', '2026-12-04', 'Ajuste automático das imagens, gols restaurados e otimização'), ('ba267d1', '2026-12-04', 'Restauração dos gols e limpeza visual da torcida'), ('d824005', '2026-12-04', 'Área dos gols livre e traves redesenhadas'), ('a8eab27', '2026-12-04', 'Gols ampliados, cosméticos, comemorações e insígnias'), ('11ca534', '2026-12-04', 'Corredor dos gols ampliado na arquibancada'), ('f91e68a', '2026-12-04', 'Menu de pausa renovado para partidas online e offline'), ('dca0c85', '2026-12-05', 'Recompensas do passe salvas na nuvem'), ('04a609f', '2026-12-05', 'Pacotes Windows atualizados para o passe'), ('8b36f32', '2026-12-05', 'Recuperação das recompensas locais ao entrar'), ('76d138a', '2026-12-05', 'Builds Windows com recuperação do passe'), ('ab5a89c', '2026-12-05', 'Melhoria na cadência dos frames e redução do custo de renderização'), ('6932a48', '2026-12-05', 'Builds Windows após otimização de desempenho'), ('70a27c0', '2026-12-05', 'Organização de arquivos antigos de desenvolvimento'), ('1aaf377', '2026-12-05', 'Central social, lojas com rolagem e desafio de goleiro'), ('42a1b49', '2026-12-05', 'Pacotes Windows da super atualização social'), ('5757d05', '2026-12-05', 'Chat ranqueado e de squad com loja de reações'), ('58fe407', '2026-12-05', 'Reações com emojis exibidas sobre os jogadores'), ('60664c9', '2026-12-05', 'Correção do limitador de FPS e ações de configurações'), ('players340', '2026-12-05', 'Diretório global de jogadores, filtros online/ranqueados e perfis públicos protegidos'), ('gifts350', '2026-12-05', 'Central OWNER de presentes com moedas, rubis, cosméticos, emotes e reações'), ('v4.0.0', '2026-12-05', 'Super Update 4.0: gramado procedural, sombras dinâmicas e acabamento visual'), ('v4.1.0', '2026-12-05', 'Mercy Rule, tela de resultado, revanche direta e correções de entrada e encerramento das partidas'), ('v4.1.1', '2026-12-05', 'Correção do travamento ao atingir Mercy Rule e exibição do resultado nos dois modos')]
 
 def calculate_frame_schedule(limit,frame_start,frame_end,previous_deadline=0.0,previous_mode=None):
@@ -304,7 +304,10 @@ class Game:
   "W150":('DOMÍNIO TOTAL','150 vitórias','green'),
   "W250":('CAMPEÃO ETERNO','250 vitórias','green'),
   "W500":('LENDAS DO CLUBE','500 vitórias','green'),
-  "OWNER":("OWNER","criador do projeto","owner")}
+  "OWNER":("OWNER","criador do projeto","owner"),
+  "OWNER_1V1":("DERRUBOU O DONO","vença do OWNER em uma ranqueada 1v1","owner"),
+  "OWNER_SQUAD":("ELENCO DO DONO","faça parte do squad oficial do OWNER","owner"),
+  "OWNER_FRIEND":("CONTATO VIP","tenha o OWNER na sua lista de amigos","owner")}
  BADGE_INFO={
   "10G":("ARTILHEIRO","10 gols","gold"),"25G":("MATADOR","25 gols","gold"),"50G":("LENDÁRIO","50 gols","gold"),"100G":("GOLEADOR","100 gols","gold"),
   "10A":("GARÇOM","10 assistências","blue"),"25A":("MAESTRO","25 assistências","blue"),"50A":("PLAYMAKER","50 assistências","blue"),
@@ -342,7 +345,10 @@ class Game:
   "W150":('DOMÍNIO TOTAL','150 vitórias','green'),
   "W250":('CAMPEÃO ETERNO','250 vitórias','green'),
   "W500":('LENDAS DO CLUBE','500 vitórias','green'),
-  "OWNER":("OWNER","criador do projeto","owner")}
+  "OWNER":("OWNER","criador do projeto","owner"),
+  "OWNER_1V1":("DERRUBOU O DONO","ven?a do OWNER em uma ranqueada 1v1","owner"),
+  "OWNER_SQUAD":("ELENCO DO DONO","fa?a parte do squad oficial do OWNER","owner"),
+  "OWNER_FRIEND":("CONTATO VIP","tenha o OWNER na sua lista de amigos","owner")}
  def update_badges(self):
   p=self.default_profile()
   checks=[("10G",p["goals"],10),("25G",p["goals"],25),("50G",p["goals"],50),("100G",p["goals"],100),
@@ -356,7 +362,7 @@ class Game:
   checks += [(f"S{n}",p["saves"],n) for n in (75,100,150,200,300,500)]
   checks += [(f"W{n}",p.get("wins",0),n) for n in (50,75,100,150,250,500)]
   earned={name for name,value,need in checks if value>=need}
-  earned.update(b for b in p.get("badges",[]) if b=="OWNER")
+  earned.update(b for b in p.get("badges",[]) if b in {"OWNER","OWNER_1V1","OWNER_FRIEND","OWNER_SQUAD"})
   if getattr(self,"is_owner",False):
    earned.update(self.BADGE_INFO.keys())
   p["badges"]=sorted(earned,key=lambda b:(b!="OWNER",b))
@@ -538,7 +544,7 @@ class Game:
    def done(result,error):
     if not win.winfo_exists():return
     if error:status.config(text="Não foi possível entregar: "+str(error)[:150],fg="#ff9b83");return
-    status.config(text=f" PRESENTE ENTREGUE PARA {name.upper()}!",fg="#9ef2b0")
+    status.config(text=f" PRESENTE ENVIADO PARA {name.upper()} ? AGUARDANDO RESGATE!",fg="#9ef2b0")
     self.root.bell()
     load()
    self.cloud_async("POST","/owner/gift",{"username":name,"kind":k,"item":selected,"amount":qty},callback=done)
@@ -884,27 +890,75 @@ class Game:
    try:self.root.after(0,finish)
    except Exception:pass
   threading.Thread(target=worker,daemon=True).start()
-  def check_gift_inbox(self):
-   if not self.cloud_token:return
-   p=self.default_profile()
-   after_id=int(p.get("last_gift_id",0) or 0)
-   def done(data,error):
-    if error or not isinstance(data,dict):return
-    gifts=data.get("gifts") or []
-    profile=data.get("profile") or {}
-    for key in ("coins","rubies","inventory","owned_celebrations","owned_dribbles","owned_emojis"):
-     if key in profile:p[key]=profile[key]
-    if gifts:
-     p["last_gift_id"]=max(int(g.get("id",0)) for g in gifts)
-     self.save()
-     if getattr(self,"screen","")=="lobby":
-      labels={"coins":"Hubi/moedas","rubies":"rubis","accessory":"acessório","celebration":"emote","dribble":"drible","emoji":"reação"}
-      summary=[]
-      for g in gifts:
-       if g.get("kind") in ("coins","rubies"):summary.append(f"{int(g.get('amount',1)):,} {labels.get(g.get('kind'))}".replace(",","." ))
-       else:summary.append(f"{labels.get(g.get('kind'),'presente')}: {g.get('item','')}")
-      messagebox.showinfo("Você recebeu um presente!", "Presente(s) enviado(s) pelo OWNER:\n\n"+"\n".join(summary[:10]),parent=self.root)
-   self.cloud_async("GET","/gifts/inbox?after_id="+str(after_id),callback=done)
+ def notifications_dialog(self):
+  if not self.cloud_token:
+   messagebox.showinfo("Notificações","Entre na conta online primeiro.",parent=self.root);return
+  win,body=self._social_window("✉ CENTRAL DE NOTIFICAÇÕES","Presentes, amizades e convites • tudo organizado em um só lugar",720,620)
+  summary=tk.Label(body,text="CARREGANDO NOTIFICAÇÕES...",bg="#101426",fg="#8feaff",font=("Arial",9,"bold"))
+  summary.pack(anchor="w",pady=(0,8))
+  inner,cv=self._social_scroll_list(body)
+  def load():
+   for child in inner.winfo_children():child.destroy()
+   summary.config(text="SINCRONIZANDO COM A NUVEM...",fg="#8feaff")
+   pending={"gifts":None,"friends":None,"invites":None,"squad":None}
+   errors=[]
+   def collect(key,rows,error):
+    if not win.winfo_exists():return
+    pending[key]=rows or []
+    if error:errors.append(str(error))
+    if any(v is None for v in pending.values()):return
+    count=sum(len(v) for v in pending.values())
+    summary.config(text=f"{count} NOTIFICAÇÃO(ÕES) PENDENTE(S)",fg="#9ef2b0" if count else "#aebbd5")
+    def card(title,desc,buttons):
+     box=tk.Frame(inner,bg="#202849",highlightbackground="#40598c",highlightthickness=1,padx=12,pady=10);box.pack(fill="x",padx=5,pady=5)
+     tk.Label(box,text=title,bg="#202849",fg="#f2f6ff",font=("Arial",10,"bold")).pack(anchor="w")
+     tk.Label(box,text=desc,bg="#202849",fg="#b9c9e8",font=("Arial",9),wraplength=570,justify="left").pack(anchor="w",pady=(4,7))
+     row=tk.Frame(box,bg="#202849");row.pack(anchor="w")
+     for label,fn in buttons:self._social_button(row,label,fn,True).pack(side="left",padx=(0,6))
+     self._bind_scroll_tree(box,cv)
+    for gift in pending["gifts"]:
+     labels={"coins":"Hubi/moedas","rubies":"rubis","accessory":"acessório","celebration":"emote","dribble":"drible","emoji":"reação"}
+     desc=(f"{int(gift.get('amount',1)):,} {labels.get(gift.get('kind'),'presente')}".replace(",",".")) if gift.get("kind") in ("coins","rubies") else f"{labels.get(gift.get('kind'),'presente')}: {gift.get('item','')}"
+     card("🎁 PRESENTE DO OWNER",f"{gift.get('sender','OWNER')} enviou: {desc}",[("RESGATAR",lambda gid=gift.get("id"):claim(gid))])
+    for req in pending["friends"]:
+     name=req.get("username","Jogador")
+     card("👤 PEDIDO DE AMIZADE",f"{name} quer adicionar você.",[("ACEITAR",lambda n=name:friend_accept(n))])
+    for inv in pending["invites"]:
+     name=inv.get("name","Squad");sender=inv.get("sender","Jogador");iid=inv.get("id")
+     card("🛡 CONVITE PARA SQUAD",f"{sender} convidou você para {name}.",[("ACEITAR CONVITE",lambda v=iid:invite_accept(v))])
+    for req in pending["squad"]:
+     name=req.get("sender","Jogador");squad_name=req.get("name","seu squad")
+     card("⚽ PEDIDO PARA ENTRAR NO SEU SQUAD",f"{name} quer entrar em {squad_name}.",[("ACEITAR JOGADOR",lambda n=name:squad_accept(n))])
+    if not count:
+     tk.Label(inner,text="✦ TUDO EM DIA!\nVocê não tem notificações pendentes.",bg="#151e36",fg="#9ef2b0",font=("Arial",13,"bold"),padx=25,pady=45).pack(fill="x",padx=8,pady=12)
+    if errors:summary.config(text=f"{count} PENDENTE(S) • alguns dados não carregaram",fg="#ffbf78")
+   self.cloud_async("GET","/gifts/inbox",callback=lambda r,e:collect("gifts",r.get("gifts",[]) if isinstance(r,dict) else [],e))
+   self.cloud_async("GET","/friends/requests",callback=lambda r,e:collect("friends",r,e))
+   self.cloud_async("GET","/squad/invites",callback=lambda r,e:collect("invites",r,e))
+   self.cloud_async("GET","/squad/requests",callback=lambda r,e:collect("squad",r,e))
+  def claim(gid):
+   def done(result,error):
+    if error:messagebox.showwarning("Presente",str(error),parent=win);return
+    profile=result.get("profile") or {}
+    p=self.default_profile()
+    for key,value in profile.items():p[key]=value
+    self.save()
+    messagebox.showinfo("Presente","Presente resgatado com sucesso!\nSua carteira e invent?rio foram atualizados.",parent=win)
+    load()
+   self.cloud_async("POST",f"/gifts/claim/{gid}",callback=done)
+  def friend_accept(name):
+   self.cloud_async("POST","/friends/accept",{"username":name},callback=lambda r,e:(messagebox.showinfo("Amizade",f"{name} foi adicionado à sua lista!",parent=win) if not e else messagebox.showwarning("Amizade",str(e),parent=win),load() if not e else None))
+  def invite_accept(iid):
+   self.cloud_async("POST","/squad/accept",{"invite_id":iid},callback=lambda r,e:(messagebox.showinfo("Squad","Você entrou no squad!",parent=win) if not e else messagebox.showwarning("Squad",str(e),parent=win),load() if not e else None))
+  def squad_accept(name):
+   self.cloud_async("POST","/squad/request/accept",{"username":name},callback=lambda r,e:(messagebox.showinfo("Squad",f"{name} entrou no seu squad!",parent=win) if not e else messagebox.showwarning("Squad",str(e),parent=win),load() if not e else None))
+  actions=tk.Frame(body,bg="#101426");actions.pack(fill="x",pady=(8,0))
+  self._social_button(actions,"ATUALIZAR",load,True).pack(side="left")
+  self._social_button(actions,"FECHAR",win.destroy).pack(side="right")
+  load()
+ def check_gift_inbox(self):
+  # Presentes permanecem pendentes até o jogador tocar em RESGATAR na central.
+  return
  def start_presence(self):
   if getattr(self,"presence_started",False):return
   self.presence_started=True
@@ -1291,7 +1345,8 @@ class Game:
    c.create_rectangle(0,78,W,H,fill="#10191d",outline="")
    for yy in range(90,650,48):
     c.create_line(0,yy,W,yy,fill="#1b2a2e",width=1)
-   c.create_text(950,85,text="SEASON 01  •  SUPER UPDATE 4.0",anchor="e",font=("Arial",8,"bold"),fill="#7ce7ff")
+   c.create_text(820,85,text="SEASON 01  •  SUPER UPDATE 4.1",anchor="e",font=("Arial",8,"bold"),fill="#7ce7ff")
+   c.create_window(940,85,window=self.btn("✉  NOTIFICAÇÕES",self.notifications_dialog),width=168,height=30)
    # Cartao do jogador
    self.panel(22,96,365,220,"#1b292d","#42636a")
    c.create_text(42,119,text="BEM-VINDO DE VOLTA",anchor="w",font=("Arial",9,"bold"),fill="#a8c5c3")

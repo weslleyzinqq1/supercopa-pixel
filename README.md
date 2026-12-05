@@ -1,3 +1,10 @@
+# SuperCopa Pixel
+
+## Vers?o 4.2.0
+- Central de notifica??es no lobby para presentes do OWNER, pedidos de amizade e convites/pedidos de squad.
+- Presentes do OWNER agora ficam pendentes at? o jogador clicar em RESGATAR.
+- Novas ins?gnias especiais: vencer o OWNER em ranqueada 1v1, fazer parte do squad liderado pelo OWNER e ter o OWNER como amigo.
+
 # Supercopa Pixel
 
 Jogo de futebol em pixel art para Windows, com conta online, perfis públicos, comunidade e personalização.
