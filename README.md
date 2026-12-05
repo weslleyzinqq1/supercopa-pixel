@@ -1,3 +1,10 @@
+## Versao 4.7.0
+
+- Corrigido o empacotamento do Pillow (PIL) no executavel Windows.
+- Inventario por acessorios, dribles, cabelos, emotes e reacoes, com equipamento direto.
+- Card Market online com 120 cartas de clubes e selecoes, tres edicoes por equipe e compra validada na API.
+- Carta OWNER exclusiva e revelacao de carta apos gol com gols, assistencias e defesas.
+
 ## Versao 4.6.1
 
 - Precos, moedas/rubis e raridades agora sao enviados pela API e usados tanto na exibicao quanto na compra.

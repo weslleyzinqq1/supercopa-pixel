@@ -14,7 +14,7 @@ DATABASE_URL=os.environ["DATABASE_URL"].replace("postgres://","postgresql://",1)
 TOKEN_SECRET=os.environ["TOKEN_SECRET"]
 RANKS=["Bronze","Prata","Ouro","Platina","Diamante","Elite"]
 DIVISIONS=["I","II","III"]
-app=FastAPI(title="Supercopa Pixel Cloud API",version="1.12.1")
+app=FastAPI(title="Supercopa Pixel Cloud API",version="1.13.1")
 app.add_middleware(CORSMiddleware,allow_origins=["*"],allow_methods=["*"],allow_headers=["*"])
 
 # Reutiliza conexÃµes PostgreSQL entre requisiÃ§Ãµes da partida ranqueada.
@@ -232,7 +232,7 @@ class SquadJoinAccept(BaseModel):
     username:str=Field(min_length=3,max_length=16)
 
 @app.get("/health")
-def health(): return {"ok":True,"service":"Supercopa Pixel Cloud","version":"1.12.1","game_version":"4.6.1","ranks":RANKS}
+def health(): return {"ok":True,"service":"Supercopa Pixel Cloud","version":"1.13.1","game_version":"4.7.0","ranks":RANKS}
 @app.post("/register")
 def register(data:Credentials):
     salt=secrets.token_hex(16); hashed=pw_hash(data.password,salt); pid="SC-"+secrets.token_hex(4).upper()
@@ -381,6 +381,16 @@ for item in SHOP_HAIRS: SHOP_CATALOG.append({"id":"hair:"+item,"kind":"hair","it
 for item in SHOP_REACTIONS: SHOP_CATALOG.append({"id":"emoji:"+item,"kind":"emoji","item":item,"category":"Reações"})
 assert len(SHOP_CATALOG)==100, f"Expected 100 items, got {len(SHOP_CATALOG)}"
 SHOP_BY_ID={x["id"]:x for x in SHOP_CATALOG}
+CARD_CLUBS=["Flamengo","Palmeiras","Corinthians","Santos","S?o Paulo","Vasco","Botafogo","Fluminense","Gr?mio","Internacional","Atl?tico-MG","Cruzeiro","Bahia","Fortaleza","Sport","Cear?","Vit?ria","Athletico-PR","Bragantino","Goi?s"]
+CARD_NATIONS=["Brasil","Argentina","Portugal","Fran?a","Espanha","Alemanha","It?lia","Inglaterra","Uruguai","Col?mbia","Marrocos","Jap?o","Coreia do Sul","M?xico","Estados Unidos","Holanda","Cro?cia","Senegal","Cabo Verde","Nig?ria"]
+CARD_CATALOG=[]
+for group,teams in (("Clube",CARD_CLUBS),("Sele??o",CARD_NATIONS)):
+    for team in teams:
+        slug=unicodedata.normalize("NFKD",team).encode("ascii","ignore").decode("ascii").lower().replace(" ","-")
+        for edition,rarity,overall,currency,price in (("Base","Raro",78,"coins",1800),("Elite","?pico",88,"coins",4200),("Lenda","Lend?rio",96,"rubies",18)):
+            CARD_CATALOG.append({"id":f"{group.lower()}:{slug}:{edition.lower()}","name":team,"group":group,"edition":edition,"rarity":rarity,"overall":overall,"currency":currency,"price":price,"goals":0,"assists":0,"saves":0})
+assert len(CARD_CATALOG)==120
+CARD_BY_ID={x["id"]:x for x in CARD_CATALOG}
 def shop_pricing(entry):
     kind=entry["kind"];item=entry["item"]
     normalized=unicodedata.normalize("NFKD",item).encode("ascii","ignore").decode("ascii").lower()
@@ -428,6 +438,40 @@ def shop_purchase(data:dict,authorization:Optional[str]=Header(None)):
         owned.append(item);profile[field]=owned
         c.execute("UPDATE players SET profile=%s::jsonb WHERE username=%s",(json.dumps(profile,ensure_ascii=False),u))
     return {"purchased":True,"item":item,"kind":kind,"currency":currency,"price":price,"profile":profile}
+
+
+@app.get("/cards")
+def get_cards(authorization:Optional[str]=Header(None)):
+    u=current_user(authorization)
+    with db() as c:
+        row=c.execute("SELECT profile,role FROM players WHERE username=%s",(u,)).fetchone()
+    profile=dict(row.get("profile") or {}) if row else {}
+    owned=list(profile.get("owned_cards") or [])
+    owner_card=bool(row and row.get("role")=="owner")
+    cards=list(CARD_CATALOG)
+    if owner_card:
+        owned.append("owner:supercopa")
+        cards.insert(0,{"id":"owner:supercopa","name":u,"group":"Criador","edition":"OWNER EXCLUSIVE","rarity":"OWNER","overall":99,"currency":"rubies","price":0,"goals":0,"assists":0,"saves":0})
+    return {"cards":cards,"owned":owned,"equipped":profile.get("equipped_card",""),"owner_card":owner_card}
+
+@app.post("/cards/purchase")
+def purchase_card(data:dict,authorization:Optional[str]=Header(None)):
+    u=current_user(authorization); card_id=str(data.get("card_id",""))[:120]
+    card=CARD_BY_ID.get(card_id)
+    if not card: raise HTTPException(404,"Carta n?o encontrada")
+    with db() as c:
+        row=c.execute("SELECT profile,role FROM players WHERE username=%s FOR UPDATE",(u,)).fetchone()
+        if not row: raise HTTPException(404,"Conta n?o encontrada")
+        profile=dict(row.get("profile") or {}); owned=list(profile.get("owned_cards") or [])
+        if card_id in owned: raise HTTPException(409,"Voc? j? possui esta carta")
+        currency=card["currency"]; balance=int(profile.get(currency,0))
+        if row.get("role")=="owner": balance=10**12
+        if balance<card["price"]: raise HTTPException(402,"Saldo insuficiente")
+        if row.get("role")!="owner": profile[currency]=balance-card["price"]
+        owned.append(card_id);profile["owned_cards"]=owned
+        if not profile.get("equipped_card"):profile["equipped_card"]=card_id
+        c.execute("UPDATE players SET profile=%s::jsonb WHERE username=%s",(json.dumps(profile,ensure_ascii=False),u))
+    return {"purchased":True,"card":card,"profile":profile}
 
 @app.post("/owner/gift")
 def owner_gift(data:OwnerGift,authorization:Optional[str]=Header(None)):

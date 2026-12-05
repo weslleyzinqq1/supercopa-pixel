@@ -1,12 +1,15 @@
 # -*- mode: python ; coding: utf-8 -*-
 
 
+from PyInstaller.utils.hooks import collect_all
+pil_datas, pil_binaries, pil_hiddenimports = collect_all("PIL")
+
 a = Analysis(
     ['supercopa_pixel.py'],
     pathex=[],
-    binaries=[],
-    datas=[('assets', 'assets'), ('cloud_config.json', '.')],
-    hiddenimports=['discord_presence', 'pypresence', 'auto_updater', 'urllib3', 'urllib3.connectionpool', 'urllib3.util'],
+    binaries=pil_binaries,
+    datas=[('assets', 'assets'), ('cloud_config.json', '.')] + pil_datas,
+    hiddenimports=['discord_presence', 'pypresence', 'auto_updater', 'urllib3', 'urllib3.connectionpool', 'urllib3.util', 'PIL', 'PIL.Image', 'PIL.ImageDraw', 'PIL.ImageTk', 'PIL.ImageOps'] + pil_hiddenimports,
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
