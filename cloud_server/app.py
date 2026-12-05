@@ -14,7 +14,7 @@ DATABASE_URL=os.environ["DATABASE_URL"].replace("postgres://","postgresql://",1)
 TOKEN_SECRET=os.environ["TOKEN_SECRET"]
 RANKS=["Bronze","Prata","Ouro","Platina","Diamante","Elite"]
 DIVISIONS=["I","II","III"]
-app=FastAPI(title="Supercopa Pixel Cloud API",version="1.10.1")
+app=FastAPI(title="Supercopa Pixel Cloud API",version="1.10.2")
 app.add_middleware(CORSMiddleware,allow_origins=["*"],allow_methods=["*"],allow_headers=["*"])
 
 # Reutiliza conexÃµes PostgreSQL entre requisiÃ§Ãµes da partida ranqueada.
@@ -212,6 +212,7 @@ class RankedStateUpdate(BaseModel):
     kick_dy:Optional[float]=Field(default=None,ge=-1,le=1)
     kick_power:Optional[float]=Field(default=None,ge=100,le=900)
     last_touch_side:Optional[str]=Field(default=None,pattern=r"^(a|b)$")
+    ball_owner_side:Optional[str]=Field(default=None,pattern=r"^(a|b)$")
     setpiece:Optional[dict]=None
 class ProfileUpdate(BaseModel):
     profile:dict
@@ -228,7 +229,7 @@ class SquadJoinAccept(BaseModel):
     username:str=Field(min_length=3,max_length=16)
 
 @app.get("/health")
-def health(): return {"ok":True,"service":"Supercopa Pixel Cloud","version":"1.10.1","game_version":"4.4.2","ranks":RANKS}
+def health(): return {"ok":True,"service":"Supercopa Pixel Cloud","version":"1.10.2","game_version":"4.4.4","ranks":RANKS}
 @app.post("/register")
 def register(data:Credentials):
     salt=secrets.token_hex(16); hashed=pw_hash(data.password,salt); pid="SC-"+secrets.token_hex(4).upper()
@@ -646,9 +647,22 @@ def _ranked_try_match(c,u,enqueue=False):
     if not me: raise HTTPException(404,"Conta não encontrada")
     now=time.time()
     c.execute("DELETE FROM ranked_queue WHERE queued_at < %s",(now-900,))
-    active=c.execute("SELECT id,player_a,player_b,status FROM ranked_matches WHERE (player_a=%s OR player_b=%s) AND status IN ('waiting','playing') ORDER BY created_at DESC LIMIT 1",(u,u)).fetchone()
+    active=c.execute("""SELECT m.id,m.player_a,m.player_b,m.status FROM ranked_matches m
+        JOIN players op ON op.username=CASE WHEN m.player_a=%s THEN m.player_b ELSE m.player_a END
+        WHERE (m.player_a=%s OR m.player_b=%s) AND m.status IN ('waiting','playing')
+          AND COALESCE(LOWER(op.role),'player') NOT IN ('bot','npc','system')
+          AND LOWER(op.username) NOT IN ('bot','supercopa_bot','npc','cpu','ia')
+          AND LOWER(op.username) !~ '^(bot|cpu|npc|ia|ai)[_-]?'
+        ORDER BY m.created_at DESC LIMIT 1""",(u,u,u)).fetchone()
     if active:
-        return {"queued":False,"match_found":active["status"]=="playing","match_id":active["id"],"opponent":active["player_b"] if active["player_a"]==u else active["player_a"],"side":"a" if active["player_a"]==u else "b","message":"Partida 1v1 encontrada!"}
+        active_opponent=active["player_b"] if active["player_a"]==u else active["player_a"]
+        if active_opponent.lower() in {"bot","supercopa_bot","npc","cpu","ia"}:
+            c.execute("UPDATE ranked_matches SET status='cancelled' WHERE id=%s AND status IN ('waiting','playing')",(active["id"],))
+            with RANKED_CACHE_LOCK:
+                RANKED_CACHE.pop(active["id"],None)
+            active=None
+        else:
+            return {"queued":False,"match_found":active["status"]=="playing","match_id":active["id"],"opponent":active_opponent,"side":"a" if active["player_a"]==u else "b","message":"Partida 1v1 encontrada!"}
     if enqueue:
         c.execute("INSERT INTO ranked_queue(username,rank_points,queued_at) VALUES(%s,%s,%s) ON CONFLICT(username) DO UPDATE SET rank_points=EXCLUDED.rank_points,queued_at=EXCLUDED.queued_at",(u,me["rank_points"],now))
     queued=c.execute("SELECT 1 FROM ranked_queue WHERE username=%s",(u,)).fetchone()
@@ -657,16 +671,20 @@ def _ranked_try_match(c,u,enqueue=False):
     opponent=c.execute("""SELECT q.username,q.rank_points,p.role
         FROM ranked_queue q JOIN players p ON p.username=q.username
         WHERE q.username<>%s
+          AND COALESCE(p.last_seen,0)>%s
+          AND LOWER(q.username) NOT IN ('bot','supercopa_bot','npc','cpu','ia')
+          AND LOWER(q.username) !~ '^(bot|cpu|npc|ia|ai)[_-]?'
+          AND COALESCE(LOWER(p.role),'player') NOT IN ('bot','npc','system')
           AND (%s='owner' OR p.role='owner' OR ABS(q.rank_points-%s)<=250)
         ORDER BY CASE WHEN %s='owner' OR p.role='owner' THEN 0 ELSE 1 END,
                  ABS(q.rank_points-%s),q.queued_at
         LIMIT 1 FOR UPDATE OF q SKIP LOCKED""",
-        (u,me["role"],me["rank_points"],me["role"],me["rank_points"])).fetchone()
+        (u,now-90,now-90,me["role"],me["rank_points"],me["role"],me["rank_points"])).fetchone()
     if not opponent:
         return {"queued":True,"rank":rank_for(me["rank_points"]),"match_found":False,"message":"Na fila 1v1 • esperando outro jogador (sem bots)."}
     mid=secrets.token_hex(12)
     c.execute("DELETE FROM ranked_queue WHERE username IN (%s,%s)",(u,opponent["username"]))
-    initial={"a":{"x":180,"y":325},"b":{"x":820,"y":325},"ball":{"x":500,"y":325},"score":[0,0],"time":180,"last_update":now}
+    initial={"a":{"x":180,"y":325},"b":{"x":820,"y":325},"ball":{"x":500,"y":325,"vx":0,"vy":0},"ball_owner_side":None,"score":[0,0],"time":180,"last_update":now}
     c.execute("INSERT INTO ranked_matches(id,player_a,player_b,status,state) VALUES(%s,%s,%s,'playing',%s::jsonb)",(mid,u,opponent["username"],json.dumps(initial)))
     with RANKED_CACHE_LOCK:
         RANKED_CACHE[mid]={"player_a":u,"player_b":opponent["username"],"status":"playing","state":copy.deepcopy(initial),"persist_at":time.monotonic()}
@@ -716,12 +734,18 @@ def ranked_state_put(match_id:str,data:RankedStateUpdate,authorization:Optional[
         side="a" if u==cached["player_a"] else "b"
         if side=="a":
             patch={"a":{"x":data.x,"y":data.y,"updated":now},
-                   "ball":{"x":data.ball_x,"y":data.ball_y,"vx":data.ball_vx,"vy":data.ball_vy},
                    "score":[data.score_a,data.score_b],"time":data.remaining,"last_update":now}
+            if data.ball_owner_side!="b" and cached["state"].get("ball_owner_side")!="b":
+                patch["ball"]={"x":data.ball_x,"y":data.ball_y,"vx":data.ball_vx,"vy":data.ball_vy}
+                patch["ball_owner_side"]=data.ball_owner_side
             if data.last_touch_side:patch["last_touch_side"]=data.last_touch_side
             if data.setpiece:patch["setpiece"]=data.setpiece
         else:
             patch={"b":{"x":data.x,"y":data.y,"updated":now}}
+            if data.ball_owner_side=="b":
+                patch["ball"]={"x":data.ball_x,"y":data.ball_y,"vx":data.ball_vx,"vy":data.ball_vy}
+                patch["ball_owner_side"]="b"
+                patch["last_touch_side"]="b"
             if data.kick_power is not None:
                 patch["kick"]={"dx":data.kick_dx or 0.0,"dy":data.kick_dy or 0.0,"power":data.kick_power,"at":now}
                 patch["last_touch_side"]="b"
