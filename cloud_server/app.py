@@ -59,6 +59,16 @@ def init_db():
           player_b TEXT NOT NULL REFERENCES players(username), status TEXT NOT NULL DEFAULT 'waiting',
           state JSONB NOT NULL DEFAULT '{}'::jsonb, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
           updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+        CREATE TABLE IF NOT EXISTS ranked_chat(
+          id BIGSERIAL PRIMARY KEY, match_id TEXT NOT NULL REFERENCES ranked_matches(id) ON DELETE CASCADE,
+          sender TEXT NOT NULL REFERENCES players(username) ON DELETE CASCADE,
+          body TEXT NOT NULL DEFAULT '', emoji TEXT NOT NULL DEFAULT '', created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+        CREATE INDEX IF NOT EXISTS ranked_chat_match_id_id ON ranked_chat(match_id,id);
+        CREATE TABLE IF NOT EXISTS squad_chat(
+          id BIGSERIAL PRIMARY KEY, squad_id TEXT NOT NULL REFERENCES squads(id) ON DELETE CASCADE,
+          sender TEXT NOT NULL REFERENCES players(username) ON DELETE CASCADE,
+          body TEXT NOT NULL DEFAULT '', emoji TEXT NOT NULL DEFAULT '', created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+        CREATE INDEX IF NOT EXISTS squad_chat_squad_id_id ON squad_chat(squad_id,id);
         CREATE TABLE IF NOT EXISTS profile_likes(
           giver TEXT NOT NULL REFERENCES players(username) ON DELETE CASCADE,
           receiver TEXT NOT NULL REFERENCES players(username) ON DELETE CASCADE,
@@ -183,7 +193,7 @@ def profile(username:str,authorization:Optional[str]=Header(None)):
 @app.put("/profile")
 def update_profile(data:ProfileUpdate,authorization:Optional[str]=Header(None)):
     u=current_user(authorization)
-    allowed={"id","goals","assists","saves","matches","wins","coins","rubies","xp","level","claimed_pass","inventory","owned_dribbles","hair","shirt","accessory","dribble","badges","owned_celebrations","celebration","dribbles_done","playtime_seconds","bio","avatar","banner"}
+    allowed={"id","goals","assists","saves","matches","wins","coins","rubies","xp","level","claimed_pass","inventory","owned_dribbles","hair","shirt","accessory","dribble","badges","owned_celebrations","celebration","owned_emojis","equipped_emojis","dribbles_done","playtime_seconds","bio","avatar","banner"}
     clean={k:v for k,v in data.profile.items() if k in allowed}
     if len(str(clean))>350000:raise HTTPException(413,"Perfil muito grande")
     with db() as c:
@@ -376,6 +386,71 @@ def squad_leave(authorization:Optional[str]=Header(None)):
             c.execute("DELETE FROM squad_members WHERE squad_id=%s AND username=%s",(s["id"],u))
             c.execute("UPDATE squad_join_requests SET status='cancelled' WHERE squad_id=%s AND sender=%s AND status='pending'",(s["id"],u))
     return {"left":True,"disbanded":s["leader"]==u}
+
+EMOJI_CATALOG={
+ "laugh":"😂","cry":"😭","love":"😍","cool":"😎","fire":"🔥","ball":"⚽",
+ "crown":"👑","skull":"💀","clown":"🤡","devil":"😈","ice":"🥶","mind":"🤯",
+ "clap":"👏","strong":"💪","heart":"❤️","broken":"💔","handshake":"🤝","target":"🎯",
+ "rocket":"🚀","spark":"✨","angry":"😤","party":"🥳","monkey":"🙈","salute":"🫡",
+ "goat":"🐐","lightning":"⚡","hundred":"💯","glove":"🧤","wink":"😉","star":"⭐"
+}
+class ChatMessage(BaseModel):
+    body:str=Field(default="",max_length=180)
+    emoji:str=Field(default="",max_length=24)
+    after_id:int=Field(default=0,ge=0)
+def clean_chat(data):
+    body=data.body.strip()
+    emoji=data.emoji.strip()
+    if len(body)>180:raise HTTPException(422,"Mensagem muito longa")
+    if not body and emoji not in EMOJI_CATALOG:raise HTTPException(400,"Escolha uma mensagem ou reação válida")
+    if emoji and emoji not in EMOJI_CATALOG:raise HTTPException(400,"Reação inválida")
+    return body,emoji
+def require_owned_emoji(c,user,emoji):
+    if not emoji:return
+    row=c.execute("SELECT profile FROM players WHERE username=%s",(user,)).fetchone()
+    profile=(row or {}).get("profile") or {}
+    if emoji not in profile.get("owned_emojis",["laugh","cry","love","cool"]):
+        raise HTTPException(403,"Você ainda não desbloqueou esse emoji")
+@app.get("/ranked/chat/{match_id}")
+def ranked_chat_get(match_id:str,after_id:int=0,authorization:Optional[str]=Header(None)):
+    u=current_user(authorization)
+    with db() as c:
+        m=c.execute("SELECT player_a,player_b FROM ranked_matches WHERE id=%s",(match_id,)).fetchone()
+        if not m or u not in (m["player_a"],m["player_b"]):raise HTTPException(404,"Partida não encontrada")
+        rows=c.execute("""SELECT id,sender,body,emoji,created_at FROM ranked_chat
+            WHERE match_id=%s AND id>%s ORDER BY id LIMIT 60""",(match_id,after_id)).fetchall()
+    return [{"id":r["id"],"sender":r["sender"],"body":r["body"],"emoji":r["emoji"],"created_at":r["created_at"].isoformat()} for r in rows]
+@app.post("/ranked/chat/{match_id}")
+def ranked_chat_send(match_id:str,data:ChatMessage,authorization:Optional[str]=Header(None)):
+    u=current_user(authorization);body,emoji=clean_chat(data)
+    with db() as c:
+        m=c.execute("SELECT player_a,player_b,status FROM ranked_matches WHERE id=%s",(match_id,)).fetchone()
+        if not m or u not in (m["player_a"],m["player_b"]):raise HTTPException(404,"Partida não encontrada")
+        if m["status"]!="playing":raise HTTPException(409,"Partida encerrada")
+        require_owned_emoji(c,u,emoji)
+        row=c.execute("""INSERT INTO ranked_chat(match_id,sender,body,emoji)
+            VALUES(%s,%s,%s,%s) RETURNING id,sender,body,emoji,created_at""",(match_id,u,body,emoji)).fetchone()
+    return {"id":row["id"],"sender":row["sender"],"body":row["body"],"emoji":row["emoji"]}
+@app.get("/squad/chat")
+def squad_chat_get(after_id:int=0,authorization:Optional[str]=Header(None)):
+    u=current_user(authorization)
+    with db() as c:
+        s=c.execute("SELECT squad_id FROM squad_members WHERE username=%s",(u,)).fetchone()
+        if not s:raise HTTPException(403,"Entre em um squad para usar o chat")
+        rows=c.execute("""SELECT id,sender,body,emoji,created_at FROM squad_chat
+            WHERE squad_id=%s AND id>%s ORDER BY id LIMIT 60""",(s["squad_id"],after_id)).fetchall()
+    return [{"id":r["id"],"sender":r["sender"],"body":r["body"],"emoji":r["emoji"],"created_at":r["created_at"].isoformat()} for r in rows]
+@app.post("/squad/chat")
+def squad_chat_send(data:ChatMessage,authorization:Optional[str]=Header(None)):
+    u=current_user(authorization);body,emoji=clean_chat(data)
+    with db() as c:
+        s=c.execute("SELECT squad_id FROM squad_members WHERE username=%s",(u,)).fetchone()
+        if not s:raise HTTPException(403,"Entre em um squad para usar o chat")
+        require_owned_emoji(c,u,emoji)
+        row=c.execute("""INSERT INTO squad_chat(squad_id,sender,body,emoji)
+            VALUES(%s,%s,%s,%s) RETURNING id,sender,body,emoji""",(s["squad_id"],u,body,emoji)).fetchone()
+    return dict(row)
+
 @app.post("/ranked/queue")
 def ranked_join(authorization:Optional[str]=Header(None)):
     u=current_user(authorization)

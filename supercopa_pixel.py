@@ -213,6 +213,18 @@ class Game:
  ACCESSORIES=["Boné Neon","Coroa Dourada","Coroa Rubi","Coroa Safira","Coroa Esmeralda","Chifres de Fogo","Chifres de Gelo","Orelhas de Gato","Orelhas de Coelho","Máscara Ninja","Máscara Oni","Óculos Pixel","Óculos Estrela","Óculos Dourados","Fone Gamer","Headset Neon","Tiara Rosa","Tiara Celeste","Bandana Vermelha","Bandana Azul","Capuz Sombrio","Capuz Fantasma","Halo Celestial","Asas de Anjo","Asas Demoníacas","Mochila Foguete","Mochila Dragão","Mochila Tubarão","Espada nas Costas","Katana Neon","Aura de Raios","Aura de Fogo","Aura de Gelo","Aura Cósmica","Rastro de Estrelas","Rastro de Chamas","Luvas Douradas","Luvas de Boxe","Bracelete Rubi","Bracelete Safira","Cachecol de Inverno","Cachecol Flamejante","Capa Real","Capa Sombria","Capa Galáctica","Ombreira Dourada","Ombreira Espinhosa","Asas Cyber","Coroa Pixel","Chapéu de Mago","Chapéu Pirata","Chapéu de Cowboy","Máscara de Raposa","Máscara de Lobo","Máscara de Dragão","Pet Mini Slime","Pet Mini Fantasma","Pet Mini Dragão","Pet Capivara","Pet Foguinho","Partículas Rosa","Partículas Azuis","Partículas Douradas","Partículas Arco-Íris","Capacete Cyber","Coroa de Cristal","Chapéu Samurai","Chapéu de Chef","Chapéu de Festa","Máscara Tech","Máscara de Caveira","Óculos VR","Óculos Coração","Óculos Estilo","Chifres Galácticos","Orelhas de Raposa","Orelhas de Urso","Aurora Boreal","Aura Elétrica","Aura Sombria","Aura Solar","Rastro de Neon","Rastro Congelante","Mochila Jetpack","Mochila Tática","Escudo nas Costas","Arco de Energia","Asas de Fênix","Asas de Cristal","Capa de Lenda","Capa de Fênix","Cachecol Neon","Gravata Dourada","Colar de Rubi","Luvas Neon","Luvas de Gelo","Manoplas Cyber","Ombreira Neon","Ombreira de Dragão","Pet Corujinha","Pet Raposinha","Pet Pinguim","Pet Robô","Pet Estrelinha"]
  DRIBBLES=["Pedalada","Elástico","Chapéu","Corte Seco","Caneta","Lambreta","Giro 360","Finta Relâmpago","Drible Fantasma","Corte Croqueta","Pedalada Dupla","Elástico Invertido","Finta Neon","Giro do Rei","Chapéu Duplo"]
  CELEBRATIONS=["Clássica","Salto do Craque","Deslizada","Coração","Dança Neon","Rei do Campo","Raio Vitorioso","Giro Cósmico","Pose de Lenda","Chuva de Estrelas","Dança Pixel","Soco no Ar","Congelou","Explosão Neon","Coração Dourado","Toque de Mágica"]
+ EMOJI_ITEMS=[
+  ("laugh","😂","RISADA","Raro",150),("cry","😭","CHORO","Raro",150),("love","😍","APAIXONADO","Épico",300),
+  ("cool","😎","ESTILOSO","Raro",180),("fire","🔥","FOGO","Épico",320),("ball","⚽","CRAQUE","Raro",160),
+  ("crown","👑","REI DO JOGO","Lendário",550),("skull","💀","SEM CHANCE","Épico",300),("clown","🤡","PALHAÇO","Raro",180),
+  ("devil","😈","DIABINHO","Épico",350),("ice","🥶","GELOU","Épico",320),("mind","🤯","INSANO","Lendário",600),
+  ("clap","👏","APLAUSOS","Raro",150),("strong","💪","FOCO","Raro",170),("heart","❤️","CORAÇÃO","Raro",160),
+  ("broken","💔","QUEBROU","Épico",280),("handshake","🤝","RESPEITO","Raro",180),("target","🎯","NA MOSCA","Épico",300),
+  ("rocket","🚀","DECOLANDO","Épico",350),("spark","✨","BRILHOU","Raro",190),("angry","😤","NA RAÇA","Raro",180),
+  ("party","🥳","FESTA","Lendário",500),("monkey","🙈","NÃO VI","Raro",170),("salute","🫡","RESPEITO","Épico",300),
+  ("goat","🐐","O GOAT","Lendário",650),("lightning","⚡","RELÂMPAGO","Épico",350),("hundred","💯","100 POR CENTO","Raro",220),
+  ("glove","🧤","PAREDÃO","Épico",320),("wink","😉","PISCADINHA","Raro",160),("star","⭐","ESTRELA","Lendário",500)]
+ EMOJI_STARTER=["laugh","cry","love","cool"]
  CELEBRATION_SYMBOLS={"Clássica":"✦","Salto do Craque":"⬆","Deslizada":"★","Coração":"♥","Dança Neon":"♫","Rei do Campo":"♛","Raio Vitorioso":"⚡","Giro Cósmico":"☄","Pose de Lenda":"♜","Chuva de Estrelas":"✧","Dança Pixel":"♪","Soco no Ar":"✊","Congelou":"❄","Explosão Neon":"✹","Coração Dourado":"♡","Toque de Mágica":"✧"}
  HAIRS=["Curto Preto","Moicano","Degradê","Cacheado","Espetado","Franja","Longo","Rosa Neon","Azul Neon","Loiro","Branco","Vermelho"]
  SHIRTS=["Padrão","Preta","Branca","Vermelha","Azul","Verde","Roxa","Dourada","Neon"]
@@ -221,7 +233,7 @@ class Game:
  def default_profile(self):
   p=self.profile()
   p.setdefault("id","SC-"+uuid.uuid4().hex[:8].upper())
-  for k,v in {"goals":0,"assists":0,"saves":0,"matches":0,"wins":0,"playtime_seconds":0,"coins":500,"rubies":0,"xp":0,"level":1,"claimed_pass":[],"inventory":["Sem acessório"],"owned_dribbles":["Pedalada"],"hair":"Curto Preto","shirt":"Padrão","accessory":"Sem acessório","dribble":"Pedalada","badges":[],"owned_celebrations":["Clássica"],"celebration":"Clássica"}.items():p.setdefault(k,v)
+  for k,v in {"goals":0,"assists":0,"saves":0,"matches":0,"wins":0,"playtime_seconds":0,"coins":500,"rubies":0,"xp":0,"level":1,"claimed_pass":[],"inventory":["Sem acessório"],"owned_dribbles":["Pedalada"],"hair":"Curto Preto","shirt":"Padrão","accessory":"Sem acessório","dribble":"Pedalada","badges":[],"owned_celebrations":["Clássica"],"celebration":"Clássica","owned_emojis":["laugh","cry","love","cool"],"equipped_emojis":["laugh","cry","love","cool"]}.items():p.setdefault(k,v)
   # Normaliza os níveis resgatados para evitar duplicidade entre perfil local e nuvem.
   try:p["claimed_pass"]=sorted({int(t) for t in p.get("claimed_pass",[]) if 1<=int(t)<=30})
   except (TypeError,ValueError):p["claimed_pass"]=[]
@@ -862,6 +874,80 @@ class Game:
   c.create_text(500,51,text=f"{int(self.clock//60):02d}:{int(self.clock%60):02d}   •   RANQUEADA 1V1",font=("Arial",9,"bold"),fill="#ffe17b")
   c.create_text(500,615,text="WASD/SETAS MOVER  •  CLIQUE CHUTAR  •  E DESARMAR  •  ESC SAIR",font=("Arial",10,"bold"),fill="white")
   c.create_text(500,590,text=self.ranked_status,font=("Arial",10,"bold"),fill="#7ce7ff")
+  c.create_rectangle(838,563,978,605,fill="#354978",outline="#7ce7ff",width=2)
+  c.create_text(908,584,text="CHAT / EMOJIS",font=("Arial",9,"bold"),fill="white")
+ def buy_emoji(self,key,price):
+  p=self.default_profile();owned=p.setdefault("owned_emojis",list(self.EMOJI_STARTER))
+  if key in owned:return
+  if p.get("coins",0)<price:
+   messagebox.showinfo("Emoji Store","Moedas insuficientes para comprar essa reação.",parent=self.root);return
+  p["coins"]-=price;owned.append(key)
+  self.save();self.menu("emojis")
+ def equip_emoji(self,key):
+  p=self.default_profile();items=p.setdefault("equipped_emojis",list(self.EMOJI_STARTER))
+  if key not in p.setdefault("owned_emojis",list(self.EMOJI_STARTER)):return
+  if key in items:return
+  if len(items)>=4:
+   messagebox.showinfo("Emojis","Você só pode equipar 4 emojis. Remova um primeiro.",parent=self.root);return
+  items.append(key);self.save();self.menu("emojis")
+ def unequip_emoji(self,key):
+  p=self.default_profile();items=p.setdefault("equipped_emojis",list(self.EMOJI_STARTER))
+  if key in items and len(items)>1:items.remove(key);self.save();self.menu("emojis")
+ def _emoji_glyph(self,key):
+  return next((g for k,g,_,_,_ in self.EMOJI_ITEMS if k==key),"")
+ def open_match_chat(self):
+  if not self.cloud_token or not getattr(self,"ranked_match_id",None):return
+  self._open_chat_window("CHAT DA RANQUEADA","/ranked/chat/"+self.ranked_match_id)
+ def open_squad_chat(self):
+  if not self.cloud_token:
+   messagebox.showinfo("Chat do squad","Entre na sua conta online primeiro.",parent=self.root);return
+  self._open_chat_window("CHAT DO SQUAD","/squad/chat")
+ def _open_chat_window(self,title,endpoint):
+  if getattr(self,"chat_window",None) is not None:
+   try:
+    if self.chat_window.winfo_exists():self.chat_window.lift();return
+   except Exception:pass
+  win,body=self._social_window(title,"Mensagens e reações em tempo real • respeite os outros jogadores",520,560)
+  self.chat_window=win;win.protocol("WM_DELETE_WINDOW",lambda:(setattr(self,"chat_window",None),win.destroy()))
+  log=tk.Frame(body,bg="#151e36");log.pack(fill="both",expand=True)
+  txt=tk.Text(log,bg="#151e36",fg="#edf3ff",insertbackground="white",font=("Arial",10),wrap="word",state="disabled",relief="flat",padx=10,pady=10)
+  bar=tk.Scrollbar(log,command=txt.yview);txt.configure(yscrollcommand=bar.set);txt.pack(side="left",fill="both",expand=True);bar.pack(side="right",fill="y")
+  row=tk.Frame(body,bg="#101426");row.pack(fill="x",pady=(8,4))
+  value=tk.StringVar();entry=tk.Entry(row,textvariable=value,bg="#202849",fg="white",insertbackground="white",font=("Arial",11),relief="flat")
+  entry.pack(side="left",fill="x",expand=True,ipady=9,padx=(0,6))
+  status=tk.Label(body,text="Conectando ao chat...",bg="#101426",fg="#8feaff",font=("Arial",8,"bold"));status.pack(anchor="w")
+  after_id=0;alive={"value":True}
+  def append_message(item):
+   nonlocal after_id
+   after_id=max(after_id,int(item.get("id",0)))
+   sender=item.get("sender","Jogador");body_text=item.get("body","");glyph=self._emoji_glyph(item.get("emoji",""))
+   txt.configure(state="normal");txt.insert("end",f"{sender}: {body_text} {glyph}\n");txt.see("end");txt.configure(state="disabled")
+  def poll():
+   nonlocal after_id
+   if not alive["value"] or not win.winfo_exists():return
+   def done(rows,error):
+    if not alive["value"] or not win.winfo_exists():return
+    if error:status.config(text="Reconectando... "+str(error)[:65],fg="#ff9b83")
+    else:
+     for item in rows or []:append_message(item)
+     status.config(text="● CHAT CONECTADO",fg="#9ef2b0")
+    win.after(1600,poll)
+   self.cloud_async("GET",endpoint+"?after_id="+str(after_id),callback=done)
+  def send(body="",emoji=""):
+   body=body.strip()
+   if not body and not emoji:return
+   self.cloud_async("POST",endpoint,{"body":body,"emoji":emoji},callback=lambda r,e:status.config(text=("Mensagem enviada" if not e else str(e)[:90]),fg="#9ef2b0" if not e else "#ff9b83"))
+   if body:value.set("")
+  def submit(event=None):
+   send(value.get());return "break"
+  entry.bind("<Return>",submit)
+  tk.Button(row,text="ENVIAR",command=submit,bg="#70dfff",fg="#101426",font=("Arial",9,"bold"),relief="flat",padx=12).pack(side="right")
+  quick=tk.Frame(body,bg="#101426");quick.pack(fill="x",pady=(5,0))
+  p=self.default_profile();equipped=p.setdefault("equipped_emojis",list(self.EMOJI_STARTER))
+  for key in equipped[:4]:
+   tk.Button(quick,text=self._emoji_glyph(key),command=lambda k=key:send("",k),bg="#354978",fg="white",font=("Segoe UI Emoji",17),relief="flat",width=3).pack(side="left",padx=4)
+  win.bind("<Destroy>",lambda e:alive.update(value=False) if e.widget is win else None)
+  poll()
  def ranked_leave(self):
   self.ranked_searching=False
   if not self.cloud_token:
@@ -1032,12 +1118,45 @@ class Game:
    c.create_text(410,305,text="SEU CLUBE  \u2022  SUA SKIN  \u2022  SUA HIST\u00d3RIA",anchor="w",font=("Arial",8,"bold"),fill="#a8c5c3")
    # Navega\u00e7\u00e3o em cart\u00f5es
    c.create_text(30,350,text="CENTRAL DO JOGADOR",anchor="w",font=("Arial",14,"bold"),fill="#edf5f1")
-   buttons=[("\u25b6  JOGAR PARTIDA",self.choose_match),("PERSONALIZAR",lambda:self.menu("customize")),("PASSE DA TEMPORADA",lambda:self.menu("pass")),("ROLETA DA SORTE",lambda:self.menu("roulette")),("LOJA DE DRIBLES",lambda:self.menu("shop")),("COMEMORA\u00c7\u00d5ES",lambda:self.menu("celebrations")),("MEU PERFIL",lambda:self.menu("profile")),("JOGADORES / AMIGOS",lambda:self.menu("online")),("MINHA RANQUEADA",lambda:self.menu("ranked")),("TOPS GLOBAIS",lambda:self.menu("tops"))]
+   buttons=[("\u25b6  JOGAR PARTIDA",self.choose_match),("PERSONALIZAR",lambda:self.menu("customize")),("PASSE DA TEMPORADA",lambda:self.menu("pass")),("ROLETA DA SORTE",lambda:self.menu("roulette")),("LOJA DE DRIBLES",lambda:self.menu("shop")),("COMEMORA\u00c7\u00d5ES",lambda:self.menu("celebrations")),("MEU PERFIL",lambda:self.menu("profile")),("JOGADORES / AMIGOS",lambda:self.menu("online")),("MINHA RANQUEADA",lambda:self.menu("ranked")),("TOPS GLOBAIS",lambda:self.menu("tops")),("LOJA DE EMOJIS",lambda:self.menu("emojis")),("CHAT DO SQUAD",self.open_squad_chat)]
    for i,(label,fn) in enumerate(buttons):
     col=i%5;row=i//5;x=120+col*190;y=415+row*72
     c.create_window(x,y,window=self.btn(label,fn),width=178,height=46)
    c.create_window(880,590,window=self.btn("SAIR DA CONTA",self.logout),width=180,height=30)
    self.root.after(250,self.lobby_ping_refresh)
+  elif screen=="emojis":
+   p=self.default_profile();owned=p.setdefault("owned_emojis",list(self.EMOJI_STARTER));equipped=p.setdefault("equipped_emojis",list(self.EMOJI_STARTER))
+   self.panel(28,94,972,612,"#151e36","#566da5")
+   c.create_text(58,122,text="EMOJI STORE",anchor="w",font=("Arial",22,"bold"),fill="#f4f7ff")
+   c.create_text(60,151,text="30 REAÇÕES • EQUIPAR ATÉ 4 • USE DURANTE O RANQUEADO",anchor="w",font=("Arial",9,"bold"),fill="#8feaff")
+   c.create_text(900,130,text=f"{p['coins']:,} MOEDAS".replace(",","."),anchor="e",font=("Arial",11,"bold"),fill="#ffe17b")
+   shell=tk.Frame(self.root,bg="#151e36");shell.place(x=48,y=175,width=904,height=385)
+   cv=tk.Canvas(shell,bg="#151e36",highlightthickness=0);bar=tk.Scrollbar(shell,orient="vertical",command=cv.yview)
+   inner=tk.Frame(cv,bg="#151e36");window=cv.create_window((0,0),window=inner,anchor="nw")
+   inner.bind("<Configure>",lambda e:cv.configure(scrollregion=cv.bbox("all")));cv.bind("<Configure>",lambda e:cv.itemconfigure(window,width=e.width));cv.configure(yscrollcommand=bar.set)
+   cv.pack(side="left",fill="both",expand=True);bar.pack(side="right",fill="y")
+   inner.grid_columnconfigure(0,weight=1);inner.grid_columnconfigure(1,weight=1);inner.grid_columnconfigure(2,weight=1)
+   for i,(key,glyph,label,rarity,price) in enumerate(self.EMOJI_ITEMS):
+    card=tk.Frame(inner,bg="#202849",highlightbackground="#4c6096",highlightthickness=1,padx=9,pady=7)
+    card.grid(row=i//3,column=i%3,padx=6,pady=6,sticky="nsew")
+    tk.Label(card,text=glyph,bg="#354978",fg="white",font=("Segoe UI Emoji",24),width=3).pack(side="left",padx=(0,9))
+    info=tk.Frame(card,bg="#202849");info.pack(side="left",fill="both",expand=True)
+    tk.Label(info,text=label,bg="#202849",fg="white",font=("Arial",9,"bold")).pack(anchor="w")
+    tk.Label(info,text=rarity.upper(),bg="#202849",fg="#f5d47a" if rarity=="Lendário" else "#c49cff" if rarity=="Épico" else "#8feaff",font=("Arial",7,"bold")).pack(anchor="w")
+    if key in owned:
+     if key in equipped:status="EQUIPADO"
+     else:status="DESBLOQUEADO"
+     tk.Label(info,text=status,bg="#202849",fg="#9ef2b0",font=("Arial",8,"bold")).pack(anchor="w",pady=2)
+     if key not in equipped and len(equipped)<4:
+      tk.Button(info,text="EQUIPAR",command=lambda k=key:self.equip_emoji(k),bg="#70dfff",fg="#101426",relief="flat",font=("Arial",8,"bold")).pack(anchor="w")
+     elif key in equipped:
+      tk.Button(info,text="REMOVER",command=lambda k=key:self.unequip_emoji(k),bg="#425b91",fg="white",relief="flat",font=("Arial",8,"bold")).pack(anchor="w")
+    else:
+     tk.Button(info,text=f"COMPRAR • {price} 🪙",command=lambda k=key,v=price:self.buy_emoji(k,v),bg="#425b91",fg="white",relief="flat",font=("Arial",8,"bold")).pack(anchor="w",pady=4)
+    self._bind_scroll_tree(card,cv)
+   equipped_text="  ".join(dict((k,(g+" "+n)) for k,g,n,_,_ in self.EMOJI_ITEMS).get(k,k) for k in equipped)
+   c.create_text(500,576,text=f"EQUIPADOS ({len(equipped)}/4): {equipped_text}",font=("Arial",9,"bold"),fill="#9ef2b0")
+   c.create_window(500,603,window=self.btn("VOLTAR AO LOBBY",lambda:self.menu("lobby")),width=210,height=30)
   elif screen=="tops":
    self.panel(35,95,965,615,"#1b2340","#786df0")
    c.create_text(65,125,text="TOPS GLOBAIS",anchor="w",font=("Arial",21,"bold"),fill="#7ce7ff")
@@ -1947,6 +2066,7 @@ class Game:
 
  def press(self,e):
   if getattr(self,"ranked_game",False):
+   if 830<=e.x<=985 and 555<=e.y<=610:self.open_match_chat();return
    self.ranked_charging=True;self.ranked_charge=0.;return
   if self.running and not self.paused:
    if getattr(self,"user_is_goalkeeper",False) and 810<=e.x<=980 and 565<=e.y<=605:
