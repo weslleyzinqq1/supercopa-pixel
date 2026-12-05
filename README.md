@@ -1,5 +1,10 @@
 # SuperCopa Pixel
 
+## Versão 4.3.6
+- Estado da partida ranqueada fica em memória no servidor durante o jogo; o PostgreSQL recebe snapshots em segundo plano, fora do caminho crítico de cada pacote.
+- A leitura do estado também usa o cache da partida, reduzindo consultas ao banco em cada sincronização.
+- Cliente envia atualizações com cadência máxima de 120 ms, sem acumular requisições simultâneas.
+
 ## Vers?o 4.3.5
 - Cliente Windows reutiliza conex?es HTTPS com pool keep-alive; evita novo handshake TCP/TLS a cada pacote de sincroniza??o da ranqueada.
 - Mant?m PING de rede e SYNC da partida separados no HUD.

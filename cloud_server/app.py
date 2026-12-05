@@ -1,6 +1,8 @@
 import os, json, time, hmac, hashlib, secrets
 from datetime import datetime, timezone
 from typing import Optional
+import threading, copy
+from concurrent.futures import ThreadPoolExecutor
 from fastapi import FastAPI, HTTPException, Header
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -12,11 +14,11 @@ DATABASE_URL=os.environ["DATABASE_URL"].replace("postgres://","postgresql://",1)
 TOKEN_SECRET=os.environ["TOKEN_SECRET"]
 RANKS=["Bronze","Prata","Ouro","Platina","Diamante","Elite"]
 DIVISIONS=["I","II","III"]
-app=FastAPI(title="Supercopa Pixel Cloud API",version="1.9.0")
+app=FastAPI(title="Supercopa Pixel Cloud API",version="1.10.0")
 app.add_middleware(CORSMiddleware,allow_origins=["*"],allow_methods=["*"],allow_headers=["*"])
 
-# Reutiliza conexões PostgreSQL entre requisições da partida ranqueada.
-# Abrir um TLS/DB connection novo a cada atualização de estado adicionava latência.
+# Reutiliza conexÃµes PostgreSQL entre requisiÃ§Ãµes da partida ranqueada.
+# Abrir um TLS/DB connection novo a cada atualizaÃ§Ã£o de estado adicionava latÃªncia.
 DB_POOL=ConnectionPool(
     conninfo=DATABASE_URL,
     min_size=1,
@@ -28,6 +30,42 @@ DB_POOL=ConnectionPool(
 
 def db():
     return DB_POOL.connection()
+
+# Estado das partidas em RAM: o loop de jogo nao precisa consultar PostgreSQL
+# a cada pacote. O banco recebe snapshots em segundo plano a cada ~2 segundos.
+RANKED_CACHE = {}
+RANKED_CACHE_LOCK = threading.RLock()
+RANKED_PERSIST_POOL = ThreadPoolExecutor(max_workers=1, thread_name_prefix="ranked-persist")
+
+def _load_ranked_cache(match_id):
+    with RANKED_CACHE_LOCK:
+        cached = RANKED_CACHE.get(match_id)
+        if cached is not None:
+            return cached
+    with db() as c:
+        row = c.execute(
+            "SELECT player_a,player_b,status,state FROM ranked_matches WHERE id=%s",
+            (match_id,)
+        ).fetchone()
+    if not row:
+        return None
+    candidate = {
+        "player_a": row["player_a"], "player_b": row["player_b"],
+        "status": row["status"], "state": copy.deepcopy(row["state"] or {}),
+        "persist_at": time.monotonic()
+    }
+    with RANKED_CACHE_LOCK:
+        return RANKED_CACHE.setdefault(match_id, candidate)
+
+def _persist_ranked_snapshot(match_id, snapshot):
+    try:
+        with db() as c:
+            c.execute(
+                "UPDATE ranked_matches SET state=%s::jsonb,updated_at=NOW() WHERE id=%s AND status='playing'",
+                (json.dumps(snapshot, separators=(",", ":")), match_id)
+            )
+    except Exception as exc:
+        print("Ranked snapshot persist:", exc)
 
 def init_db():
     with db() as c:
@@ -107,7 +145,7 @@ def seed_owner():
     if not username or not password:
         return
     if not username.isalnum() or len(username)<3 or len(username)>16 or len(password)<6:
-        raise RuntimeError("OWNER_USERNAME/OWNER_PASSWORD inválidos")
+        raise RuntimeError("OWNER_USERNAME/OWNER_PASSWORD invÃ¡lidos")
     salt=secrets.token_hex(16)
     hashed=pw_hash(password,salt)
     pid="SC-"+secrets.token_hex(4).upper()
@@ -130,7 +168,7 @@ def make_token(username):
     return secrets.token_urlsafe(8)+"."+payload.encode().hex()+"."+sig
 def current_user(authorization: Optional[str]):
     if not authorization or not authorization.startswith("Bearer "):
-        raise HTTPException(401,"Faça login novamente")
+        raise HTTPException(401,"FaÃ§a login novamente")
     try:
         _,encoded,sig=authorization.split(" ",1)[1].split(".")
         payload=bytes.fromhex(encoded).decode()
@@ -138,7 +176,7 @@ def current_user(authorization: Optional[str]):
         username,expiry=payload.split("|",1)
         if not hmac.compare_digest(sig,expected) or int(expiry)<time.time(): raise ValueError()
         return username
-    except Exception: raise HTTPException(401,"Sessão inválida")
+    except Exception: raise HTTPException(401,"SessÃ£o invÃ¡lida")
 def rank_for(points):
     points=max(0,int(points))
     tier=min(5,points//300)
@@ -190,18 +228,18 @@ class SquadJoinAccept(BaseModel):
     username:str=Field(min_length=3,max_length=16)
 
 @app.get("/health")
-def health(): return {"ok":True,"service":"Supercopa Pixel Cloud","version":"1.9.0","game_version":"4.3.5","ranks":RANKS}
+def health(): return {"ok":True,"service":"Supercopa Pixel Cloud","version":"1.10.0","game_version":"4.3.6","ranks":RANKS}
 @app.post("/register")
 def register(data:Credentials):
     salt=secrets.token_hex(16); hashed=pw_hash(data.password,salt); pid="SC-"+secrets.token_hex(4).upper()
     with db() as c:
         try:c.execute("INSERT INTO players(username,password_salt,password_hash,player_id) VALUES(%s,%s,%s,%s)",(data.username,salt,hashed,pid))
-        except psycopg.errors.UniqueViolation: raise HTTPException(409,"Nome já utilizado")
+        except psycopg.errors.UniqueViolation: raise HTTPException(409,"Nome jÃ¡ utilizado")
     return {"token":make_token(data.username),"username":data.username,"player_id":pid}
 @app.post("/login")
 def login(data:Credentials):
     with db() as c: row=c.execute("SELECT password_salt,password_hash,player_id FROM players WHERE username=%s",(data.username,)).fetchone()
-    if not row or not hmac.compare_digest(pw_hash(data.password,row["password_salt"]),row["password_hash"]):raise HTTPException(401,"Usuário ou senha incorretos")
+    if not row or not hmac.compare_digest(pw_hash(data.password,row["password_salt"]),row["password_hash"]):raise HTTPException(401,"UsuÃ¡rio ou senha incorretos")
     return {"token":make_token(data.username),"username":data.username,"player_id":row["player_id"]}
 @app.get("/me")
 def me(authorization:Optional[str]=Header(None)):
@@ -227,7 +265,7 @@ def online(authorization:Optional[str]=Header(None)):
 def profile(username:str,authorization:Optional[str]=Header(None)):
     current_user(authorization)
     with db() as c:r=c.execute("SELECT username,player_id,profile,rank_points,likes,last_seen FROM players WHERE username=%s",(username,)).fetchone()
-    if not r:raise HTTPException(404,"Perfil não encontrado")
+    if not r:raise HTTPException(404,"Perfil nÃ£o encontrado")
     public_keys={"bio","avatar","banner","hair","shirt","accessory","dribble","badges","goals","assists","saves","matches","wins","level","xp","dribbles_done","playtime_seconds"}
     public_profile={k:v for k,v in (r["profile"] or {}).items() if k in public_keys}
     return {"username":r["username"],"player_id":r["player_id"],"profile":public_profile,
@@ -260,9 +298,9 @@ def heartbeat(authorization:Optional[str]=Header(None)):
 @app.post("/profile/{username}/like")
 def like(username:str,authorization:Optional[str]=Header(None)):
     u=current_user(authorization)
-    if u==username:raise HTTPException(400,"Você não pode curtir seu próprio perfil")
+    if u==username:raise HTTPException(400,"VocÃª nÃ£o pode curtir seu prÃ³prio perfil")
     with db() as c:
-        if not c.execute("SELECT 1 FROM players WHERE username=%s",(username,)).fetchone():raise HTTPException(404,"Perfil não encontrado")
+        if not c.execute("SELECT 1 FROM players WHERE username=%s",(username,)).fetchone():raise HTTPException(404,"Perfil nÃ£o encontrado")
         inserted=c.execute("INSERT INTO profile_likes(giver,receiver) VALUES(%s,%s) ON CONFLICT DO NOTHING RETURNING giver",(u,username)).fetchone()
         if inserted:c.execute("UPDATE players SET likes=likes+1 WHERE username=%s",(username,))
         r=c.execute("SELECT likes FROM players WHERE username=%s",(username,)).fetchone()
@@ -314,28 +352,28 @@ def players_directory(q:str="",mode:str="all",authorization:Optional[str]=Header
           "rank":rank_for(r["rank_points"]),"online":r["last_seen"]>now-90,"likes":r["likes"]})
     return result
 
-GIFT_DRIBBLES={"Pedalada","Elástico","Chapéu","Corte Seco","Caneta","Lambreta","Giro 360","Finta Relâmpago","Drible Fantasma","Corte Croqueta","Pedalada Dupla","Elástico Invertido","Finta Neon","Giro do Rei","Chapéu Duplo"}
-GIFT_CELEBRATIONS={"Clássica","Salto do Craque","Deslizada","Coração","Dança Neon","Rei do Campo","Raio Vitorioso","Giro Cósmico","Pose de Lenda","Chuva de Estrelas","Dança Pixel","Soco no Ar","Congelou","Explosão Neon","Coração Dourado","Toque de Mágica"}
-GIFT_ACCESSORIES={"Boné Neon","Coroa Dourada","Coroa Rubi","Coroa Safira","Coroa Esmeralda","Chifres de Fogo","Chifres de Gelo","Orelhas de Gato","Orelhas de Coelho","Máscara Ninja","Máscara Oni","Óculos Pixel","Óculos Estrela","Óculos Dourados","Fone Gamer","Headset Neon","Tiara Rosa","Tiara Celeste","Bandana Vermelha","Bandana Azul","Capuz Sombrio","Capuz Fantasma","Halo Celestial","Asas de Anjo","Asas Demoníacas","Mochila Foguete","Mochila Dragão","Mochila Tubarão","Espada nas Costas","Katana Neon","Aura de Raios","Aura de Fogo","Aura de Gelo","Aura Cósmica","Rastro de Estrelas","Rastro de Chamas","Luvas Douradas","Luvas de Boxe","Bracelete Rubi","Bracelete Safira","Cachecol de Inverno","Cachecol Flamejante","Capa Real","Capa Sombria","Capa Galáctica","Ombreira Dourada","Ombreira Espinhosa","Asas Cyber","Coroa Pixel","Chapéu de Mago","Chapéu Pirata","Chapéu de Cowboy","Máscara de Raposa","Máscara de Lobo","Máscara de Dragão","Pet Mini Slime","Pet Mini Fantasma","Pet Mini Dragão","Pet Capivara","Pet Foguinho","Partículas Rosa","Partículas Azuis","Partículas Douradas","Partículas Arco-Íris","Capacete Cyber","Coroa de Cristal","Chapéu Samurai","Chapéu de Chef","Chapéu de Festa","Máscara Tech","Máscara de Caveira","Óculos VR","Óculos Coração","Óculos Estilo","Chifres Galácticos","Orelhas de Raposa","Orelhas de Urso","Aurora Boreal","Aura Elétrica","Aura Sombria","Aura Solar","Rastro de Neon","Rastro Congelante","Mochila Jetpack","Mochila Tática","Escudo nas Costas","Arco de Energia","Asas de Fênix","Asas de Cristal","Capa de Lenda","Capa de Fênix","Cachecol Neon","Gravata Dourada","Colar de Rubi","Luvas Neon","Luvas de Gelo","Manoplas Cyber","Ombreira Neon","Ombreira de Dragão","Pet Corujinha","Pet Raposinha","Pet Pinguim","Pet Robô","Pet Estrelinha"}
+GIFT_DRIBBLES={"Pedalada","ElÃ¡stico","ChapÃ©u","Corte Seco","Caneta","Lambreta","Giro 360","Finta RelÃ¢mpago","Drible Fantasma","Corte Croqueta","Pedalada Dupla","ElÃ¡stico Invertido","Finta Neon","Giro do Rei","ChapÃ©u Duplo"}
+GIFT_CELEBRATIONS={"ClÃ¡ssica","Salto do Craque","Deslizada","CoraÃ§Ã£o","DanÃ§a Neon","Rei do Campo","Raio Vitorioso","Giro CÃ³smico","Pose de Lenda","Chuva de Estrelas","DanÃ§a Pixel","Soco no Ar","Congelou","ExplosÃ£o Neon","CoraÃ§Ã£o Dourado","Toque de MÃ¡gica"}
+GIFT_ACCESSORIES={"BonÃ© Neon","Coroa Dourada","Coroa Rubi","Coroa Safira","Coroa Esmeralda","Chifres de Fogo","Chifres de Gelo","Orelhas de Gato","Orelhas de Coelho","MÃ¡scara Ninja","MÃ¡scara Oni","Ã“culos Pixel","Ã“culos Estrela","Ã“culos Dourados","Fone Gamer","Headset Neon","Tiara Rosa","Tiara Celeste","Bandana Vermelha","Bandana Azul","Capuz Sombrio","Capuz Fantasma","Halo Celestial","Asas de Anjo","Asas DemonÃ­acas","Mochila Foguete","Mochila DragÃ£o","Mochila TubarÃ£o","Espada nas Costas","Katana Neon","Aura de Raios","Aura de Fogo","Aura de Gelo","Aura CÃ³smica","Rastro de Estrelas","Rastro de Chamas","Luvas Douradas","Luvas de Boxe","Bracelete Rubi","Bracelete Safira","Cachecol de Inverno","Cachecol Flamejante","Capa Real","Capa Sombria","Capa GalÃ¡ctica","Ombreira Dourada","Ombreira Espinhosa","Asas Cyber","Coroa Pixel","ChapÃ©u de Mago","ChapÃ©u Pirata","ChapÃ©u de Cowboy","MÃ¡scara de Raposa","MÃ¡scara de Lobo","MÃ¡scara de DragÃ£o","Pet Mini Slime","Pet Mini Fantasma","Pet Mini DragÃ£o","Pet Capivara","Pet Foguinho","PartÃ­culas Rosa","PartÃ­culas Azuis","PartÃ­culas Douradas","PartÃ­culas Arco-Ãris","Capacete Cyber","Coroa de Cristal","ChapÃ©u Samurai","ChapÃ©u de Chef","ChapÃ©u de Festa","MÃ¡scara Tech","MÃ¡scara de Caveira","Ã“culos VR","Ã“culos CoraÃ§Ã£o","Ã“culos Estilo","Chifres GalÃ¡cticos","Orelhas de Raposa","Orelhas de Urso","Aurora Boreal","Aura ElÃ©trica","Aura Sombria","Aura Solar","Rastro de Neon","Rastro Congelante","Mochila Jetpack","Mochila TÃ¡tica","Escudo nas Costas","Arco de Energia","Asas de FÃªnix","Asas de Cristal","Capa de Lenda","Capa de FÃªnix","Cachecol Neon","Gravata Dourada","Colar de Rubi","Luvas Neon","Luvas de Gelo","Manoplas Cyber","Ombreira Neon","Ombreira de DragÃ£o","Pet Corujinha","Pet Raposinha","Pet Pinguim","Pet RobÃ´","Pet Estrelinha"}
 @app.post("/owner/gift")
 def owner_gift(data:OwnerGift,authorization:Optional[str]=Header(None)):
     sender=current_user(authorization)
     if sender==data.username:raise HTTPException(400,"Escolha outro jogador para receber o presente")
     if data.kind not in {"coins","rubies","accessory","celebration","dribble","emoji"}:
-        raise HTTPException(400,"Tipo de presente inválido")
+        raise HTTPException(400,"Tipo de presente invÃ¡lido")
     if data.kind in {"coins","rubies"}:
-        if data.item:raise HTTPException(400,"Moedas e rubis não precisam de item")
+        if data.item:raise HTTPException(400,"Moedas e rubis nÃ£o precisam de item")
         item=""
     else:
-        if data.amount!=1:raise HTTPException(400,"Itens cosméticos são enviados individualmente")
+        if data.amount!=1:raise HTTPException(400,"Itens cosmÃ©ticos sÃ£o enviados individualmente")
         allowed={"accessory":GIFT_ACCESSORIES,"celebration":GIFT_CELEBRATIONS,"dribble":GIFT_DRIBBLES,"emoji":set(EMOJI_CATALOG)}[data.kind]
-        if data.item not in allowed:raise HTTPException(400,"Item não encontrado no catálogo")
+        if data.item not in allowed:raise HTTPException(400,"Item nÃ£o encontrado no catÃ¡logo")
         item=data.item
     with db() as c:
         actor=c.execute("SELECT role FROM players WHERE username=%s",(sender,)).fetchone()
         if not actor or actor["role"]!="owner":raise HTTPException(403,"Somente a conta OWNER pode enviar presentes")
         if not c.execute("SELECT 1 FROM players WHERE username=%s",(data.username,)).fetchone():
-            raise HTTPException(404,"Jogador não encontrado")
+            raise HTTPException(404,"Jogador nÃ£o encontrado")
         gift=c.execute("INSERT INTO owner_gifts(sender,receiver,kind,item,amount) VALUES(%s,%s,%s,%s,%s) RETURNING id,created_at",(sender,data.username,data.kind,item,data.amount)).fetchone()
     return {"sent":True,"gift_id":gift["id"],"receiver":data.username,"kind":data.kind,"item":item,"amount":data.amount,"created_at":gift["created_at"].isoformat()}
 
@@ -360,15 +398,15 @@ def gifts_claim(gift_id:int,authorization:Optional[str]=Header(None)):
     u=current_user(authorization)
     with db() as c:
         g=c.execute("SELECT id,kind,item,amount FROM owner_gifts WHERE id=%s AND receiver=%s AND claimed_at IS NULL FOR UPDATE",(gift_id,u)).fetchone()
-        if not g:raise HTTPException(404,"Presente não encontrado ou já resgatado")
+        if not g:raise HTTPException(404,"Presente nÃ£o encontrado ou jÃ¡ resgatado")
         row=c.execute("SELECT profile FROM players WHERE username=%s FOR UPDATE",(u,)).fetchone()
         profile=dict((row or {}).get("profile") or {})
         kind=g["kind"];item=g["item"];amount=int(g["amount"])
         if kind in {"coins","rubies"}:profile[kind]=int(profile.get(kind,0))+amount
         else:
             field={"accessory":"inventory","celebration":"owned_celebrations","dribble":"owned_dribbles","emoji":"owned_emojis"}.get(kind)
-            if not field:raise HTTPException(400,"Presente inválido")
-            owned=list(profile.get(field) or (["Sem acessório"] if field=="inventory" else []))
+            if not field:raise HTTPException(400,"Presente invÃ¡lido")
+            owned=list(profile.get(field) or (["Sem acessÃ³rio"] if field=="inventory" else []))
             if item not in owned:owned.append(item)
             profile[field]=owned
         c.execute("UPDATE players SET profile=%s::jsonb WHERE username=%s",(json.dumps(profile,ensure_ascii=False),u))
@@ -392,9 +430,9 @@ def players_search(q:str,authorization:Optional[str]=Header(None)):
 @app.post("/friends/add")
 def add_friend(data:Username,authorization:Optional[str]=Header(None)):
     u=current_user(authorization)
-    if u==data.username:raise HTTPException(400,"Não é possível adicionar você mesmo")
+    if u==data.username:raise HTTPException(400,"NÃ£o Ã© possÃ­vel adicionar vocÃª mesmo")
     with db() as c:
-        if not c.execute("SELECT 1 FROM players WHERE username=%s",(data.username,)).fetchone():raise HTTPException(404,"Jogador não encontrado")
+        if not c.execute("SELECT 1 FROM players WHERE username=%s",(data.username,)).fetchone():raise HTTPException(404,"Jogador nÃ£o encontrado")
         existing=c.execute("SELECT status FROM friendships WHERE owner=%s AND friend=%s",(u,data.username)).fetchone()
         if existing and existing["status"]=="accepted":return {"sent":False,"already_friends":True}
         reverse=c.execute("SELECT status FROM friendships WHERE owner=%s AND friend=%s",(data.username,u)).fetchone()
@@ -420,14 +458,14 @@ def accept_friend(data:Username,authorization:Optional[str]=Header(None)):
     u=current_user(authorization)
     with db() as c:
         r=c.execute("UPDATE friendships SET status='accepted' WHERE owner=%s AND friend=%s AND status='pending' RETURNING owner",(data.username,u)).fetchone()
-        if not r:raise HTTPException(404,"Pedido de amizade não encontrado")
+        if not r:raise HTTPException(404,"Pedido de amizade nÃ£o encontrado")
         c.execute("INSERT INTO friendships(owner,friend,status) VALUES(%s,%s,'accepted') ON CONFLICT(owner,friend) DO UPDATE SET status='accepted'",(u,data.username))
     return {"accepted":True}
 @app.post("/squad/create")
 def squad_create(data:SquadCreate,authorization:Optional[str]=Header(None)):
     u=current_user(authorization);sid=secrets.token_hex(6).upper()
     with db() as c:
-        if c.execute("SELECT 1 FROM squad_members WHERE username=%s",(u,)).fetchone():raise HTTPException(409,"Você já está em um squad")
+        if c.execute("SELECT 1 FROM squad_members WHERE username=%s",(u,)).fetchone():raise HTTPException(409,"VocÃª jÃ¡ estÃ¡ em um squad")
         c.execute("INSERT INTO squads(id,leader,name) VALUES(%s,%s,%s)",(sid,u,data.name))
         c.execute("INSERT INTO squad_members(squad_id,username) VALUES(%s,%s)",(sid,u))
     return {"squad_id":sid,"name":data.name,"leader":u}
@@ -445,9 +483,9 @@ def squad_invite(data:Invite,authorization:Optional[str]=Header(None)):
     with db() as c:
         s=c.execute("SELECT squad_id FROM squad_members WHERE username=%s",(u,)).fetchone()
         if not s:raise HTTPException(400,"Crie ou entre em um squad primeiro")
-        if data.username==u:raise HTTPException(400,"Você não pode convidar a si mesmo")
-        if not c.execute("SELECT 1 FROM players WHERE username=%s",(data.username,)).fetchone():raise HTTPException(404,"Jogador não encontrado")
-        if c.execute("SELECT 1 FROM squad_members WHERE username=%s",(data.username,)).fetchone():raise HTTPException(409,"Esse jogador já está em um squad")
+        if data.username==u:raise HTTPException(400,"VocÃª nÃ£o pode convidar a si mesmo")
+        if not c.execute("SELECT 1 FROM players WHERE username=%s",(data.username,)).fetchone():raise HTTPException(404,"Jogador nÃ£o encontrado")
+        if c.execute("SELECT 1 FROM squad_members WHERE username=%s",(data.username,)).fetchone():raise HTTPException(409,"Esse jogador jÃ¡ estÃ¡ em um squad")
         c.execute("INSERT INTO squad_invites(id,squad_id,sender,receiver) VALUES(%s,%s,%s,%s)",(iid,s["squad_id"],u,data.username))
     return {"invite_id":iid,"sent":True}
 @app.get("/squad/invites")
@@ -459,9 +497,9 @@ def squad_invites(authorization:Optional[str]=Header(None)):
 def squad_accept(data:InviteAccept,authorization:Optional[str]=Header(None)):
     u=current_user(authorization)
     with db() as c:
-        if c.execute("SELECT 1 FROM squad_members WHERE username=%s",(u,)).fetchone():raise HTTPException(409,"Você já está em um squad")
+        if c.execute("SELECT 1 FROM squad_members WHERE username=%s",(u,)).fetchone():raise HTTPException(409,"VocÃª jÃ¡ estÃ¡ em um squad")
         inv=c.execute("SELECT squad_id FROM squad_invites WHERE id=%s AND receiver=%s AND status='pending'",(data.invite_id,u)).fetchone()
-        if not inv:raise HTTPException(404,"Convite não encontrado")
+        if not inv:raise HTTPException(404,"Convite nÃ£o encontrado")
         c.execute("SELECT id FROM squads WHERE id=%s FOR UPDATE",(inv["squad_id"],)).fetchone()
         count=c.execute("SELECT COUNT(*) AS n FROM squad_members WHERE squad_id=%s",(inv["squad_id"],)).fetchone()["n"]
         if count>=5:raise HTTPException(409,"Squad cheio")
@@ -486,11 +524,11 @@ def squads_search(q:str="",authorization:Optional[str]=Header(None)):
 def squad_request(data:SquadJoinRequest,authorization:Optional[str]=Header(None)):
     u=current_user(authorization);rid=secrets.token_hex(8)
     with db() as c:
-        if c.execute("SELECT 1 FROM squad_members WHERE username=%s",(u,)).fetchone():raise HTTPException(409,"Você já está em um squad")
+        if c.execute("SELECT 1 FROM squad_members WHERE username=%s",(u,)).fetchone():raise HTTPException(409,"VocÃª jÃ¡ estÃ¡ em um squad")
         s=c.execute("SELECT s.leader,(SELECT COUNT(*) FROM squad_members WHERE squad_id=s.id) AS members FROM squads s WHERE s.id=%s",(data.squad_id,)).fetchone()
-        if not s:raise HTTPException(404,"Squad não encontrado")
-        if s["members"]>=5:raise HTTPException(409,"Esse squad está cheio")
-        if s["leader"]==u:raise HTTPException(400,"Você já é líder desse squad")
+        if not s:raise HTTPException(404,"Squad nÃ£o encontrado")
+        if s["members"]>=5:raise HTTPException(409,"Esse squad estÃ¡ cheio")
+        if s["leader"]==u:raise HTTPException(400,"VocÃª jÃ¡ Ã© lÃ­der desse squad")
         pending=c.execute("SELECT id FROM squad_join_requests WHERE squad_id=%s AND sender=%s AND status='pending'",(data.squad_id,u)).fetchone()
         if pending:return {"sent":True,"already_pending":True}
         c.execute("INSERT INTO squad_join_requests(id,squad_id,sender,receiver) VALUES(%s,%s,%s,%s)",(rid,data.squad_id,u,s["leader"]))
@@ -509,9 +547,9 @@ def squad_request_accept(data:SquadJoinAccept,authorization:Optional[str]=Header
     with db() as c:
         req=c.execute("""SELECT r.id,r.squad_id FROM squad_join_requests r
             WHERE r.sender=%s AND r.receiver=%s AND r.status='pending' FOR UPDATE""",(data.username,u)).fetchone()
-        if not req:raise HTTPException(404,"Pedido de entrada não encontrado")
+        if not req:raise HTTPException(404,"Pedido de entrada nÃ£o encontrado")
         s=c.execute("SELECT leader FROM squads WHERE id=%s FOR UPDATE",(req["squad_id"],)).fetchone()
-        if not s or s["leader"]!=u:raise HTTPException(403,"Somente o líder pode aceitar pedidos")
+        if not s or s["leader"]!=u:raise HTTPException(403,"Somente o lÃ­der pode aceitar pedidos")
         if c.execute("SELECT 1 FROM squad_members WHERE username=%s",(data.username,)).fetchone():
             c.execute("UPDATE squad_join_requests SET status='accepted' WHERE id=%s",(req["id"],))
             return {"joined":True,"already_member":True}
@@ -525,7 +563,7 @@ def squad_leave(authorization:Optional[str]=Header(None)):
     u=current_user(authorization)
     with db() as c:
         s=c.execute("SELECT s.id,s.leader FROM squads s JOIN squad_members m ON m.squad_id=s.id WHERE m.username=%s",(u,)).fetchone()
-        if not s:return {"left":False,"message":"Você não está em um squad"}
+        if not s:return {"left":False,"message":"VocÃª nÃ£o estÃ¡ em um squad"}
         if s["leader"]==u:
             c.execute("DELETE FROM squads WHERE id=%s",(s["id"],))
         else:
@@ -534,11 +572,11 @@ def squad_leave(authorization:Optional[str]=Header(None)):
     return {"left":True,"disbanded":s["leader"]==u}
 
 EMOJI_CATALOG={
- "laugh":"😂","cry":"😭","love":"😍","cool":"😎","fire":"🔥","ball":"⚽",
- "crown":"👑","skull":"💀","clown":"🤡","devil":"😈","ice":"🥶","mind":"🤯",
- "clap":"👏","strong":"💪","heart":"❤️","broken":"💔","handshake":"🤝","target":"🎯",
- "rocket":"🚀","spark":"✨","angry":"😤","party":"🥳","monkey":"🙈","salute":"🫡",
- "goat":"🐐","lightning":"⚡","hundred":"💯","glove":"🧤","wink":"😉","star":"⭐"
+ "laugh":"ðŸ˜‚","cry":"ðŸ˜­","love":"ðŸ˜","cool":"ðŸ˜Ž","fire":"ðŸ”¥","ball":"âš½",
+ "crown":"ðŸ‘‘","skull":"ðŸ’€","clown":"ðŸ¤¡","devil":"ðŸ˜ˆ","ice":"ðŸ¥¶","mind":"ðŸ¤¯",
+ "clap":"ðŸ‘","strong":"ðŸ’ª","heart":"â¤ï¸","broken":"ðŸ’”","handshake":"ðŸ¤","target":"ðŸŽ¯",
+ "rocket":"ðŸš€","spark":"âœ¨","angry":"ðŸ˜¤","party":"ðŸ¥³","monkey":"ðŸ™ˆ","salute":"ðŸ«¡",
+ "goat":"ðŸ","lightning":"âš¡","hundred":"ðŸ’¯","glove":"ðŸ§¤","wink":"ðŸ˜‰","star":"â­"
 }
 class ChatMessage(BaseModel):
     body:str=Field(default="",max_length=180)
@@ -548,21 +586,21 @@ def clean_chat(data):
     body=data.body.strip()
     emoji=data.emoji.strip()
     if len(body)>180:raise HTTPException(422,"Mensagem muito longa")
-    if not body and emoji not in EMOJI_CATALOG:raise HTTPException(400,"Escolha uma mensagem ou reação válida")
-    if emoji and emoji not in EMOJI_CATALOG:raise HTTPException(400,"Reação inválida")
+    if not body and emoji not in EMOJI_CATALOG:raise HTTPException(400,"Escolha uma mensagem ou reaÃ§Ã£o vÃ¡lida")
+    if emoji and emoji not in EMOJI_CATALOG:raise HTTPException(400,"ReaÃ§Ã£o invÃ¡lida")
     return body,emoji
 def require_owned_emoji(c,user,emoji):
     if not emoji:return
     row=c.execute("SELECT profile FROM players WHERE username=%s",(user,)).fetchone()
     profile=(row or {}).get("profile") or {}
     if emoji not in profile.get("owned_emojis",["laugh","cry","love","cool"]):
-        raise HTTPException(403,"Você ainda não desbloqueou esse emoji")
+        raise HTTPException(403,"VocÃª ainda nÃ£o desbloqueou esse emoji")
 @app.get("/ranked/chat/{match_id}")
 def ranked_chat_get(match_id:str,after_id:int=0,authorization:Optional[str]=Header(None)):
     u=current_user(authorization)
     with db() as c:
         m=c.execute("SELECT player_a,player_b FROM ranked_matches WHERE id=%s",(match_id,)).fetchone()
-        if not m or u not in (m["player_a"],m["player_b"]):raise HTTPException(404,"Partida não encontrada")
+        if not m or u not in (m["player_a"],m["player_b"]):raise HTTPException(404,"Partida nÃ£o encontrada")
         rows=c.execute("""SELECT id,sender,body,emoji,created_at FROM ranked_chat
             WHERE match_id=%s AND id>%s ORDER BY id LIMIT 60""",(match_id,after_id)).fetchall()
     return [{"id":r["id"],"sender":r["sender"],"body":r["body"],"emoji":r["emoji"],"created_at":r["created_at"].isoformat()} for r in rows]
@@ -571,7 +609,7 @@ def ranked_chat_send(match_id:str,data:ChatMessage,authorization:Optional[str]=H
     u=current_user(authorization);body,emoji=clean_chat(data)
     with db() as c:
         m=c.execute("SELECT player_a,player_b,status FROM ranked_matches WHERE id=%s",(match_id,)).fetchone()
-        if not m or u not in (m["player_a"],m["player_b"]):raise HTTPException(404,"Partida não encontrada")
+        if not m or u not in (m["player_a"],m["player_b"]):raise HTTPException(404,"Partida nÃ£o encontrada")
         if m["status"]!="playing":raise HTTPException(409,"Partida encerrada")
         require_owned_emoji(c,u,emoji)
         row=c.execute("""INSERT INTO ranked_chat(match_id,sender,body,emoji)
@@ -626,11 +664,13 @@ def ranked_join(authorization:Optional[str]=Header(None)):
             LIMIT 1 FOR UPDATE OF q SKIP LOCKED""",
             (u,me["role"],me["rank_points"],me["role"],me["rank_points"])).fetchone()
         if not opponent:
-            return {"queued":True,"rank":rank_for(me["rank_points"]),"match_found":False,"message":"Na fila 1v1 • esperando outro jogador (sem bots)."}
+            return {"queued":True,"rank":rank_for(me["rank_points"]),"match_found":False,"message":"Na fila 1v1 â€¢ esperando outro jogador (sem bots)."}
         mid=secrets.token_hex(12)
         c.execute("DELETE FROM ranked_queue WHERE username IN (%s,%s)",(u,opponent["username"]))
         initial={"a":{"x":180,"y":325},"b":{"x":820,"y":325},"ball":{"x":500,"y":325},"score":[0,0],"time":180,"last_update":time.time()}
         c.execute("INSERT INTO ranked_matches(id,player_a,player_b,status,state) VALUES(%s,%s,%s,'playing',%s::jsonb)",(mid,u,opponent["username"],json.dumps(initial)))
+    with RANKED_CACHE_LOCK:
+        RANKED_CACHE[mid] = {"player_a":u,"player_b":opponent["username"],"status":"playing","state":copy.deepcopy(initial),"persist_at":time.monotonic()}
     return {"queued":False,"match_found":True,"match_id":mid,"opponent":opponent["username"],"side":"a","message":"Partida 1v1 encontrada!"}
 
 @app.get("/ranked/status")
@@ -645,46 +685,51 @@ def ranked_status(authorization:Optional[str]=Header(None)):
 @app.get("/ranked/state/{match_id}")
 def ranked_state_get(match_id:str,authorization:Optional[str]=Header(None)):
     u=current_user(authorization)
-    with db() as c:
-        m=c.execute("SELECT player_a,player_b,status,state FROM ranked_matches WHERE id=%s",(match_id,)).fetchone()
-    if not m or u not in (m["player_a"],m["player_b"]):raise HTTPException(404,"Partida não encontrada")
-    return {"status":m["status"],"side":"a" if u==m["player_a"] else "b","state":m["state"]}
+    cached=_load_ranked_cache(match_id)
+    if not cached or u not in (cached["player_a"],cached["player_b"]):
+        raise HTTPException(404,"Partida nÃ£o encontrada")
+    with RANKED_CACHE_LOCK:
+        return {"status":cached["status"],"side":"a" if u==cached["player_a"] else "b","state":copy.deepcopy(cached["state"])}
 
 @app.post("/ranked/state/{match_id}")
 def ranked_state_put(match_id:str,data:RankedStateUpdate,authorization:Optional[str]=Header(None)):
     u=current_user(authorization)
+    cached=_load_ranked_cache(match_id)
+    if not cached or u not in (cached["player_a"],cached["player_b"]):
+        raise HTTPException(404,"Partida nÃ£o encontrada")
     now=time.time()
-    # Uma única atualização atômica: evita SELECT FOR UPDATE + UPDATE separados,
-    # que faziam os dois jogadores disputarem o mesmo lock a cada pacote.
-    patch_a={"a":{"x":data.x,"y":data.y,"updated":now},
-             "ball":{"x":data.ball_x,"y":data.ball_y,"vx":data.ball_vx,"vy":data.ball_vy},
-             "score":[data.score_a,data.score_b],"time":data.remaining,"last_update":now}
-    if data.last_touch_side:patch_a["last_touch_side"]=data.last_touch_side
-    if data.setpiece:patch_a["setpiece"]=data.setpiece
-    patch_b={"b":{"x":data.x,"y":data.y,"updated":now}}
-    if data.kick_power is not None:
-        patch_b["kick"]={"dx":data.kick_dx or 0.0,"dy":data.kick_dy or 0.0,"power":data.kick_power,"at":now}
-        patch_b["last_touch_side"]="b"
-    with db() as c:
-        row=c.execute("""
-          UPDATE ranked_matches
-          SET state=COALESCE(state,'{}'::jsonb) ||
-              CASE WHEN player_a=%s THEN %s::jsonb ELSE %s::jsonb END,
-              updated_at=NOW()
-          WHERE id=%s AND status='playing' AND (player_a=%s OR player_b=%s)
-          RETURNING player_a,player_b,status,state
-        """,(u,json.dumps(patch_a),json.dumps(patch_b),match_id,u,u)).fetchone()
-        if not row:
-            m=c.execute("SELECT player_a,player_b,status,state FROM ranked_matches WHERE id=%s",(match_id,)).fetchone()
-            if not m or u not in (m["player_a"],m["player_b"]):raise HTTPException(404,"Partida não encontrada")
-            if m["status"]=="completed":
+    persist_snapshot=None
+    with RANKED_CACHE_LOCK:
+        if cached["status"]!="playing":
+            # O encerramento/recompensa continua sendo validado no PostgreSQL.
+            completed = cached["status"]=="completed"
+            if not completed: raise HTTPException(409,"Partida encerrada")
+            with db() as c:
                 mr=c.execute("SELECT winner,loser,winner_delta,loser_delta FROM match_results WHERE id=%s",(match_id,)).fetchone()
                 player=c.execute("SELECT rank_points FROM players WHERE username=%s",(u,)).fetchone()
-                delta=(mr["winner_delta"] if mr and (mr["winner"]==u or mr["winner"]=="draw") else mr["loser_delta"] if mr and mr["loser"]==u else 0)
-                return {"saved":False,"status":"completed","state":m["state"],"result":{"points_delta":delta,"rank":rank_for(player["rank_points"]) if player else {}}}
-            raise HTTPException(409,"Partida encerrada")
-    side="a" if u==row["player_a"] else "b"
-    return {"saved":True,"side":side,"status":row["status"],"state":row["state"]}
+            delta=(mr["winner_delta"] if mr and (mr["winner"]==u or mr["winner"]=="draw") else mr["loser_delta"] if mr and mr["loser"]==u else 0)
+            return {"saved":False,"status":"completed","state":copy.deepcopy(cached["state"]),"result":{"points_delta":delta,"rank":rank_for(player["rank_points"]) if player else {}}}
+        side="a" if u==cached["player_a"] else "b"
+        if side=="a":
+            patch={"a":{"x":data.x,"y":data.y,"updated":now},
+                   "ball":{"x":data.ball_x,"y":data.ball_y,"vx":data.ball_vx,"vy":data.ball_vy},
+                   "score":[data.score_a,data.score_b],"time":data.remaining,"last_update":now}
+            if data.last_touch_side:patch["last_touch_side"]=data.last_touch_side
+            if data.setpiece:patch["setpiece"]=data.setpiece
+        else:
+            patch={"b":{"x":data.x,"y":data.y,"updated":now}}
+            if data.kick_power is not None:
+                patch["kick"]={"dx":data.kick_dx or 0.0,"dy":data.kick_dy or 0.0,"power":data.kick_power,"at":now}
+                patch["last_touch_side"]="b"
+        cached["state"].update(patch)
+        state_snapshot=copy.deepcopy(cached["state"])
+        if time.monotonic()-cached["persist_at"]>=2.0:
+            cached["persist_at"]=time.monotonic()
+            persist_snapshot=state_snapshot
+    if persist_snapshot is not None:
+        try:RANKED_PERSIST_POOL.submit(_persist_ranked_snapshot,match_id,persist_snapshot)
+        except Exception as exc:print("Ranked snapshot queue:",exc)
+    return {"saved":True,"side":side,"status":"playing","state":state_snapshot}
 
 @app.post("/ranked/finish/{match_id}")
 def ranked_finish(match_id:str,authorization:Optional[str]=Header(None)):
@@ -692,15 +737,19 @@ def ranked_finish(match_id:str,authorization:Optional[str]=Header(None)):
     with db() as c:
         m=c.execute("SELECT player_a,player_b,status,state FROM ranked_matches WHERE id=%s FOR UPDATE",(match_id,)).fetchone()
         if not m or u!=m["player_a"]:raise HTTPException(403,"Somente o servidor da partida pode finalizar")
+        with RANKED_CACHE_LOCK:
+            cached=RANKED_CACHE.get(match_id)
+            if cached and cached["player_a"]==m["player_a"]:
+                m["state"]=copy.deepcopy(cached["state"])
         if m["status"]=="completed":
             mr=c.execute("SELECT winner,loser,winner_delta,loser_delta FROM match_results WHERE id=%s",(match_id,)).fetchone()
             player=c.execute("SELECT rank_points FROM players WHERE username=%s",(u,)).fetchone()
             delta=(mr["winner_delta"] if mr and (mr["winner"]==u or mr["winner"]=="draw") else mr["loser_delta"] if mr and mr["loser"]==u else 0)
             return {"completed":True,"already_finished":True,"score":(m["state"] or {}).get("score",[0,0]),"points_delta":delta,"rank":rank_for(player["rank_points"]) if player else {} }
-        if m["status"]!="playing":raise HTTPException(409,"Partida não está ativa")
+        if m["status"]!="playing":raise HTTPException(409,"Partida nÃ£o estÃ¡ ativa")
         state=m["state"] or {};score=state.get("score",[0,0]);a,b=int(score[0]),int(score[1])
         if abs(a-b)<7 and float(state.get("time",180))>0:
-            raise HTTPException(409,"A partida ainda não terminou")
+            raise HTTPException(409,"A partida ainda nÃ£o terminou")
         if a>b:da,dbp=25,-15
         elif b>a:da,dbp=-15,25
         else:da=dbp=5
@@ -719,9 +768,13 @@ def ranked_finish(match_id:str,authorization:Optional[str]=Header(None)):
                     badges=set(profile.get("badges") or []);badges.add("OWNER_1V1");profile["badges"]=sorted(badges)
             c.execute("UPDATE players SET profile=%s::jsonb WHERE username=%s",(json.dumps(profile),player_name))
         c.execute("INSERT INTO match_results(id,winner,loser,winner_delta,loser_delta) VALUES(%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING",(match_id,m["player_a"] if a>b else m["player_b"] if b>a else "draw",m["player_b"] if a>b else m["player_a"] if b>a else "draw",da if a>b else dbp if b>a else 5,dbp if a>b else da if b>a else 5))
-        c.execute("UPDATE ranked_matches SET status='completed',updated_at=NOW() WHERE id=%s",(match_id,))
+        c.execute("UPDATE ranked_matches SET state=%s::jsonb,status='completed',updated_at=NOW() WHERE id=%s",(json.dumps(state,separators=(",",":")),match_id))
         player=c.execute("SELECT rank_points FROM players WHERE username=%s",(u,)).fetchone()
         delta=da if u==m["player_a"] else dbp
+    with RANKED_CACHE_LOCK:
+        cached=RANKED_CACHE.get(match_id)
+        if cached:
+            cached["state"]=copy.deepcopy(state);cached["status"]="completed"
     return {"completed":True,"score":[a,b],"points_delta":delta,"points_by_side":{"a":da,"b":dbp},"rank":rank_for(player["rank_points"]) if player else {}}
 
 @app.post("/ranked/leave")
@@ -733,4 +786,4 @@ def ranked_leave(authorization:Optional[str]=Header(None)):
 @app.post("/ranked/result")
 def ranked_result(data:MatchResult,authorization:Optional[str]=Header(None)):
     current_user(authorization)
-    raise HTTPException(501,"Resultado ranqueado bloqueado até existir validação autoritativa da partida no servidor. Isso evita manipulação de pontos pelo cliente.")
+    raise HTTPException(501,"Resultado ranqueado bloqueado atÃ© existir validaÃ§Ã£o autoritativa da partida no servidor. Isso evita manipulaÃ§Ã£o de pontos pelo cliente.")
