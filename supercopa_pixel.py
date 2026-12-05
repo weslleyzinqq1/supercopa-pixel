@@ -102,11 +102,11 @@ class Game:
    x0=4 if side==0 else 920
    x1=80 if side==0 else 996
    # Clear a full goal tunnel between the two stand sections.
-   d.rectangle((x0*scale,70*scale,x1*scale,270*scale),fill="#17232c",outline="#52616d",width=2*scale)
-   d.rectangle((x0*scale,380*scale,x1*scale,580*scale),fill="#17232c",outline="#52616d",width=2*scale)
+   d.rectangle((x0*scale,70*scale,x1*scale,210*scale),fill="#17232c",outline="#52616d",width=2*scale)
+   d.rectangle((x0*scale,430*scale,x1*scale,580*scale),fill="#17232c",outline="#52616d",width=2*scale)
    for row in range(10):
     y=82+row*49
-    if 270 <= y <= 380: continue
+    if 210 <= y <= 430: continue
     d.rectangle((x0*scale,(y+25)*scale,x1*scale,(y+31)*scale),fill="#344653")
     for col in range(4):
      x=x0+8+col*17+(row%2)*3
