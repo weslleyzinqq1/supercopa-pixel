@@ -1,4 +1,4 @@
-import os, json, time, hmac, hashlib, secrets
+import os, json, time, hmac, hashlib, secrets, unicodedata
 from datetime import datetime, timezone
 from typing import Optional
 import threading, copy
@@ -14,7 +14,7 @@ DATABASE_URL=os.environ["DATABASE_URL"].replace("postgres://","postgresql://",1)
 TOKEN_SECRET=os.environ["TOKEN_SECRET"]
 RANKS=["Bronze","Prata","Ouro","Platina","Diamante","Elite"]
 DIVISIONS=["I","II","III"]
-app=FastAPI(title="Supercopa Pixel Cloud API",version="1.12.0")
+app=FastAPI(title="Supercopa Pixel Cloud API",version="1.12.1")
 app.add_middleware(CORSMiddleware,allow_origins=["*"],allow_methods=["*"],allow_headers=["*"])
 
 # Reutiliza conexÃµes PostgreSQL entre requisiÃ§Ãµes da partida ranqueada.
@@ -232,7 +232,7 @@ class SquadJoinAccept(BaseModel):
     username:str=Field(min_length=3,max_length=16)
 
 @app.get("/health")
-def health(): return {"ok":True,"service":"Supercopa Pixel Cloud","version":"1.12.0","game_version":"4.6.0","ranks":RANKS}
+def health(): return {"ok":True,"service":"Supercopa Pixel Cloud","version":"1.12.1","game_version":"4.6.1","ranks":RANKS}
 @app.post("/register")
 def register(data:Credentials):
     salt=secrets.token_hex(16); hashed=pw_hash(data.password,salt); pid="SC-"+secrets.token_hex(4).upper()
@@ -381,16 +381,24 @@ for item in SHOP_HAIRS: SHOP_CATALOG.append({"id":"hair:"+item,"kind":"hair","it
 for item in SHOP_REACTIONS: SHOP_CATALOG.append({"id":"emoji:"+item,"kind":"emoji","item":item,"category":"Reações"})
 assert len(SHOP_CATALOG)==100, f"Expected 100 items, got {len(SHOP_CATALOG)}"
 SHOP_BY_ID={x["id"]:x for x in SHOP_CATALOG}
+def shop_pricing(entry):
+    kind=entry["kind"];item=entry["item"]
+    normalized=unicodedata.normalize("NFKD",item).encode("ascii","ignore").decode("ascii").lower()
+    premium=kind in ("hair","emoji") or any(token in normalized for token in ("rubi","fenix","lenda","cristal"))
+    price=(8 if kind=="hair" else 5 if kind=="emoji" else 12) if premium else (900 if kind=="accessory" else 700 if kind=="dribble" else 650)
+    rarity="Lend?rio" if premium and price>=8 else ("?pico" if premium else "Raro")
+    return {"currency":"rubies" if premium else "coins","price":price,"rarity":rarity}
 def shop_rotation(now=None):
     bucket=int((time.time() if now is None else now)//7200)
-    # 24 unique items per rotation, with representation from every category.
+    # 24 ofertas globais, iguais para todos e sem limite de estoque.
     ordered=sorted(SHOP_CATALOG,key=lambda x:hashlib.sha256(f"{bucket}:{x['id']}".encode()).hexdigest())
     chosen=[]
-    for category in ("Dribles","Acessórios","Cabelos","Emotes","Reações"):
-        chosen.extend([x for x in ordered if x["category"]==category][:3])
+    for kind in ("dribble","accessory","hair","celebration","emoji"):
+        chosen.extend([x for x in ordered if x["kind"]==kind][:3])
     chosen_ids={x["id"] for x in chosen}
     chosen.extend([x for x in ordered if x["id"] not in chosen_ids][:9])
-    return {"rotation":bucket,"next_rotation":(bucket+1)*7200,"items":chosen}
+    offers=[{**x,**shop_pricing(x)} for x in chosen]
+    return {"rotation":bucket,"next_rotation":(bucket+1)*7200,"items":offers,"total_catalog":len(SHOP_CATALOG),"rubies_packs":[{"rubies":25,"price_brl":None},{"rubies":60,"price_brl":None},{"rubies":140,"price_brl":None},{"rubies":320,"price_brl":None}],"payments_enabled":False}
 @app.get("/shop")
 def get_shop(authorization:Optional[str]=Header(None)):
     current_user(authorization)
@@ -405,8 +413,7 @@ def shop_purchase(data:dict,authorization:Optional[str]=Header(None)):
     if item_id not in {x["id"] for x in rotation["items"]}:
         raise HTTPException(409,"A vitrine mudou. Atualize a loja e tente novamente.")
     kind=entry["kind"]; item=entry["item"]
-    currency="rubies" if kind in ("hair","emoji") or item in {"Coroa Rubi","Asas de Fênix","Capa de Fênix","Capa de Lenda","Coroa de Cristal"} else "coins"
-    price=(8 if kind=="hair" else 5 if kind=="emoji" else 12) if currency=="rubies" else (900 if kind=="accessory" else 700 if kind=="dribble" else 650)
+    pricing=shop_pricing(entry);currency=pricing["currency"];price=pricing["price"]
     field={"accessory":"inventory","dribble":"owned_dribbles","celebration":"owned_celebrations","hair":"owned_hairs","emoji":"owned_emojis"}[kind]
     with db() as c:
         row=c.execute("SELECT profile,role FROM players WHERE username=%s FOR UPDATE",(u,)).fetchone()

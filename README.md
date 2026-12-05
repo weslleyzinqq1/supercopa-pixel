@@ -1,3 +1,17 @@
+## Versao 4.6.1
+
+- Precos, moedas/rubis e raridades agora sao enviados pela API e usados tanto na exibicao quanto na compra.
+- Rotacao seleciona ofertas por tipo sem depender de acentos nos nomes das categorias.
+- Pacotes de rubis exibidos com transparencia; checkout real ainda aguarda integracao de pagamento.
+
+## Versao 4.6.0
+
+- Loja rotativa online com catalogo de 100 cosmeticos em cinco categorias: acessorios, dribles, cabelos, emotes e reacoes.
+- Vitrine global com 24 ofertas por rotacao, renovada a cada 2 horas e igual para todos os jogadores.
+- Estoque ilimitado; compras validadas e descontadas no servidor Fly.io, com protecao contra saldo sobrescrito por sincronizacao local.
+- Itens comuns custam moedas; itens premium selecionados custam rubis.
+- Pacotes de rubis (25, 60, 140 e 320) preparados na interface; pagamento Pix/cartao permanece desativado ate configurar um provedor e suas credenciais.
+
 ## v4.5.0 ? Super Update: ranqueada, goleiros e sa?da (2026-12-05)
 
 - A fila renova a presen?a do jogador em cada consulta e s? aceita advers?rio que tamb?m renovou fila e presen?a nos ?ltimos 8 segundos.
@@ -34,14 +48,14 @@
 ## v4.4.3 ? Revis?o de textos (2026-12-05)
 
 - Corre??o de acentos e caracteres corrompidos em mensagens da interface.
-- Mantidas as corre??es de fila ranqueada, sincroniza??o e FPS da v4.4.2.
+- Mantidas as corre??es de fila ranqueada, sincronizacao e FPS da v4.4.2.
 
 ## v4.4.2 ? Corre??es da ranqueada (2026-12-05)
 
 - Fila ranqueada sincronizada: consultas de status tamb?m tentam parear jogadores j? aguardando.
 - Prote??o transacional contra duas partidas criadas simultaneamente para a mesma fila.
 - Prote??o no cliente contra solicita??es repetidas e inicializa??o duplicada da mesma partida.
-- Menor press?o de sincroniza??o de estado durante a partida para reduzir engasgos de rede.
+- Menor press?o de sincronizacao de estado durante a partida para reduzir engasgos de rede.
 - FPS sempre vis?vel durante a ranqueada.
 - Textos de interface revisados; modo mobile n?o foi alterado.
 
@@ -53,7 +67,7 @@
 - Instalações antigas configuradas no Render migram para Fly.io automaticamente.
 - Mantém conexões HTTPS persistentes e a sincronização ranqueada existente; o cliente permanece no mesmo servidor durante a partida.
 
-## Vers?o 4.4.0
+## Versao 4.4.0
 - Ranqueada usa o mesmo motor de jogo, controles, f?sica, stamina, colis?es, goleiros, escanteios, tiros de meta e apresenta??o da partida normal.
 - Cada lado tem um jogador humano; somente os dois goleiros s?o controlados pela IA.
 
@@ -62,13 +76,13 @@
 - A leitura do estado também usa o cache da partida, reduzindo consultas ao banco em cada sincronização.
 - Cliente envia atualizações com cadência máxima de 120 ms, sem acumular requisições simultâneas.
 
-## Vers?o 4.3.5
-- Cliente Windows reutiliza conex?es HTTPS com pool keep-alive; evita novo handshake TCP/TLS a cada pacote de sincroniza??o da ranqueada.
+## Versao 4.3.5
+- Cliente Windows reutiliza conex?es HTTPS com pool keep-alive; evita novo handshake TCP/TLS a cada pacote de sincronizacao da ranqueada.
 - Mant?m PING de rede e SYNC da partida separados no HUD.
 
-## Vers?o 4.3.4
+## Versao 4.3.4
 - A fila OWNER permite testar uma ranqueada com um ?nico advers?rio humano, mesmo fora da faixa normal de 250 pontos; nenhum bot de linha ? criado.
-- A medi??o PING usa uma rota autenticada leve, sem consulta ao PostgreSQL, para mostrar a lat?ncia HTTP/rede at? a API.
+- A medi??o PING usa uma rota autenticada leve, sem consulta ao PostgreSQL, para mostrar a latencia HTTP/rede ate a API.
 - A interface tamb?m mostra SYNC separadamente, medindo quanto a atualiza??o completa do estado da partida demora.
 
 ## Versão 4.3.3
@@ -89,7 +103,7 @@
 
 ## Versão 4.2.0
 - Central de notifica??es no lobby para presentes do OWNER, pedidos de amizade e convites/pedidos de squad.
-- Presentes do OWNER agora ficam pendentes at? o jogador clicar em RESGATAR.
+- Presentes do OWNER agora ficam pendentes ate o jogador clicar em RESGATAR.
 - Novas ins?gnias especiais: vencer o OWNER em ranqueada 1v1, fazer parte do squad liderado pelo OWNER e ter o OWNER como amigo.
 
 # Supercopa Pixel
