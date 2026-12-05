@@ -96,7 +96,7 @@ class Game:
   scale=1
   img=Image.new("RGBA",(W*scale,H*scale),(0,0,0,0))
   d=ImageDraw.Draw(img)
-  palette=["#f3f4f6","#168bd2","#d83c4c","#f0c34d","#43a66b","#9b70d0","#f47b36","#46c5bd"]
+  palette=["#66899a","#168bd2","#d83c4c","#d5a943","#43a66b","#9b70d0","#c46c3d","#46c5bd"]
   skins=["#f2c6a0","#d89a70","#a96848","#f0b98b","#80513c"]
   for side in (0,1):
    x0=4 if side==0 else 920
@@ -1967,7 +1967,7 @@ class Game:
   # Torcida pixel-art pré-renderizada: um único sprite, sem dezenas de itens por frame.
   if getattr(self,"crowd_img",None):c.create_image(0,0,image=self.crowd_img,anchor="nw")
   # The supplied usar3 texture already contains the complete pitch markings.
-  c.create_rectangle(8,286,34,364,fill="#eee9d5",outline="#f5f0dc",width=2);c.create_rectangle(966,286,992,364,fill="#eee9d5",outline="#f5f0dc",width=2)
+  # As traves e areas de gol ja estao na textura pitch.png; nao cobrir com blocos.
   for q in sorted(self.ps,key=lambda a:a.y):
    moving=math.hypot(q.vx,q.vy)>22
    frame=int(self.anim_t*15)%4 if moving else 0
