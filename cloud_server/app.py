@@ -679,7 +679,7 @@ def _ranked_try_match(c,u,enqueue=False):
         ORDER BY CASE WHEN %s='owner' OR p.role='owner' THEN 0 ELSE 1 END,
                  ABS(q.rank_points-%s),q.queued_at
         LIMIT 1 FOR UPDATE OF q SKIP LOCKED""",
-        (u,now-90,now-90,me["role"],me["rank_points"],me["role"],me["rank_points"])).fetchone()
+        (u,now-90,me["role"],me["rank_points"],me["role"],me["rank_points"])).fetchone()
     if not opponent:
         return {"queued":True,"rank":rank_for(me["rank_points"]),"match_found":False,"message":"Na fila 1v1 • esperando outro jogador (sem bots)."}
     mid=secrets.token_hex(12)
