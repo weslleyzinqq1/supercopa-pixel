@@ -33,14 +33,18 @@ jobs:
         run: python -m PyInstaller --noconfirm SupercopaPixel.spec
 
       - name: Package ZIP
+        id: package
         shell: pwsh
         run: |
-          Compress-Archive -Path "dist/SupercopaPixel/*", "LEIA-ME.txt" -DestinationPath "SupercopaPixel-Windows-$($env:GITHUB_REF_NAME.TrimStart('v')).zip" -CompressionLevel Optimal
+          $version = $env:GITHUB_REF_NAME.TrimStart('v')
+          $file = "SupercopaPixel-Windows-$version.zip"
+          Compress-Archive -Path "dist/SupercopaPixel/*", "LEIA-ME.txt" -DestinationPath $file -CompressionLevel Optimal
+          "file=$file" >> $env:GITHUB_OUTPUT
 
       - name: Publish release asset
         uses: softprops/action-gh-release@v2
         with:
-          files: SupercopaPixel-Windows-*.zip
+          files: ${{ steps.package.outputs.file }}
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
