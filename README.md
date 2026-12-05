@@ -94,6 +94,13 @@
 
 # Supercopa Pixel
 
+## v4.6.0 — Loja rotativa
+- Catálogo de 100 cosméticos em cinco categorias: dribles, acessórios, cabelos, emotes e reações.
+- Vitrine com 24 itens e rotação automática a cada 2 horas, sem limite de estoque.
+- Compras validadas no servidor, com moedas para itens comuns e rubis para itens raros.
+- Saldo e coleções protegidos contra sobrescrita por sincronizações antigas do perfil.
+
+
 Jogo de futebol em pixel art para Windows, com conta online, perfis públicos, comunidade e personalização.
 
 ## Versão 4.1.1

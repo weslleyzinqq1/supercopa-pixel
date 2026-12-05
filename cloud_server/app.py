@@ -14,7 +14,7 @@ DATABASE_URL=os.environ["DATABASE_URL"].replace("postgres://","postgresql://",1)
 TOKEN_SECRET=os.environ["TOKEN_SECRET"]
 RANKS=["Bronze","Prata","Ouro","Platina","Diamante","Elite"]
 DIVISIONS=["I","II","III"]
-app=FastAPI(title="Supercopa Pixel Cloud API",version="1.11.0")
+app=FastAPI(title="Supercopa Pixel Cloud API",version="1.12.0")
 app.add_middleware(CORSMiddleware,allow_origins=["*"],allow_methods=["*"],allow_headers=["*"])
 
 # Reutiliza conexÃµes PostgreSQL entre requisiÃ§Ãµes da partida ranqueada.
@@ -217,6 +217,8 @@ class RankedStateUpdate(BaseModel):
     setpiece:Optional[dict]=None
 class ProfileUpdate(BaseModel):
     profile:dict
+class ShopPurchase(BaseModel):
+    item_id:str=Field(min_length=1,max_length=120)
 class OwnerGift(BaseModel):
     username:str=Field(min_length=3,max_length=16,pattern=r"^[A-Za-z0-9_]+$")
     kind:str=Field(min_length=4,max_length=16)
@@ -230,7 +232,7 @@ class SquadJoinAccept(BaseModel):
     username:str=Field(min_length=3,max_length=16)
 
 @app.get("/health")
-def health(): return {"ok":True,"service":"Supercopa Pixel Cloud","version":"1.11.0","game_version":"4.5.0","ranks":RANKS}
+def health(): return {"ok":True,"service":"Supercopa Pixel Cloud","version":"1.12.0","game_version":"4.6.0","ranks":RANKS}
 @app.post("/register")
 def register(data:Credentials):
     salt=secrets.token_hex(16); hashed=pw_hash(data.password,salt); pid="SC-"+secrets.token_hex(4).upper()
@@ -275,13 +277,21 @@ def profile(username:str,authorization:Optional[str]=Header(None)):
 @app.put("/profile")
 def update_profile(data:ProfileUpdate,authorization:Optional[str]=Header(None)):
     u=current_user(authorization)
-    allowed={"id","goals","assists","saves","matches","wins","coins","rubies","xp","level","claimed_pass","inventory","owned_dribbles","hair","shirt","accessory","dribble","badges","owned_celebrations","celebration","owned_emojis","equipped_emojis","dribbles_done","playtime_seconds","bio","avatar","banner"}
+    allowed={"id","goals","assists","saves","matches","wins","coins","rubies","xp","level","claimed_pass","inventory","owned_dribbles","hair","shirt","accessory","dribble","badges","owned_celebrations","celebration","owned_emojis","owned_hairs","equipped_emojis","dribbles_done","playtime_seconds","bio","avatar","banner"}
     clean={k:v for k,v in data.profile.items() if k in allowed}
     if len(str(clean))>350000:raise HTTPException(413,"Perfil muito grande")
     with db() as c:
         row=c.execute("SELECT role,profile FROM players WHERE username=%s",(u,)).fetchone()
         if row:
             existing=dict(row.get("profile") or {})
+            # Compras da loja são autoritativas no servidor: sincronização local nunca restaura saldo antigo.
+            for currency in ("coins","rubies"):
+                clean[currency]=int(existing.get(currency,clean.get(currency,0)))
+            for owned_field in ("inventory","owned_dribbles","owned_celebrations","owned_emojis","owned_hairs"):
+                merged=list(existing.get(owned_field) or [])
+                for value in clean.get(owned_field,[]):
+                    if value not in merged: merged.append(value)
+                clean[owned_field]=merged
             for counter in ("wins","matches"):
                 clean[counter]=max(int(existing.get(counter,0)),int(clean.get(counter,existing.get(counter,0))))
             special={b for b in existing.get("badges",[]) if b in {"OWNER_1V1","OWNER_FRIEND","OWNER_SQUAD"}}
@@ -357,6 +367,61 @@ def players_directory(q:str="",mode:str="all",authorization:Optional[str]=Header
 GIFT_DRIBBLES={"Pedalada","ElÃ¡stico","ChapÃ©u","Corte Seco","Caneta","Lambreta","Giro 360","Finta RelÃ¢mpago","Drible Fantasma","Corte Croqueta","Pedalada Dupla","ElÃ¡stico Invertido","Finta Neon","Giro do Rei","ChapÃ©u Duplo"}
 GIFT_CELEBRATIONS={"ClÃ¡ssica","Salto do Craque","Deslizada","CoraÃ§Ã£o","DanÃ§a Neon","Rei do Campo","Raio Vitorioso","Giro CÃ³smico","Pose de Lenda","Chuva de Estrelas","DanÃ§a Pixel","Soco no Ar","Congelou","ExplosÃ£o Neon","CoraÃ§Ã£o Dourado","Toque de MÃ¡gica"}
 GIFT_ACCESSORIES={"BonÃ© Neon","Coroa Dourada","Coroa Rubi","Coroa Safira","Coroa Esmeralda","Chifres de Fogo","Chifres de Gelo","Orelhas de Gato","Orelhas de Coelho","MÃ¡scara Ninja","MÃ¡scara Oni","Ã“culos Pixel","Ã“culos Estrela","Ã“culos Dourados","Fone Gamer","Headset Neon","Tiara Rosa","Tiara Celeste","Bandana Vermelha","Bandana Azul","Capuz Sombrio","Capuz Fantasma","Halo Celestial","Asas de Anjo","Asas DemonÃ­acas","Mochila Foguete","Mochila DragÃ£o","Mochila TubarÃ£o","Espada nas Costas","Katana Neon","Aura de Raios","Aura de Fogo","Aura de Gelo","Aura CÃ³smica","Rastro de Estrelas","Rastro de Chamas","Luvas Douradas","Luvas de Boxe","Bracelete Rubi","Bracelete Safira","Cachecol de Inverno","Cachecol Flamejante","Capa Real","Capa Sombria","Capa GalÃ¡ctica","Ombreira Dourada","Ombreira Espinhosa","Asas Cyber","Coroa Pixel","ChapÃ©u de Mago","ChapÃ©u Pirata","ChapÃ©u de Cowboy","MÃ¡scara de Raposa","MÃ¡scara de Lobo","MÃ¡scara de DragÃ£o","Pet Mini Slime","Pet Mini Fantasma","Pet Mini DragÃ£o","Pet Capivara","Pet Foguinho","PartÃ­culas Rosa","PartÃ­culas Azuis","PartÃ­culas Douradas","PartÃ­culas Arco-Ãris","Capacete Cyber","Coroa de Cristal","ChapÃ©u Samurai","ChapÃ©u de Chef","ChapÃ©u de Festa","MÃ¡scara Tech","MÃ¡scara de Caveira","Ã“culos VR","Ã“culos CoraÃ§Ã£o","Ã“culos Estilo","Chifres GalÃ¡cticos","Orelhas de Raposa","Orelhas de Urso","Aurora Boreal","Aura ElÃ©trica","Aura Sombria","Aura Solar","Rastro de Neon","Rastro Congelante","Mochila Jetpack","Mochila TÃ¡tica","Escudo nas Costas","Arco de Energia","Asas de FÃªnix","Asas de Cristal","Capa de Lenda","Capa de FÃªnix","Cachecol Neon","Gravata Dourada","Colar de Rubi","Luvas Neon","Luvas de Gelo","Manoplas Cyber","Ombreira Neon","Ombreira de DragÃ£o","Pet Corujinha","Pet Raposinha","Pet Pinguim","Pet RobÃ´","Pet Estrelinha"}
+
+SHOP_HAIRS=["Degradê Prata","Moicano Neon","Cacheado Roxo","Tranças Douradas","Corte Cyber","Topete Flamejante","Black Power Azul","Rabo de Cavalo Rosa","Cabelo Cristal","Corte Lendário"]
+SHOP_ACCESSORIES=sorted(GIFT_ACCESSORIES)[:55]
+SHOP_DRIBBLES=sorted(GIFT_DRIBBLES)
+SHOP_EMOTES=sorted(GIFT_CELEBRATIONS)[:12]
+SHOP_REACTIONS=["angry","ball","clap","clown","cool","cry","devil","fire"]
+SHOP_CATALOG=[]
+for item in SHOP_ACCESSORIES: SHOP_CATALOG.append({"id":"accessory:"+item,"kind":"accessory","item":item,"category":"Acessórios"})
+for item in SHOP_DRIBBLES: SHOP_CATALOG.append({"id":"dribble:"+item,"kind":"dribble","item":item,"category":"Dribles"})
+for item in SHOP_EMOTES: SHOP_CATALOG.append({"id":"celebration:"+item,"kind":"celebration","item":item,"category":"Emotes"})
+for item in SHOP_HAIRS: SHOP_CATALOG.append({"id":"hair:"+item,"kind":"hair","item":item,"category":"Cabelos"})
+for item in SHOP_REACTIONS: SHOP_CATALOG.append({"id":"emoji:"+item,"kind":"emoji","item":item,"category":"Reações"})
+assert len(SHOP_CATALOG)==100, f"Expected 100 items, got {len(SHOP_CATALOG)}"
+SHOP_BY_ID={x["id"]:x for x in SHOP_CATALOG}
+def shop_rotation(now=None):
+    bucket=int((time.time() if now is None else now)//7200)
+    # 24 unique items per rotation, with representation from every category.
+    ordered=sorted(SHOP_CATALOG,key=lambda x:hashlib.sha256(f"{bucket}:{x['id']}".encode()).hexdigest())
+    chosen=[]
+    for category in ("Dribles","Acessórios","Cabelos","Emotes","Reações"):
+        chosen.extend([x for x in ordered if x["category"]==category][:3])
+    chosen_ids={x["id"] for x in chosen}
+    chosen.extend([x for x in ordered if x["id"] not in chosen_ids][:9])
+    return {"rotation":bucket,"next_rotation":(bucket+1)*7200,"items":chosen}
+@app.get("/shop")
+def get_shop(authorization:Optional[str]=Header(None)):
+    current_user(authorization)
+    return shop_rotation()
+@app.post("/shop/purchase")
+def shop_purchase(data:dict,authorization:Optional[str]=Header(None)):
+    u=current_user(authorization)
+    item_id=str(data.get("item_id",""))[:120]
+    entry=SHOP_BY_ID.get(item_id)
+    if not entry: raise HTTPException(400,"Item não encontrado na loja")
+    rotation=shop_rotation()
+    if item_id not in {x["id"] for x in rotation["items"]}:
+        raise HTTPException(409,"A vitrine mudou. Atualize a loja e tente novamente.")
+    kind=entry["kind"]; item=entry["item"]
+    currency="rubies" if kind in ("hair","emoji") or item in {"Coroa Rubi","Asas de Fênix","Capa de Fênix","Capa de Lenda","Coroa de Cristal"} else "coins"
+    price=(8 if kind=="hair" else 5 if kind=="emoji" else 12) if currency=="rubies" else (900 if kind=="accessory" else 700 if kind=="dribble" else 650)
+    field={"accessory":"inventory","dribble":"owned_dribbles","celebration":"owned_celebrations","hair":"owned_hairs","emoji":"owned_emojis"}[kind]
+    with db() as c:
+        row=c.execute("SELECT profile,role FROM players WHERE username=%s FOR UPDATE",(u,)).fetchone()
+        if not row: raise HTTPException(404,"Conta não encontrada")
+        profile=dict(row.get("profile") or {})
+        owned=list(profile.get(field) or (["Sem acessório"] if field=="inventory" else []))
+        if item in owned: raise HTTPException(409,"Você já possui este item")
+        balance=int(profile.get(currency,0))
+        if row.get("role")=="owner": balance=999999999
+        if balance<price: raise HTTPException(402,"Saldo insuficiente")
+        if row.get("role")!="owner": profile[currency]=balance-price
+        owned.append(item);profile[field]=owned
+        c.execute("UPDATE players SET profile=%s::jsonb WHERE username=%s",(json.dumps(profile,ensure_ascii=False),u))
+    return {"purchased":True,"item":item,"kind":kind,"currency":currency,"price":price,"profile":profile}
+
 @app.post("/owner/gift")
 def owner_gift(data:OwnerGift,authorization:Optional[str]=Header(None)):
     sender=current_user(authorization)
