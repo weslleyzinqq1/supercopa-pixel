@@ -1007,26 +1007,43 @@ class Game:
    r=max(1,size*life/total)
    self.c.create_oval(x-r,y-r,x+r,y+r,fill=color,outline="")
  def check_cloud_health(self):
+  # A API gratuita do Render pode levar alguns segundos para acordar.
+  # Não marcar como indisponível por uma única tentativa lenta.
+  if getattr(self,"cloud_health_check_running",False):return
+  self.cloud_health_check_running=True
   def worker():
-   try:
-    req=urllib.request.Request(self.cloud_url+"/health",headers={"User-Agent":"SupercopaPixel"})
-    with urllib.request.urlopen(req,timeout=8) as r: data=json.loads(r.read().decode("utf8"))
-    msg="● SERVIDOR ONLINE • conexão automática ativa"
+   msg="● CONECTANDO AO SERVIDOR..."
+   color="#f5d778"
+   ok=False
+   for attempt in range(2):
+    try:
+     separator="&" if "?" in self.cloud_url else "?"
+     req=urllib.request.Request(self.cloud_url+"/health"+separator+"check="+str(int(time.time())),headers={"User-Agent":"SupercopaPixel/3.1","Cache-Control":"no-cache"})
+     with urllib.request.urlopen(req,timeout=18) as r:
+      data=json.loads(r.read().decode("utf8"))
+      if r.status==200 and data.get("ok") is True:
+       ok=True
+       break
+    except Exception:
+     if attempt==0:time.sleep(2)
+   if ok:
+    msg="● SERVIDOR ONLINE • conexão ativa"
     color="#9ef2b0"
-   except Exception as e:
-    msg="● SERVIDOR INDISPONÍVEL • tentando novamente"
+   else:
+    msg="● SERVIDOR SEM RESPOSTA • reconectando automaticamente"
     color="#ffb18e"
    def finish():
+    self.cloud_health_check_running=False
+    self.cloud_health_ok=ok
     if getattr(self,"auth_msg",None) and self.auth_msg.winfo_exists():
      try:self.auth_msg.config(text=msg,fg=color)
      except Exception:pass
-    if not getattr(self,"cloud_health_ok",False):
-     self.cloud_health_ok=(color=="#9ef2b0")
-    if not self.cloud_health_ok:
-     self.root.after(15000,self.check_cloud_health)
+    if not ok:
+     try:self.root.after(12000,self.check_cloud_health)
+     except Exception:pass
    try:self.root.after(0,finish)
-   except Exception:pass
-  threading.Thread(target=worker,daemon=True).start()
+   except Exception:self.cloud_health_check_running=False
+  threading.Thread(target=worker,daemon=True,name="CloudHealthCheck").start()
  def open_settings(self):
   win=tk.Toplevel(self.root);win.title("Supercopa Pixel - Configurações");win.geometry("790x610");win.minsize(700,540);win.configure(bg="#101426");win.transient(self.root)
   head=tk.Frame(win,bg="#202849");head.pack(fill="x")
@@ -1816,7 +1833,7 @@ class Game:
   c.create_rectangle(8,286,34,364,fill="#eee9d5",outline="#f5f0dc",width=2);c.create_rectangle(966,286,992,364,fill="#eee9d5",outline="#f5f0dc",width=2)
   for q in sorted(self.ps,key=lambda a:a.y):
    moving=math.hypot(q.vx,q.vy)>22
-   frame=int(self.anim_t*12)%4 if moving else 0
+   frame=int(self.anim_t*15)%4 if moving else 0
    bob=math.sin(self.anim_t*13+q.r*1.7)*2.2 if moving else 0
    tackling=(q is self.ps[self.active] and self.slide_t>0) or q.ai_tackle_t>0
    slide_dir=self.slide_dir if q is self.ps[self.active] else q.slide_dir
@@ -1831,11 +1848,11 @@ class Game:
     c.create_text(q.x,q.y-34,text="✦",font=("Arial",16,"bold"),fill="#fff09a")
    if q is self.ps[self.active] or (self.goal_t>0 and q is getattr(self,"celebration_player",None)):
     prof=self.profile()
-    self.draw_match_avatar(q,prof,self.anim_t*13+q.r*1.7)
+    self.draw_match_avatar(q,prof,self.anim_t*16+q.r*1.7)
    else:
     frames=self.img.get("blue_frames" if q.t==0 else "red_frames")
     if frames:c.create_image(q.x,q.y-2,image=frames[frame if moving else 0])
-    else:self.draw_match_avatar(q,{},self.anim_t*13+q.r*1.7)
+    else:self.draw_match_avatar(q,{},self.anim_t*16+q.r*1.7)
    if q.gk and getattr(q,"leap_t",0)>0:
     direction=1 if q.t==0 else -1
     lift=12+int(10*math.sin((q.leap_t/.78)*math.pi))
@@ -1872,7 +1889,7 @@ class Game:
    c.create_line(tx,ty-19,tx,ty-7,fill="white",width=2);c.create_line(tx,ty+7,tx,ty+19,fill="white",width=2)
   b=self.ball
   balls=self.img.get("balls")
-  if balls:c.create_image(b["x"],b["y"],image=balls[int(self.anim_t*13)%4] if math.hypot(b["vx"],b["vy"])>25 else balls[0])
+  if balls:c.create_image(b["x"],b["y"],image=balls[int(self.anim_t*16)%4] if math.hypot(b["vx"],b["vy"])>25 else balls[0])
   elif "ball" in self.img:c.create_image(b["x"],b["y"],image=self.img["ball"])
   else:c.create_oval(b["x"]-9,b["y"]-9,b["x"]+9,b["y"]+9,fill="white")
   self.draw_particles()
