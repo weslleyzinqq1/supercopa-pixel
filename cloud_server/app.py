@@ -11,7 +11,7 @@ DATABASE_URL=os.environ["DATABASE_URL"].replace("postgres://","postgresql://",1)
 TOKEN_SECRET=os.environ["TOKEN_SECRET"]
 RANKS=["Bronze","Prata","Ouro","Platina","Diamante","Elite"]
 DIVISIONS=["I","II","III"]
-app=FastAPI(title="Supercopa Pixel Cloud API",version="1.3.0")
+app=FastAPI(title="Supercopa Pixel Cloud API",version="1.4.0")
 app.add_middleware(CORSMiddleware,allow_origins=["*"],allow_methods=["*"],allow_headers=["*"])
 
 def db():
@@ -173,7 +173,7 @@ class SquadJoinAccept(BaseModel):
     username:str=Field(min_length=3,max_length=16)
 
 @app.get("/health")
-def health(): return {"ok":True,"service":"Supercopa Pixel Cloud","version":"1.3.0","game_version":"4.0.0","ranks":RANKS}
+def health(): return {"ok":True,"service":"Supercopa Pixel Cloud","version":"1.4.0","game_version":"4.1.0","ranks":RANKS}
 @app.post("/register")
 def register(data:Credentials):
     salt=secrets.token_hex(16); hashed=pw_hash(data.password,salt); pid="SC-"+secrets.token_hex(4).upper()
@@ -215,6 +215,10 @@ def update_profile(data:ProfileUpdate,authorization:Optional[str]=Header(None)):
     if len(str(clean))>350000:raise HTTPException(413,"Perfil muito grande")
     with db() as c:
         row=c.execute("SELECT role,profile FROM players WHERE username=%s",(u,)).fetchone()
+        if row:
+            existing=dict(row.get("profile") or {})
+            for counter in ("wins","matches"):
+                clean[counter]=max(int(existing.get(counter,0)),int(clean.get(counter,existing.get(counter,0))))
         if row and row["role"]=="owner":
             clean["coins"]=999999999
             clean["rubies"]=999999999
@@ -601,6 +605,11 @@ def ranked_state_put(match_id:str,data:RankedStateUpdate,authorization:Optional[
     with db() as c:
         m=c.execute("SELECT player_a,player_b,status,state FROM ranked_matches WHERE id=%s FOR UPDATE",(match_id,)).fetchone()
         if not m or u not in (m["player_a"],m["player_b"]):raise HTTPException(404,"Partida não encontrada")
+        if m["status"]=="completed":
+            mr=c.execute("SELECT winner,loser,winner_delta,loser_delta FROM match_results WHERE id=%s",(match_id,)).fetchone()
+            player=c.execute("SELECT rank_points FROM players WHERE username=%s",(u,)).fetchone()
+            delta=(mr["winner_delta"] if mr and (mr["winner"]==u or mr["winner"]=="draw") else mr["loser_delta"] if mr and mr["loser"]==u else 0)
+            return {"saved":False,"status":"completed","state":m["state"],"result":{"points_delta":delta,"rank":rank_for(player["rank_points"]) if player else {}}}
         if m["status"]!="playing":raise HTTPException(409,"Partida encerrada")
         side="a" if u==m["player_a"] else "b"
         patch={side:{"x":data.x,"y":data.y,"updated":time.time()}}
@@ -619,17 +628,32 @@ def ranked_finish(match_id:str,authorization:Optional[str]=Header(None)):
     with db() as c:
         m=c.execute("SELECT player_a,player_b,status,state FROM ranked_matches WHERE id=%s FOR UPDATE",(match_id,)).fetchone()
         if not m or u!=m["player_a"]:raise HTTPException(403,"Somente o servidor da partida pode finalizar")
-        if m["status"]=="completed":return {"completed":True,"already_finished":True}
+        if m["status"]=="completed":
+            mr=c.execute("SELECT winner,loser,winner_delta,loser_delta FROM match_results WHERE id=%s",(match_id,)).fetchone()
+            player=c.execute("SELECT rank_points FROM players WHERE username=%s",(u,)).fetchone()
+            delta=(mr["winner_delta"] if mr and (mr["winner"]==u or mr["winner"]=="draw") else mr["loser_delta"] if mr and mr["loser"]==u else 0)
+            return {"completed":True,"already_finished":True,"score":(m["state"] or {}).get("score",[0,0]),"points_delta":delta,"rank":rank_for(player["rank_points"]) if player else {} }
         if m["status"]!="playing":raise HTTPException(409,"Partida não está ativa")
         state=m["state"] or {};score=state.get("score",[0,0]);a,b=int(score[0]),int(score[1])
+        if abs(a-b)<7 and float(state.get("time",180))>0:
+            raise HTTPException(409,"A partida ainda não terminou")
         if a>b:da,dbp=25,-15
         elif b>a:da,dbp=-15,25
         else:da=dbp=5
         c.execute("UPDATE players SET rank_points=GREATEST(0,rank_points+%s) WHERE username=%s",(da,m["player_a"]))
         c.execute("UPDATE players SET rank_points=GREATEST(0,rank_points+%s) WHERE username=%s",(dbp,m["player_b"]))
+        for player_name in (m["player_a"],m["player_b"]):
+            row=c.execute("SELECT profile FROM players WHERE username=%s FOR UPDATE",(player_name,)).fetchone()
+            profile=dict((row or {}).get("profile") or {})
+            profile["matches"]=int(profile.get("matches",0))+1
+            if (a>b and player_name==m["player_a"]) or (b>a and player_name==m["player_b"]):
+                profile["wins"]=int(profile.get("wins",0))+1
+            c.execute("UPDATE players SET profile=%s::jsonb WHERE username=%s",(json.dumps(profile),player_name))
         c.execute("INSERT INTO match_results(id,winner,loser,winner_delta,loser_delta) VALUES(%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING",(match_id,m["player_a"] if a>b else m["player_b"] if b>a else "draw",m["player_b"] if a>b else m["player_a"] if b>a else "draw",da if a>b else dbp if b>a else 5,dbp if a>b else da if b>a else 5))
         c.execute("UPDATE ranked_matches SET status='completed',updated_at=NOW() WHERE id=%s",(match_id,))
-    return {"completed":True,"score":[a,b],"points_delta":{"a":da,"b":dbp}}
+        player=c.execute("SELECT rank_points FROM players WHERE username=%s",(u,)).fetchone()
+        delta=da if u==m["player_a"] else dbp
+    return {"completed":True,"score":[a,b],"points_delta":delta,"points_by_side":{"a":da,"b":dbp},"rank":rank_for(player["rank_points"]) if player else {}}
 
 @app.post("/ranked/leave")
 def ranked_leave(authorization:Optional[str]=Header(None)):
