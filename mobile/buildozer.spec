@@ -7,7 +7,7 @@ source.include_exts = py,kv,png,jpg,jpeg,wav,json,ttf
 source.exclude_dirs = tests,bin,.git,__pycache__
 version = 1.0.4
 icon.filename = assets/supercopapixel.png
-requirements = python3==3.12.10,kivy,pillow,pyjnius
+requirements = python3==3.12.10,hostpython3==3.12.10,kivy,pillow,pyjnius
 orientation = landscape
 fullscreen = 1
 android.permissions = INTERNET,VIBRATE,WAKE_LOCK
