@@ -1,5 +1,7 @@
  # Supercopa Pixel Mobile (Android)
 
+**Versão mobile atual: 1.0.4**
+
 Cliente Android separado da versao Windows. O app usa Kivy/SDL2, orientacao horizontal, controles multitouch, joystick virtual, corrida alternavel por toque, chute carregado, passe, drible, carrinho, troca de jogador e pausa.
 
 ## Recursos do cliente
@@ -33,6 +35,10 @@ Tambem e possivel compilar localmente em Linux com Buildozer 1.5.0:
     cd mobile
     pip install "Cython==0.29.36" "buildozer==1.5.0"
     buildozer android debug
+
+## Atualizacao 1.0.4
+- Cliente Android passa a usar a API principal do Fly.io, alinhada ao servidor atual do jogo.
+- Versao do APK e identificacao visual no lobby atualizadas para 1.0.4.
 
 ## Atualizacao 1.0.1
 Corrige a reposicao em tiros de meta, impede movimentacao durante faltas e reinicios, adiciona faltas, penaltis, escanteios e reposicao de goleiro para os dois lados.

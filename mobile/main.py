@@ -31,7 +31,8 @@ from kivy.metrics import dp
 from kivy.utils import platform
 from kivy.core.window import Window
 
-API_DEFAULT = "https://supercopa-pixel-api.onrender.com"
+MOBILE_VERSION = "1.0.4"
+API_DEFAULT = "https://supercopa-pixel.fly.dev"
 BASE = Path(__file__).parent
 ASSETS = BASE / "assets"
 
@@ -584,7 +585,7 @@ class MobileApp(App):
         for text,fn in [("TOPS GLOBAIS",self.show_tops),("MEU PERFIL",self.show_profile),("LOJA",self.show_shop),("CENTRAL ONLINE",self.show_online),("RANQUEADA 1V1",self.show_ranked),("CONFIGURAÇÕES",self.show_settings)]:
             grid.add_widget(ui_button(text,fn))
         root.add_widget(grid)
-        root.add_widget(label("Mobile • toque • analógico virtual • FPS adaptativo",12,(.6,.8,.9,1)))
+        root.add_widget(label("Mobile v"+MOBILE_VERSION+" • toque • analógico virtual • FPS adaptativo",12,(.6,.8,.9,1)))
         s.clear_widgets();s.add_widget(root);self.manager.current="lobby"
     def popup(self,text):
         box=BoxLayout(orientation="vertical",padding=dp(14),spacing=dp(12));box.add_widget(Label(text=text))
