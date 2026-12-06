@@ -28,9 +28,8 @@ TEAM_ABBR={"Flamengo":"FLA","Palmeiras":"PAL","São Paulo":"SPFC","Corinthians":
 
 GAME_VERSION = '4.8.1'
 UPDATE_HISTORY = [
- ('v4.8.1','2026-12-05','Limites da API ajustados para chutes carregados de ate 1.280 sem rejeitar a sincronizacao'),
- ('v4.8.0','2026-12-05','Ranqueada reconstru?da: estado ?nico no PostgreSQL, sincroniza??o de posse, chute, placar e sa?da'),
- ('v4.8.0','2026-12-05','Ranqueada reconstru?da: estado ?nico no PostgreSQL, sincroniza??o de posse, chute, placar e sa?da'),
+ ('v4.8.1','2026-12-05','Ranqueada 1v1 reconstruida com estado compartilhado no PostgreSQL, sincronizacao de posse e chutes dos dois lados, saida central, resultado e pontuacao; API aceita chutes carregados de ate 1.280 (API 1.14.1)'),
+
  ('v4.7.2','2026-12-05','Ajustes finais de acentuacao no inventario, cartas e catalogo de clubes e selecoes'),
  ('v4.7.1','2026-12-05','Textos corrigidos, carta redesenhada e provador de personagem giratório'),
  ('v4.7.0','2026-12-05','Inventário por categorias, Card Market com 120 cartas e carta OWNER'),

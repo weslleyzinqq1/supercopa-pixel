@@ -1,16 +1,16 @@
 ## Versao 4.8.1
 
-- Corrigidos os limites de velocidade e potencia da bola na API para aceitar chutes carregados de ate 1.280.
+- Reconstruido o protocolo ranqueado 1v1 com PostgreSQL como estado compartilhado entre as instancias Fly.io.
+- Atualizacao atomica por jogador para evitar sobrescrever o estado do adversario.
+- Sincronizacao de posse, chutes, autoridade da bola, placar e saida central.
+- Resultado final e variacao de pontos disponiveis para os dois participantes.
+- Corrigidos os limites da API para aceitar chutes carregados de ate 1.280.
 - API 1.14.1.
 
 ## Versao 4.8.0
 
-- Reconstruido o protocolo ranqueado 1v1 com PostgreSQL como estado unico compartilhado entre todas as instancias da Fly.io.
-- Atualizacao atomica por jogador, com protecao contra sobrescrita da posicao do adversario.
-- Autoridade explicita da bola durante posse, chute e bola livre; lado A nao apaga mais o chute do lado B.
-- Saida apos gol idempotente, sincronizada para os dois clientes.
-- Resultado final e variacao de pontos retornados aos dois jogadores.
-- Corrigida a atribuicao de gols/assistencias antes de limpar o ultimo toque.
+- Primeira etapa da reconstru??o do modo ranqueado 1v1 e do protocolo de estado compartilhado.
+- Sincronizacao inicial de posse, chute, placar e saida.
 
 ## Versao 4.7.2
 
