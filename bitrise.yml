@@ -7,9 +7,9 @@ meta:
     stack: ubuntu-latest-stable
 
 workflows:
-  android-apk:
+  SupercopaPixelAndroidAPK:
     title: Supercopa Pixel - APK Android
-    description: Compila o cliente mobile Kivy usando Buildozer.
+    description: Build mobile do Supercopa Pixel usando Kivy e Buildozer.
     steps:
       - git-clone@8: {}
       - script@1:
@@ -35,3 +35,5 @@ workflows:
           inputs:
             - deploy_path: "$BITRISE_SOURCE_DIR/mobile/bin"
             - is_compress: "true"
+    summary: Compilação do APK Android
+    status_report_name: Supercopa Pixel Android APK
