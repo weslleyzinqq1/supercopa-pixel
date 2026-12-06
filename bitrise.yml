@@ -1,4 +1,4 @@
-format_version: "13"
+﻿format_version: "13"
 default_step_lib_source: https://github.com/bitrise-io/bitrise-steplib.git
 project_type: other
 meta:
@@ -16,15 +16,18 @@ workflows:
             - content: |-
                 set -eux
                 sudo apt-get update
-                sudo apt-get install -y git zip unzip build-essential autoconf automake libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 cmake libffi-dev libssl-dev python3.12 python3.12-venv python3.12-dev python3-pip openjdk-17-jdk
+                sudo apt-get install -y software-properties-common git zip unzip build-essential autoconf automake libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 cmake libffi-dev libssl-dev python3-pip openjdk-17-jdk
+                sudo add-apt-repository -y ppa:deadsnakes/ppa
+                sudo apt-get update
+                sudo apt-get install -y python3.14 python3.14-venv python3.14-dev
                 export JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")"
                 export PATH="$JAVA_HOME/bin:$PATH"
                 java -version
-                /usr/bin/python3.12 --version
-                /usr/bin/python3.12 -m venv "$BITRISE_SOURCE_DIR/.buildozer-venv"
+                python3.14 --version
+                python3.14 -m venv "$BITRISE_SOURCE_DIR/.buildozer-venv"
                 source "$BITRISE_SOURCE_DIR/.buildozer-venv/bin/activate"
                 python -m pip install --upgrade pip setuptools wheel
-                python -m pip install "Cython==0.29.36" "buildozer==1.5.0"
+                python -m pip install "legacy-cgi" "Cython==0.29.34" "git+https://github.com/kivy/buildozer"
                 python --version
                 cd "$BITRISE_SOURCE_DIR/mobile"
                 export BUILDOZER_WARN_ON_ROOT=0
