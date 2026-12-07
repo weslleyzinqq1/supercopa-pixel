@@ -26,8 +26,9 @@ TEAM_COLORS={
  "Bragantino":("#ffffff","#d71920"),"Goiás":("#087a45","#ffffff")}
 TEAM_ABBR={"Flamengo":"FLA","Palmeiras":"PAL","São Paulo":"SPFC","Corinthians":"SCCP","Santos":"SAN","Vasco":"VAS","Botafogo":"BOT","Fluminense":"FLU","Grêmio":"GRE","Internacional":"INT","Atlético-MG":"CAM","Cruzeiro":"CRU","Bahia":"BAH","Fortaleza":"FOR","Sport":"SPT","Ceará":"CEA","Vitória":"VIT","Athletico-PR":"CAP","Bragantino":"RBB","Goiás":"GOI"}
 
-GAME_VERSION = '4.9.0'
+GAME_VERSION = '4.9.1'
 UPDATE_HISTORY = [
+ ('v4.9.1','2026-12-07','Servidor Fly alinhado à porta 8080; carregamento sob demanda de cosméticos para acelerar a inicialização e evitar janela sem resposta'),
  ('v4.9.0','2026-12-07','Correção da tela de resultado que era sobrescrita no último quadro; FPS padrão em 120, migração automática de configurações antigas e ciclo de renderização otimizado'),
  ('v4.8.1','2026-12-05','Ranqueada 1v1 reconstruida com estado compartilhado no PostgreSQL, sincronizacao de posse e chutes dos dois lados, saida central, resultado e pontuacao; API aceita chutes carregados de ate 1.280 (API 1.14.1)'),
 
@@ -112,21 +113,9 @@ class Game:
    self.img["brand"]=self.img["brand_full"].subsample(4,4)
    root.iconphoto(True,self.img["brand"])
   except Exception as e:print("Brand image:",e)
-  self.acc_imgs={}
-  for i,name in enumerate(self.ACCESSORIES):
-   try:self.acc_imgs[name]=tk.PhotoImage(file=AS/"accessories"/f"acc_{i:02d}.png")
-   except Exception as e:print("Accessory asset:",name,e)
-  self.acc_match_imgs={};self.acc_preview_imgs={}
-  for i,name in enumerate(self.ACCESSORIES):
-   try:self.acc_match_imgs[name]=tk.PhotoImage(file=AS/"accessories_match"/f"acc_{i:02d}.png")
-   except Exception as e:print("Accessory match asset:",name,e)
-   try:self.acc_preview_imgs[name]=tk.PhotoImage(file=AS/"accessories_preview"/f"acc_{i:02d}.png")
-   except Exception as e:print("Accessory preview asset:",name,e)
-  self.hair_imgs={}
-  for i,name in enumerate(self.HAIRS):
-   try:self.hair_imgs[name]=tk.PhotoImage(file=AS/"hair"/f"hair_{i:02d}.png")
-   except Exception as e:print("Hair asset:",name,e)
-  self.hair_match_imgs={k:v.subsample(2,2) for k,v in self.hair_imgs.items()}
+  # Carrega imagens cosméticas sob demanda para evitar congelar a janela ao abrir.
+  self.acc_imgs={};self.acc_match_imgs={};self.acc_preview_imgs={}
+  self.hair_imgs={};self.hair_match_imgs={}
   self.team_imgs={}
   for team in TEAMS:
    fn=team.replace("ã","a").replace("á","a").replace("é","e").replace("ó","o").replace("í","i").replace("ç","c").replace("-","_").replace(" ","_").lower()+".png"
@@ -144,6 +133,24 @@ class Game:
   # Inicia o relogio so depois de carregar os assets; evita contar o tempo de inicializacao como FPS baixo.
   self.last=time.perf_counter();self.fps_stamp=self.last;self.fps_frames=0
   self.root.after(1,self.tick)
+ def accessory_image(self,name,variant="icon"):
+  cache={"icon":self.acc_imgs,"match":self.acc_match_imgs,"preview":self.acc_preview_imgs}.get(variant,self.acc_imgs)
+  if name in cache:return cache[name]
+  try:
+   index=self.ACCESSORIES.index(name)
+   folder={"icon":"accessories","match":"accessories_match","preview":"accessories_preview"}.get(variant,"accessories")
+   image=tk.PhotoImage(file=AS/folder/f"acc_{index:02d}.png")
+   cache[name]=image
+   return image
+  except (ValueError,tk.TclError,OSError):return None
+ def hair_match_image(self,name):
+  if name in self.hair_match_imgs:return self.hair_match_imgs[name]
+  try:
+   index=self.HAIRS.index(name)
+   image=tk.PhotoImage(file=AS/"hair"/f"hair_{index:02d}.png").subsample(2,2)
+   self.hair_match_imgs[name]=image
+   return image
+  except (ValueError,tk.TclError,OSError):return None
  def build_field_texture(self):
   # Textura leve pré-renderizada: adiciona profundidade sem gerar milhares de itens no Canvas.
   rng=random.Random(404)
@@ -1763,7 +1770,7 @@ class Game:
    acc_menu["menu"].config(bg="#202849",fg="white",activebackground="#786df0",activeforeground="white")
    c.create_window(690,335,window=acc_menu,width=230,height=32)
    selected=p.get("accessory","Sem acessório")
-   icon=self.acc_imgs.get(selected)
+   icon=self.accessory_image(selected,"icon")
    if icon:c.create_image(515,425,image=icon)
    c.create_text(565,425,text=selected.upper(),anchor="w",font=("Arial",11,"bold"),fill="#f4d78b",width=300)
    c.create_text(440,478,text="DRIBLE EQUIPADO",anchor="w",font=("Arial",9,"bold"),fill="#7ce7ff")
@@ -1793,7 +1800,7 @@ class Game:
      fill="#315e48" if claimed else ("#6c5a24" if available else "#27304f")
      outline="#a7f19a" if claimed else ("#ffe17b" if available else "#7785b5")
      c.create_oval(x-23,y-23,x+23,y+23,fill=fill,outline=outline,width=3)
-     icon=getattr(self,"acc_imgs",{}).get(item)
+     icon=self.accessory_image(item,"icon")
      if icon:
       small=icon.subsample(3,3);self.pass_icon_refs.append(small);c.create_image(x,y,image=small)
      else:c.create_text(x,y,text="★",font=("Arial",18,"bold"),fill="#ffe17b")
@@ -2363,7 +2370,7 @@ class Game:
   shirt_colors={"Padrão":"#248bd1","Preta":"#171717","Branca":"#eeeeee","Vermelha":"#d62e42","Azul":"#1766c9","Verde":"#17884e","Roxa":"#813fc2","Dourada":"#d7a72f","Neon":"#a4ee45"}
   side=angle in (1,3);back=angle==2
   acc=p.get("accessory","Sem acessório")
-  acc_icon=getattr(self,"acc_preview_imgs",{}).get(acc)
+  acc_icon=self.accessory_image(acc,"preview")
   if self.accessory_slot(acc)=="back":
    self.draw_accessory(x,y,acc,acc_icon,angle)
   c.create_oval(x-34,y+77,x+38,y+94,fill="#101729",outline="")
@@ -2421,7 +2428,7 @@ class Game:
   torso=shirt_colors.get(shirt,team_color) if prof else team_color
   c.create_oval(q.x-13,q.y+12,q.x+14,q.y+19,fill="#10251d",outline="")
   acc=prof.get("accessory","Sem acessório") if prof else "Sem acessório"
-  acc_icon=self.acc_match_imgs.get(acc) if prof else None
+  acc_icon=self.accessory_image(acc,"match") if prof else None
   if angle in (1,3):
    side=1 if angle==1 else -1
    c.create_line(q.x+side*4,q.y+3,q.x+side*4+swing*.45,q.y+15,fill="#26354a",width=6,capstyle="round")
@@ -2451,7 +2458,7 @@ class Game:
     c.create_rectangle(q.x-4,q.y-17-bob,q.x-2,q.y-15-bob,fill="#18202c",outline="")
     c.create_rectangle(q.x+2,q.y-17-bob,q.x+4,q.y-15-bob,fill="#18202c",outline="")
   if prof:
-   hs=self.hair_match_imgs.get(prof.get("hair","Curto Preto"))
+   hs=self.hair_match_image(prof.get("hair","Curto Preto"))
    if hs and angle!=2:c.create_image(q.x,q.y-23-bob,image=hs)
    self.draw_match_accessory(q,acc_icon,acc,angle,bob)
   if q.gk:c.create_oval(q.x-3,q.y-3,q.x+3,q.y+3,outline="#f0d44d",width=2)
