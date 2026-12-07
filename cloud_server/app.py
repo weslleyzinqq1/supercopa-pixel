@@ -769,7 +769,7 @@ def _ranked_try_match(c,u,enqueue=False):
     stale=c.execute("""UPDATE ranked_matches m SET status='cancelled'
         WHERE (m.player_a=%s OR m.player_b=%s) AND m.status IN ('waiting','playing')
           AND EXISTS (SELECT 1 FROM players op WHERE op.username=CASE WHEN m.player_a=%s THEN m.player_b ELSE m.player_a END AND COALESCE(op.last_seen,0)<=%s)
-        RETURNING id""",(u,u,u,now-12)).fetchall()
+        RETURNING id""",(u,u,u,now-45)).fetchall()
     if stale:
         with RANKED_CACHE_LOCK:
             for old_match in stale:RANKED_CACHE.pop(old_match["id"],None)
@@ -779,13 +779,13 @@ def _ranked_try_match(c,u,enqueue=False):
         FROM ranked_matches m JOIN players op
           ON op.username=CASE WHEN m.player_a=%s THEN m.player_b ELSE m.player_a END
         WHERE (m.player_a=%s OR m.player_b=%s) AND m.status='playing'
-          AND m.created_at>NOW()-INTERVAL '45 seconds' AND COALESCE(op.last_seen,0)>%s
+          AND m.created_at>NOW()-INTERVAL '5 minutes' AND COALESCE(op.last_seen,0)>%s
           AND COALESCE(LOWER(op.role),'player') IN ('player','owner')
           AND LOWER(op.username) NOT IN ('bot','supercopa_bot','npc','cpu','ia')
           AND LOWER(op.username) !~ '^(bot|cpu|npc|ia|ai)[_-]?'
           AND COALESCE(op.profile->>'is_bot','false')<>'true'
           AND COALESCE(op.profile->>'bot','false')<>'true'
-        ORDER BY m.created_at DESC LIMIT 1""",(u,u,u,now-12)).fetchone()
+        ORDER BY m.created_at DESC LIMIT 1""",(u,u,u,now-45)).fetchone()
     if active:
         active_opponent=active["player_b"] if active["player_a"]==u else active["player_a"]
         return {"queued":False,"match_found":True,"match_id":active["id"],"opponent":active_opponent,"side":"a" if active["player_a"]==u else "b","message":"Partida 1v1 encontrada!"}
@@ -817,7 +817,7 @@ def _ranked_try_match(c,u,enqueue=False):
         ORDER BY CASE WHEN %s='owner' OR p.role='owner' THEN 0 ELSE 1 END,
                  ABS(q.rank_points-%s),q.queued_at
         LIMIT 1 FOR UPDATE OF q SKIP LOCKED""",
-        (u,now-8,now-8,me["role"],me["rank_points"],me["role"],me["rank_points"])).fetchone()
+        (u,now-60,now-45,me["role"],me["rank_points"],me["role"],me["rank_points"])).fetchone()
     if not opponent:
         return {"queued":True,"rank":rank_for(me["rank_points"]),"match_found":False,"message":"Na fila 1v1 • esperando outro jogador (sem bots)."}
     mid=secrets.token_hex(12)
