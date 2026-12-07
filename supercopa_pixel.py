@@ -26,8 +26,9 @@ TEAM_COLORS={
  "Bragantino":("#ffffff","#d71920"),"Goiás":("#087a45","#ffffff")}
 TEAM_ABBR={"Flamengo":"FLA","Palmeiras":"PAL","São Paulo":"SPFC","Corinthians":"SCCP","Santos":"SAN","Vasco":"VAS","Botafogo":"BOT","Fluminense":"FLU","Grêmio":"GRE","Internacional":"INT","Atlético-MG":"CAM","Cruzeiro":"CRU","Bahia":"BAH","Fortaleza":"FOR","Sport":"SPT","Ceará":"CEA","Vitória":"VIT","Athletico-PR":"CAP","Bragantino":"RBB","Goiás":"GOI"}
 
-GAME_VERSION = '4.8.1'
+GAME_VERSION = '4.9.0'
 UPDATE_HISTORY = [
+ ('v4.9.0','2026-12-07','Correção da tela de resultado que era sobrescrita no último quadro; FPS padrão em 120, migração automática de configurações antigas e ciclo de renderização otimizado'),
  ('v4.8.1','2026-12-05','Ranqueada 1v1 reconstruida com estado compartilhado no PostgreSQL, sincronizacao de posse e chutes dos dois lados, saida central, resultado e pontuacao; API aceita chutes carregados de ate 1.280 (API 1.14.1)'),
 
  ('v4.7.2','2026-12-05','Ajustes finais de acentuacao no inventario, cartas e catalogo de clubes e selecoes'),
@@ -45,8 +46,9 @@ UPDATE_HISTORY = [
 
 def calculate_frame_schedule(limit,frame_start,frame_end,previous_deadline=0.0,previous_mode=None):
  normalized=str(limit).strip().lower()
+ # Tkinter/Windows fica mais estavel em 120 FPS do que em loop ilimitado.
  if normalized in ("ilimitado","maximo","máximo","unlimited","max"):
-  return 0,0.0,"max"
+  normalized="120"
  try:target=max(15,min(360,int(normalized)))
  except (TypeError,ValueError):target=60
  if previous_mode!=target:previous_deadline=0.0
@@ -77,9 +79,13 @@ class Game:
    except Exception as e:print("Cloud config:",e)
   self.settings_path=Path.home()/"supercopa_pixel_settings.json"
   self.login_store_path=Path.home()/".supercopa_pixel_login.json"
-  self.settings={"theme":"Neon","ui_scale":100,"show_fps":True,"music_enabled":True,"music_volume":45,"sfx_volume":75,"graphics_quality":"Alta","target_fps":"Ilimitado","particles":True,"camera_shake":True,"camera_zoom":100,"auto_reconnect":True,"aim_assist":False,"colorblind_mode":"Desativado","reduce_motion":False,"large_text":False,"keybinds":{"up":"w","down":"s","left":"a","right":"d","shoot":"f","pass":"v","tackle":"e","dribble":"q","celebrate":"x","request":"c","switch":"tab","sprint":"shift_l"}}
+  self.settings={"theme":"Neon","ui_scale":100,"show_fps":True,"music_enabled":True,"music_volume":45,"sfx_volume":75,"graphics_quality":"Alta","target_fps":"120","particles":True,"camera_shake":True,"camera_zoom":100,"auto_reconnect":True,"aim_assist":False,"colorblind_mode":"Desativado","reduce_motion":False,"large_text":False,"keybinds":{"up":"w","down":"s","left":"a","right":"d","shoot":"f","pass":"v","tackle":"e","dribble":"q","celebrate":"x","request":"c","switch":"tab","sprint":"shift_l"}}
   try:self.settings.update(json.loads(self.settings_path.read_text(encoding="utf-8-sig")))
   except Exception as e:print("Settings file:",e)
+  if str(self.settings.get("target_fps","120")).strip().lower() in ("ilimitado","maximo","máximo","unlimited","max"):
+   self.settings["target_fps"]="120"
+   try:self.settings_path.write_text(json.dumps(self.settings,ensure_ascii=False,indent=2),encoding="utf-8")
+   except Exception as e:print("FPS settings migration:",e)
   self.load()
   self.particles=[]
   self.music_path=AS/"music"/"supercopa_original.wav"
@@ -3267,8 +3273,14 @@ class Game:
    if self.settings.get("particles",True) and not self.settings.get("reduce_motion",False) and random.random()<.18 and getattr(self,"ps",None):
     actor=self.ps[self.active]
     if math.hypot(actor.vx,actor.vy)>180:self.spawn_particles(actor.x,actor.y+12,2)
-   if getattr(self,"ranked_game",False):self.update_ranked(dt);self.draw()
-   else:self.update(dt);self.draw()
+   if getattr(self,"ranked_game",False):
+    self.update_ranked(dt)
+    if self.running:self.draw()
+   else:
+    self.update(dt)
+    # finish_normal_match() muda a tela para o resultado durante update().
+    # Não redesenhe o campo por cima dos botões no mesmo quadro.
+    if self.running:self.draw()
   elif in_match:
    # Continua desenhando o menu de pausa, mas sem simular ou consultar controle.
    self.draw()
